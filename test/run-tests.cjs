@@ -25,7 +25,7 @@ function check(label, actual, expected) {
   else console.log('ok   ' + label);
 }
 
-(async () => {
+var suite1 = (async () => {
   const s = memStore();
   const H = (d) => core.handle(s, d);
 
@@ -108,6 +108,105 @@ function check(label, actual, expected) {
   await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, res);
   check('health after init: initialized true', { ok: res.body.ok, initialized: res.body.initialized }, { ok: true, initialized: true });
 
+})().catch(e => { console.error('CRASH', e); process.exit(1); });
+
+// ===== المرحلة الجديدة: التوليد عبر الخادم =====
+const gen = require('../api/_generate-core');
+
+function mockFetch(behavior) {
+  const calls = [];
+  const fn = async (url, opts) => {
+    calls.push(url);
+    const m = behavior.find(b => url.includes(b.model));
+    if (!m) { const e = new Error('unexpected url'); e.status = 500; throw e; }
+    if (m.throwAbort) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
+    if (m.status !== 200) return { ok: false, status: m.status, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: m.text || '' }] } }] }) };
+  };
+  fn.calls = calls;
+  return fn;
+}
+
+suite1.then(async () => {
+  function mockRes() { const r = { code: 0, body: null, headers: {} }; r.setHeader = (k, v) => { r.headers[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; }
+  const s = memStore();
+  const parts = [{ text: 'أنت مصمم تعليمي…' }];
+  const G = (d, f, key) => gen.handle(s, f || mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'خطة رائعة' }]), key === undefined ? 'KEY' : key, d);
+
+  // قبل التهيئة وبعدها
+  check('generate no code -> unauthorized', await G({ parts }), { ok: false, error: 'unauthorized' });
+  await core.handle(s, { action: 'init', master: 'M1st' });
+  await core.handle(s, { action: 'add', master: 'M1st', name: 'أحمد', code: '1001' });
+  await core.handle(s, { action: 'add', master: 'M1st', name: 'خالد', code: '1002' });
+
+  check('generate unknown code -> unauthorized', await G({ code: '9999', parts }), { ok: false, error: 'unauthorized' });
+  check('generate invalid parts', await G({ code: '1001' }), { ok: false, error: 'invalid_input' });
+  check('generate no key -> not_configured', await G({ code: '1001', parts }, null, ''), { ok: false, error: 'not_configured' });
+
+  // نجاح واستخراج النص
+  const ok1 = await G({ code: '1001', parts });
+  check('generate success shape', { ok: ok1.ok, text: ok1.text, model: ok1.model, fellBack: !!ok1.fellBack }, { ok: true, text: 'خطة رائعة', model: 'gemini-3.5-flash-lite', fellBack: false });
+
+  // الموديل المطلوب يُحترم أولاً
+  const f2 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 200, text: 'من الثاني' }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'x' }]);
+  const ok2 = await G({ code: '1001', model: 'gemini-3.1-flash-lite', parts }, f2);
+  check('preferred model honored', { model: ok2.model, fellBack: !!ok2.fellBack, firstCall: f2.calls[0].includes('gemini-3.1-flash-lite') }, { model: 'gemini-3.1-flash-lite', fellBack: false, firstCall: true });
+
+  // موديل غير معروف بالقائمة يُتجاهل ويبدأ بالافتراضي
+  const f3 = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'ديفولت' }]);
+  const ok3 = await G({ code: '1001', model: 'evil-model', parts }, f3);
+  check('unlisted model ignored -> default chain', { model: ok3.model, text: ok3.text }, { model: 'gemini-3.5-flash-lite', text: 'ديفولت' });
+
+  // 429 على الأول يسقط للثاني مع fellBack
+  const f4 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 429 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'نجح الثاني' }]);
+  const ok4 = await G({ code: '1001', model: 'gemini-3.1-flash-lite', parts }, f4);
+  check('429 on preferred -> fallback with fellBack flag', { ok: ok4.ok, model: ok4.model, fellBack: !!ok4.fellBack }, { ok: true, model: 'gemini-3.5-flash-lite', fellBack: true });
+
+  // كل الموديلات 429 -> rate_limited
+  const f5 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 429 })));
+  check('all 429 -> rate_limited', await G({ code: '1001', parts }, f5), { ok: false, error: 'rate_limited' });
+
+  // 404 على موديل -> يتخطاه للتالي؛ الكل 404 -> model_unavailable
+  const f6 = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 404 }, { model: 'gemini-3.1-flash-lite', status: 200, text: 'تخطى' }]);
+  const ok6 = await G({ code: '1001', parts }, f6);
+  check('404 first -> next model', { ok: ok6.ok, model: ok6.model }, { ok: true, model: 'gemini-3.1-flash-lite' });
+  const f7 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 404 })));
+  check('all 404 -> model_unavailable', await G({ code: '1001', parts }, f7), { ok: false, error: 'model_unavailable' });
+
+  // 403 quota يُصنف quota عند غياب 429
+  const f8 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
+  check('all 403 -> quota', await G({ code: '1001', parts }, f8), { ok: false, error: 'quota' });
+
+  // مهلة المحاولة تُصنف ضمن rate_limited عند فشل الكل
+  const f9 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, throwAbort: true })));
+  check('all timeouts -> rate_limited', await G({ code: '1001', parts }, f9), { ok: false, error: 'rate_limited' });
+
+  // صلاحيات: revoked و all_revoked والمسؤول
+  await core.handle(s, { action: 'revoke', master: 'M1st', code: '1002' });
+  check('generate revoked teacher', await G({ code: '1002', parts }), { ok: false, error: 'revoked', name: 'خالد' });
+  await core.handle(s, { action: 'revokeAll', master: 'M1st' });
+  check('generate during all_revoked', await G({ code: '1001', parts }), { ok: false, error: 'all_revoked' });
+  const okA = await G({ code: 'M1st', parts });
+  check('admin generates during all_revoked', { ok: okA.ok }, { ok: true });
+  await core.handle(s, { action: 'enableAll', master: 'M1st' });
+
+  // السجل يكتب عند النجاح فقط
+  const genLogs = s._logs.filter(l => l.note && l.note.startsWith('توليد خطة')).length;
+  check('successful generations logged', genLogs >= 5, true);
+
+  // /api/models
+  const modelsHandler = require('../api/models');
+  const res = mockRes();
+  await modelsHandler({ method: 'GET', headers: {} }, res);
+  check('models endpoint shape', { ok: res.body.ok, count: res.body.models.length, first: res.body.models[0].id, def: res.body.default, hasLabel: !!res.body.models[0].label }, { ok: true, count: 5, first: 'gemini-3.5-flash-lite', def: 'gemini-3.5-flash-lite', hasLabel: true });
+
+  // handler-level generate: invalid JSON body
+  const genHandler = require('../api/generate');
+  const res2 = mockRes();
+  await genHandler({ method: 'POST', body: '{bad', headers: {} }, res2);
+  check('generate bad json -> invalid_input', res2.body, { ok: false, error: 'invalid_input' });
+
   console.log('\n' + (fails ? fails + ' FAILED of ' + n : 'ALL ' + n + ' PASSED'));
   process.exit(fails ? 1 : 0);
-})().catch(e => { console.error('CRASH', e); process.exit(1); });
+}).catch(e => { console.error('CRASH', e); process.exit(1); });
+

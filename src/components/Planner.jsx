@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TRIGGERS, SUBJECTS, GRADES, toAr, fromAr } from '../constants.js';
 import { renderMarkdown } from '../markdown.js';
-import { buildParts, buildTemplate, generate, friendlyError, prepareFile } from '../plan.js';
+import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError } from '../plan.js';
+import { getModels, generateRemote } from '../api.js';
 
 const PROG_TXT = ['نقرأ الدرس…', 'نختار أنسب المحفزات…', 'نهندس مراحل الحصة…', 'نصمم الألعاب…', 'نضبط الأزمنة…', 'نراجع الخطة…', 'اللمسات الأخيرة…'];
 
-export default function Planner({ toast, loadedPlan, openSettings }) {
+export default function Planner({ toast, loadedPlan, openSettings, code }) {
+  const [models, setModels] = useState([]);
+  const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
   const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '' });
   const [active, setActive] = useState(new Set(TRIGGERS.map((t) => t.id)));
   const [files, setFiles] = useState([]);
@@ -16,6 +19,13 @@ export default function Planner({ toast, loadedPlan, openSettings }) {
   const outRef = useRef();
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
+  useEffect(() => {
+    getModels().then((r) => {
+      const list = (r.models || []).map((m) => (typeof m === 'string' ? { id: m, label: m } : { id: m.id, label: m.label || m.id }));
+      setModels(list);
+      setModel((cur) => (list.some((m) => m.id === cur) ? cur : r.default || list[0]?.id || ''));
+    }).catch(() => {});
+  }, []);
   useEffect(() => { if (loadedPlan) show(loadedPlan.plan); }, [loadedPlan]);
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
 
@@ -34,16 +44,20 @@ export default function Planner({ toast, loadedPlan, openSettings }) {
 
   const go = async () => {
     if (busy) return;
-    const key = localStorage.getItem('sab3a_key');
-    if (!key) { openSettings(); return toast('الصق مفتاح Gemini أولاً (دقيقتان مرة واحدة) — أو استخدم القالب السريع بدون مفتاح', true); }
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast('اكتب عنوان الدرس على الأقل', true);
     setBusy(true);
-    const pref = localStorage.getItem('sab3a_model') || 'gemini-4-hydrogen';
+    const parts = buildParts(f, active, files);
+    const ownKey = localStorage.getItem('sab3a_key'); // optional advanced override
     try {
-      const r = await generate(key, pref, buildParts(f, active, files));
-      if (r.model !== pref) toast('تم التوليد بالنموذج البديل: ' + r.model);
-      show(r.text);
-    } catch (e) { toast(friendlyError(e), true); }
+      if (ownKey) {
+        const r = await generate(ownKey, model || 'gemini-2.5-flash', parts);
+        show(r.text);
+      } else {
+        const r = await generateRemote({ code, model, parts });
+        if (!r.ok) toast(remoteError(r), true);
+        else { if (r.fellBack && r.model) toast('تم التوليد بالنموذج البديل: ' + r.model); show(r.text); }
+      }
+    } catch (e) { toast(e.name === 'AbortError' ? 'استغرق التوليد وقتاً طويلاً — حاول مرة أخرى' : e.status ? friendlyError(e) : 'لا يوجد اتصال بالخدمة — يمكنك استخدام القالب السريع', true); }
     setBusy(false);
   };
 
@@ -103,6 +117,14 @@ export default function Planner({ toast, loadedPlan, openSettings }) {
           ))}
         </div>
         <div className="hint">اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة، سيختار الذكاء الاصطناعي أنسبها للدرس ويوزعها على الحصة.</div>
+        {models.length > 0 && (
+          <>
+            <label>النموذج (غيّره إذا وصلت الحد المؤقت)</label>
+            <select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>
+              {models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+            </select>
+          </>
+        )}
         <button className="bigbtn" disabled={busy} onClick={go}>✨ ولّد الخطة الكاملة</button>
         <button className="ghostbtn" onClick={() => show(buildTemplate(f, active))}>⚡ بدون مفتاح: أنشئ قالب خطة سريع (بدون إنترنت)</button>
       </div>

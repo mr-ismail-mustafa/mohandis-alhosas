@@ -85,3 +85,11 @@ export async function prepareFile(file) {
   }
   return { kind: 'text', name: file.name, text: String(await readAs('readAsText')).slice(0, 12000) };
 }
+
+export function remoteError(r) {
+  const e = r && r.error;
+  if (e === 'unauthorized' || e === 'forbidden' || e === 'revoked' || e === 'all_revoked') return 'انتهت صلاحية دخولك — أعد تسجيل الدخول';
+  if (e === 'rate_limited' || e === 'quota') return 'وصلت الحد المؤقت لهذا النموذج — جرّب نموذجاً آخر من القائمة أو انتظر دقيقة';
+  if (e === 'model_unavailable') return 'النموذج غير متاح حالياً — اختر نموذجاً آخر';
+  return 'تعذر التوليد من الخدمة — حاول مرة أخرى أو استخدم القالب السريع';
+}

@@ -39,7 +39,7 @@ export default function App() {
           <button className="iconbtn" title="الإعدادات" onClick={() => setModal('settings')}>⚙️</button>
           <button className="iconbtn" title="خروج" onClick={logout}>🚪</button>
         </header>
-        <Planner toast={toast} loadedPlan={loadedPlan} openSettings={() => setModal('settings')} />
+        <Planner code={session.code} toast={toast} loadedPlan={loadedPlan} openSettings={() => setModal('settings')} />
         <footer>
           مهندس الحصص بالمحفزات السبعة — يعمل على أي جهاز، ومفتاحك محفوظ على جهازك فقط.<br />
           إعداد: {OWNER_NAME}
