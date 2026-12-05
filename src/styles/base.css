@@ -1,0 +1,20 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font); color: var(--ink); background: var(--bg);
+  min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent;
+  transition: background 0.3s, color 0.3s;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--gold-strong); outline-offset: 2px; }
+.ic { flex: none; }
+.glows { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.glow { position: absolute; border-radius: 50%; filter: blur(110px); transition: opacity 0.3s; }
+.glow.g1 { width: 620px; height: 620px; background: var(--glow-1); opacity: var(--glow-1-o); top: -200px; left: -120px; }
+.glow.g2 { width: 520px; height: 520px; background: var(--glow-2); opacity: var(--glow-2-o); bottom: -220px; right: 22%; }
+.glow.g3 { width: 420px; height: 420px; background: var(--glow-3); opacity: var(--glow-3-o); top: 22%; left: 36%; }
+@media (max-width: 1023px) { .glow { filter: blur(80px); } .glow.g1 { width: 380px; height: 380px; } .glow.g2 { width: 320px; height: 320px; right: -140px; } .glow.g3 { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
