@@ -1,0 +1,87 @@
+import { TRIGGERS, MODELS, fromAr } from './constants.js';
+
+export function chosen(active) {
+  const t = TRIGGERS.filter((x) => active.has(x.id));
+  return t.length ? t : TRIGGERS;
+}
+
+export function buildPrompt(f, active) {
+  const lesson = f.lesson.trim() || 'الدرس الموضح في الملفات المرفقة';
+  const dur = fromAr(f.duration) || 45;
+  return `أنت مصمم تعليمي خبير في التدريس الابتدائي في السعودية، متخصص في هندسة الحصص بالمحفزات السبعة لجذب الانتباه.\n\nالمطلوب: خطة حصة كاملة ومتكاملة واحترافية للدرس الآتي:\n- المادة: ${f.subject}\n- الصف: ${f.grade}\n- عنوان الدرس: ${lesson}\n- زمن الحصة: ${dur} دقيقة\n${f.notes.trim() ? '- ملاحظات المعلم: ' + f.notes.trim() : ''}\n${f.lessonText.trim() ? '\nنص الدرس / أهدافه:\n' + f.lessonText.trim() : ''}\n\nالمحفزات السبعة لجذب الانتباه (منهجية المعلم):\n${chosen(active).map((t) => `- ${t.name}: ${t.desc}`).join('\n')}\n\nالتعليمات:\n1. طبّق من المحفزات أعلاه ما يناسب هذا الدرس تحديداً (٣ محفزات على الأقل)، ووزعها على مراحل الحصة: محفز قوي للافتتاح، ومحفز حركي في منتصف الحصة، ومفاجأة في الختام تربط بالدرس القادم.\n2. كل الأرقام في إجابتك بالأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩).\n3. اكتب بالعربية الفصحى الواضحة، بأسلوب عملي يمكن للمعلم تنفيذه فوراً في فصل ابتدائي عادي.\n4. الألعاب والأنشطة يجب أن تكون أصلية ومناسبة لمحتوى هذا الدرس بالذات، وليست عامة.\n5. أخرج الإجابة بصيغة Markdown بهذه الأقسام بالضبط:\n## الأهداف\n## التهيئة والأدوات\n## خريطة المحفزات في الحصة\n(جدول markdown بأعمدة: المحفز | التطبيق في هذا الدرس | الزمن)\n## سير الحصة خطوة بخطوة\n(مراحل موقوتة مجموع أزمنتها ${dur} دقيقة بالضبط، مع وصف ما يفعله المعلم والطلاب في كل مرحلة)\n## فكرة الفيديو الافتتاحي (٨ ثوانٍ)\n(مشهد قصير غامض يثير الفضول، مع وصف المشهد لقطة بلقطة)\n## النشاط المتابع البسيط\n(نشاط واحد سريع بعد الافتتاحية يشعر الطلاب بالإنجاز المبكر — وليس ورقة عمل)\n## الألعاب\n(لعبتان أو ثلاث مفصلة: الهدف، الأدوات، الطريقة، الفوز)\n## وقفات لغة الجسد\n(موضعان على الأقل داخل الحصة يجيب فيه الطلاب بأجسادهم)\n## التقويم\n## الواجب المنزلي\n## نصائح تنفيذية للمعلم\n6. لا تذكر أنك نموذج ذكاء اصطناعي، ولا تضف مقدمات خارج الأقسام المطلوبة.`;
+}
+
+export function buildParts(f, active, files) {
+  const parts = [{ text: buildPrompt(f, active) }];
+  for (const x of files) {
+    if (x.kind === 'text') parts.push({ text: `\nمحتوى الملف «${x.name}»:\n${x.text}` });
+    else parts.push({ inlineData: { mimeType: x.mime, data: x.data } });
+  }
+  return parts;
+}
+
+export async function callGemini(key, model, parts) {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.75, maxOutputTokens: 8192 } }),
+  });
+  if (!r.ok) { const e = new Error('http_' + r.status); e.status = r.status; throw e; }
+  const j = await r.json();
+  const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+  if (!text.trim()) throw new Error('empty');
+  return text;
+}
+
+export async function generate(key, preferred, parts) {
+  const order = [preferred, ...MODELS.filter((m) => m !== preferred)];
+  let lastErr = null;
+  for (const m of order) {
+    try { return { text: await callGemini(key, m, parts), model: m }; }
+    catch (e) { lastErr = e; if (e.status === 400 || e.status === 403) break; }
+  }
+  throw lastErr || new Error('fail');
+}
+
+export function friendlyError(e) {
+  if (e.status === 400) return 'المفتاح غير صحيح أو الطلب مرفوض — تحقق من المفتاح في الإعدادات ⚙️';
+  if (e.status === 403) return 'المفتاح مرفوض — تأكد أنه مفعّل في Google AI Studio';
+  if (e.status === 404) return 'النموذج غير متاح لهذا المفتاح — جرّب نموذجاً آخر من الإعدادات';
+  if (e.status === 429) return 'وصلت الحد المجاني مؤقتاً — انتظر دقيقة وحاول مجدداً';
+  if (e.message === 'Failed to fetch') return 'لا يوجد اتصال بالإنترنت — البرنامج يحتاج شبكة لتوليد الخطة بالذكاء الاصطناعي';
+  return 'حدث خطأ غير متوقع — حاول مرة أخرى';
+}
+
+export function buildTemplate(f, active) {
+  const n = f.lesson.trim() || '…';
+  const a = parseInt(fromAr(f.duration), 10) || 45;
+  const o = chosen(active);
+  const s = [['الافتتاح بالفضول', 2], ['تهيئة وتوقع', 3], ['الشرح التفاعلي', Math.round(0.3 * a)], ['النشاط المتابع', Math.round(0.15 * a)], ['المحفز الحركي + اللعبة', Math.round(0.2 * a)], ['رأيك ضد رأيي / تثبيت', 4], ['باب المفاجأة والختام', 3]];
+  s[2][1] += a - s.reduce((t, e) => t + e[1], 0);
+  const rows = o.map((t) => `| ${t.em} ${t.name} | (حدّد هنا كيف يظهر «${t.name}» في درس «${n}») | … |`).join('\n');
+  return `# خطة حصة: ${n}\nالمادة: ${f.subject} — ${f.grade} | الزمن: ${a} دقيقة\n\n**ملاحظة:** قالب تفاعلي بدون ذكاء اصطناعي. املأ الفراغات (…) بما يناسب درسك، أو الصق المفتاح في الإعدادات ⚙️ لتوليد خطة كاملة تلقائياً.\n\n## الأهداف\n- أن يتقن الطالب … (اكتب الهدف الرئيس للدرس)\n- أن يطبق الطالب … \n- أن يتعاون الطالب في … \n\n## التهيئة والأدوات\n- … \n\n## خريطة المحفزات في الحصة\n| المحفز | التطبيق في هذا الدرس | الزمن |\n| --- | --- | --- |\n${rows}\n\n## سير الحصة خطوة بخطوة\n${s.map((t, e) => `${e + 1}. **${t[0]} — ${t[1]} دقائق:** …`).join('\n')}\n\n## فكرة الفيديو الافتتاحي (٨ ثوانٍ)\n- مشهد غامض قصير مرتبط بـ«${n}»: … ثم نسأل: «ماذا لاحظتم؟»\n\n## النشاط المتابع البسيط\n- نشاط سريع في أزواج (ليس ورقة عمل): … \n\n## الألعاب\n- لعبة ١: … (الهدف، الأدوات، الطريقة، الفوز)\n- لعبة ٢: … \n\n## وقفات لغة الجسد\n- وقفة ١: … \n- وقفة ٢: … \n\n## التقويم\n- بطاقة خروج: … \n\n## الواجب المنزلي\n- … \n\n## نصائح تنفيذية للمعلم\n- …`;
+}
+
+export async function prepareFile(file) {
+  const readAs = (m) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r[m](file); });
+  if (file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    URL.revokeObjectURL(url);
+    const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { kind: 'image', name: file.name, mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.8).split(',')[1] };
+  }
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    if (file.size > 9437184) throw new Error('big');
+    return { kind: 'pdf', name: file.name, mime: 'application/pdf', data: (await readAs('readAsDataURL')).split(',')[1] };
+  }
+  if (/\.docx$/i.test(file.name)) {
+    const mammoth = (await import('mammoth/mammoth.browser')).default;
+    const r = await mammoth.extractRawText({ arrayBuffer: await readAs('readAsArrayBuffer') });
+    return { kind: 'text', name: file.name, text: r.value.slice(0, 12000) };
+  }
+  return { kind: 'text', name: file.name, text: String(await readAs('readAsText')).slice(0, 12000) };
+}

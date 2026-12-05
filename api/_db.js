@@ -1,0 +1,70 @@
+/*
+ * Shared MongoDB access for the mohandis-lock API.
+ * Caches the client across warm serverless invocations.
+ * Requires MONGODB_URI in the Vercel project env; MONGODB_DB optional (default "mohandis").
+ */
+let cached = global._mohandisMongo;
+
+async function client() {
+  if (!cached) {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) throw new Error('MONGODB_URI not set');
+    const { MongoClient } = require('mongodb');
+    cached = global._mohandisMongo = new MongoClient(uri, { maxPoolSize: 5 });
+    await cached.connect();
+    await cached.db(process.env.MONGODB_DB || 'mohandis')
+      .collection('codes').createIndex({ code: 1 }, { unique: true });
+  }
+  return cached;
+}
+
+/* Store interface used by _access-core.js (mirrors the old Apps Script sheet layout):
+ * config docs: {_id: 'master'|'allRevoked', value}
+ * codes: {name, code, status, created}
+ * logs: {time, name, code, note}
+ */
+async function getStore() {
+  const db = (await client()).db(process.env.MONGODB_DB || 'mohandis');
+  const config = db.collection('config');
+  const codes = db.collection('codes');
+  const logs = db.collection('logs');
+  return {
+    async getConf(k) {
+      const d = await config.findOne({ _id: k });
+      return d ? String(d.value) : '';
+    },
+    async setConf(k, v) {
+      await config.updateOne({ _id: k }, { $set: { value: String(v) } }, { upsert: true });
+    },
+    async findCode(code) {
+      const d = await codes.findOne({ code: String(code) });
+      return d ? { name: String(d.name), status: String(d.status) } : null;
+    },
+    async insertCode(name, code) {
+      try {
+        await codes.insertOne({ name: String(name), code: String(code), status: 'active', created: new Date() });
+      } catch (e) {
+        if (e && e.code === 11000) return false; // unique index: code exists
+        throw e;
+      }
+      return true;
+    },
+    async setStatus(code, st) {
+      const r = await codes.updateOne({ code: String(code) }, { $set: { status: st } });
+      return r.matchedCount > 0;
+    },
+    async listCodes() {
+      const docs = await codes.find({}).sort({ created: 1 }).toArray();
+      return docs.map(d => ({ name: String(d.name), code: String(d.code), status: String(d.status), created: String(d.created) }));
+    },
+    async addLog(name, code, note) {
+      await logs.insertOne({ time: new Date(), name, code, note });
+    },
+    async listLogs() {
+      const docs = await logs.find({}).sort({ time: -1, _id: -1 }).limit(100).toArray();
+      return docs.map(d => ({ time: String(d.time), name: String(d.name), note: String(d.note) }));
+    }
+  };
+}
+
+module.exports = { getStore };
