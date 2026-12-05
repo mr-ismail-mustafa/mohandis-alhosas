@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { toAr, fromAr, TRIGGERS } from '../src/lib/constants.js';
 import { renderMarkdown } from '../src/lib/markdown.js';
-import { buildTemplate, buildPrompt, stripEmoji } from '../src/lib/plan.js';
+import { buildTemplate, buildPrompt, stripEmoji, chosen } from '../src/lib/plan.js';
 import { resolveInitialTheme } from '../src/lib/theme.js';
 
 test('Arabic digit helpers round-trip', () => {
@@ -48,4 +48,35 @@ test('no emoji anywhere in src/ or index.html', () => {
     // plan.js holds the emoji-stripping regex as escapes, so literal emoji must still be absent
     assert.equal(bad, -1, `emoji found in ${f}:${bad + 1}`);
   }
+});
+
+import { MODES, triggersFor, ONLINE_EXTRA, allTriggers } from '../src/lib/modes.js';
+const base = { subject: 'رياضيات', grade: 'الثاني', lesson: 'الجمع', duration: '٤٥', notes: '', lessonText: '' };
+
+test('modes: in-person shows the seven, online shows adapted seven plus extras', () => {
+  assert.equal(MODES.length, 2);
+  assert.equal(triggersFor('inperson').length, 7);
+  const on = triggersFor('online');
+  assert.ok(on.length > 7);
+  assert.equal(on.length, 7 + ONLINE_EXTRA.length);
+  assert.notEqual(on[0].desc, triggersFor('inperson')[0].desc, 'online descriptions are adapted');
+  assert.equal(new Set(allTriggers().map((t) => t.id)).size, allTriggers().length, 'trigger ids are unique');
+});
+
+test('prompt adapts to the chosen mode', () => {
+  const all = (m) => new Set(triggersFor(m).map((t) => t.id));
+  const inp = buildPrompt({ ...base, mode: 'inperson' }, all('inperson'));
+  const onl = buildPrompt({ ...base, mode: 'online' }, all('online'));
+  assert.match(inp, /حضوري/);
+  assert.doesNotMatch(inp, /سباق الدردشة/);
+  assert.match(onl, /أونلاين/);
+  assert.match(onl, /سباق الدردشة/);
+  assert.match(onl, /الغرف المصغرة/);
+  assert.equal(buildPrompt(base, all('inperson')), inp, 'mode defaults to in-person');
+});
+
+test('chosen() falls back to the mode list and ignores other modes ids', () => {
+  assert.equal(chosen(new Set(), 'online').length, triggersFor('online').length);
+  assert.equal(chosen(new Set(['chatrace']), 'inperson').length, 7);
+  assert.deepEqual(chosen(new Set(['chatrace']), 'online').map((t) => t.id), ['chatrace']);
 });

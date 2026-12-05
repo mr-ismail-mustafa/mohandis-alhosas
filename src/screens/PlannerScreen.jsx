@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TRIGGERS, SUBJECTS, GRADES, toAr, fromAr } from '../lib/constants.js';
+import { SUBJECTS, GRADES, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji } from '../lib/plan.js';
+import { MODES, DEFAULT_MODE, isMode, triggersFor, extraIds, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Notice, Empty } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -18,7 +19,10 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [models, setModels] = useState([]);
   const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
   const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '' });
-  const [active, setActive] = useState(() => new Set(TRIGGERS.map((t) => t.id)));
+  const [mode, setModeState] = useState(() => { const m = localStorage.getItem('sab3a_mode'); return isMode(m) ? m : DEFAULT_MODE; });
+  const modeTriggers = triggersFor(mode);
+  const [active, setActive] = useState(() => new Set(modeTriggers.map((t) => t.id)));
+  const pickMode = (m) => { if (m === mode) return; setModeState(m); localStorage.setItem('sab3a_mode', m); setActive(new Set(triggersFor(m).map((t) => t.id))); };
   const [files, setFiles] = useState([]);
   const [plan, setPlan] = useState('');
   const [view, setView] = useState('form'); // mobile: form | plan
@@ -40,7 +44,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
 
   const show = (text) => { setPlan(toAr(stripEmoji(text))); setView('plan'); window.scrollTo?.({ top: 0 }); };
   const html = useMemo(() => renderMarkdown(plan), [plan]);
-  const used = TRIGGERS.filter((t) => plan.includes(t.name));
+  const used = allTriggers().filter((t) => plan.includes(t.name));
 
   const onFiles = async (e) => {
     const next = [...files];
@@ -55,7 +59,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast('اكتب عنوان الدرس على الأقل', true);
     setBusy(true);
-    const parts = buildParts(f, active, files);
+    const parts = buildParts({ ...f, mode }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
@@ -68,7 +72,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setBusy(false);
   };
 
-  const saveHist = () => { if (!plan) return; addHistory({ t: Date.now(), lesson: f.lesson.trim() || 'درس', subj: f.subject, plan }); toast('حُفظت الخطة في المحفوظات'); };
+  const saveHist = () => { if (!plan) return; addHistory({ mode, t: Date.now(), lesson: f.lesson.trim() || 'درس', subj: f.subject, plan }); toast('حُفظت الخطة في المحفوظات'); };
   const copy = async () => { try { await navigator.clipboard.writeText(plan); toast('تم نسخ الخطة'); } catch { toast('تعذر النسخ', true); } };
   const toggle = (id) => setActive((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const onDur = (e) => setF((s) => ({ ...s, duration: toAr(fromAr(e.target.value)).replace(/[^0-9٠-٩]/g, '') }));
@@ -79,6 +83,13 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       <div className="planner-form stack">
         <Card className="stack">
           <SectionTitle n="١">معلومات الدرس</SectionTitle>
+          <div className="mode-switch" role="radiogroup" aria-label="نمط الحصة">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className={'mode-opt' + (mode === m.id ? ' on' : '')} onClick={() => pickMode(m.id)}>
+                <Icon name={m.icon} size={22} /><span><b>{m.label}</b><small>{m.hint}</small></span>
+              </button>
+            ))}
+          </div>
           <div className="grid-2 stack-sm">
             <Field label="المادة"><Select value={f.subject} onChange={set('subject')}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</Select></Field>
             <Field label="الصف"><Select value={f.grade} onChange={set('grade')}>{GRADES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
@@ -108,11 +119,17 @@ export default function PlannerScreen({ loadedPlan, onView }) {
 
         <Card className="stack">
           <SectionTitle n="٣">المحفزات المطلوبة</SectionTitle>
-          <div className="chips">{TRIGGERS.map((t) => <Chip key={t.id} icon={t.icon} on={active.has(t.id)} title={t.desc} onClick={() => toggle(t.id)}>{t.name}</Chip>)}</div>
-          <p className="muted tiny">اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.</p>
+          <div className="chips">{modeTriggers.filter((t) => !extraIds.has(t.id)).map((t) => <Chip key={t.id} icon={t.icon} on={active.has(t.id)} title={t.desc} onClick={() => toggle(t.id)}>{t.name}</Chip>)}</div>
+          {mode === 'online' && (
+            <>
+              <div className="sub-title"><Icon name="video" size={16} />محفزات إضافية للأونلاين</div>
+              <div className="chips">{modeTriggers.filter((t) => extraIds.has(t.id)).map((t) => <Chip key={t.id} icon={t.icon} on={active.has(t.id)} title={t.desc} onClick={() => toggle(t.id)}>{t.name}</Chip>)}</div>
+            </>
+          )}
+          <p className="muted tiny">{mode === 'online' ? 'المحفزات السبعة معدّلة لتناسب الحصة عن بعد. ' : ''}اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.</p>
           {models.length > 0 && <Field label="النموذج (غيّره إذا وصلت الحد المؤقت)"><Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
           <Button variant="primary lg" icon="sparkles" disabled={busy} onClick={go}>{busy ? PROG_TXT[tick % PROG_TXT.length] + '…' : 'ولّد الخطة الكاملة'}</Button>
-          <Button icon="clock" onClick={() => show(buildTemplate(f, active))}>قالب سريع بدون إنترنت</Button>
+          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode }, active))}>قالب سريع بدون إنترنت</Button>
         </Card>
       </div>
 
@@ -121,7 +138,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           {!plan && !busy && <Empty icon="file">اكتب درسك واضغط توليد، وستظهر خطة الحصة هنا</Empty>}
           {busy && (
             <div className="progress" role="status">
-              <div className="lights">{TRIGGERS.map((t, i) => <span key={t.id} className={'plight' + (i <= tick % 8 ? ' lit' : '')}><Icon name={t.icon} size={20} /></span>)}</div>
+              <div className="lights">{modeTriggers.slice(0, 8).map((t, i) => <span key={t.id} className={'plight' + (i <= tick % 8 ? ' lit' : '')}><Icon name={t.icon} size={20} /></span>)}</div>
               <div className="ptxt">{PROG_TXT[tick % PROG_TXT.length]}…</div>
             </div>
           )}

@@ -15,7 +15,7 @@ export default function HistoryScreen({ onPick }) {
       {list.length ? list.map((h, i) => (
         <div className="list-row clickable" key={h.t + '-' + i} tabIndex={0} role="button" onClick={() => onPick(h.plan)} onKeyDown={(e) => e.key === 'Enter' && onPick(h.plan)}>
           <div className="ic-chip"><Icon name="file" size={19} /></div>
-          <div className="grow"><b>{h.lesson}</b><div className="muted tiny">{h.subj}</div></div>
+          <div className="grow"><b>{h.lesson}</b><div className="muted tiny">{h.subj}{h.mode === "online" ? " \u00b7 أونلاين" : h.mode === "inperson" ? " \u00b7 حضوري" : ""}</div></div>
           <span className="muted tiny">{toAr(new Date(h.t).toLocaleDateString('ar-SA'))}</span>
           <IconButton icon="trash" label="حذف" onClick={(e) => { e.stopPropagation(); del(i); }} />
         </div>
