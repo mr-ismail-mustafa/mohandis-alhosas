@@ -10,7 +10,8 @@ function makeHandler(storePromise) {
     try {
       const store = await storePromise;
       const master = await store.getConf('master');
-      res.status(200).json({ ok: true, service: 'mohandis-lock', time: new Date().toISOString(), initialized: !!master });
+      const admin = store.hasAdmin ? await store.hasAdmin() : false;
+      res.status(200).json({ ok: true, service: 'mohandis-lock', time: new Date().toISOString(), initialized: !!(master || admin) });
     } catch (e) {
       res.status(200).json({ ok: false, service: 'mohandis-lock', time: new Date().toISOString(), error: 'server_error' });
     }

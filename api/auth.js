@@ -1,9 +1,14 @@
 /*
- * Vercel serverless function: POST /api/access  { "action": "...", ... }
- * مهندس الحصص — خدمة التحكم في الدخول (MongoDB backend). See api/_access-core.js for the contract logic.
+ * Vercel serverless function: POST /api/auth  {action, ...}
+ * تسجيل/دخول المعلمين بالبريد وكلمة المرور + لوحة المسؤول. See api/_auth-core.js.
  */
 const { getStore } = require('./_db');
-const core = require('./_access-core');
+const auth = require('./_auth-core');
+
+function clientIp(req) {
+  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return xf || String(req.headers['x-real-ip'] || '') || 'unknown';
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -12,8 +17,9 @@ module.exports = async function handler(req, res) {
   if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { res.status(200).json({ ok: false, error: 'bad_json' }); return; } }
   if (!d || typeof d !== 'object') { res.status(200).json({ ok: false, error: 'bad_json' }); return; }
   try {
-    var out = await core.handle(await getStore(), d);
-    res.status(200).json(out);
+    const store = await getStore();
+    await auth.ensureAdmin(store);
+    res.status(200).json(await auth.handle(store, d, { ip: clientIp(req) }));
   } catch (e) {
     res.status(200).json({ ok: false, error: 'server_error' });
   }

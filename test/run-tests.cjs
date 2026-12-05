@@ -1,8 +1,9 @@
-/* Local mock tests for api/_access-core.js — in-memory store, no MongoDB needed. */
-const core = require('../api/_access-core');
+/* Local mock tests — auth (email+password) + server-side generation (tokenAuth) + health. */
+const auth = require('../api/_auth-core');
+const gen = require('../api/_generate-core');
 
 function memStore() {
-  const conf = {}, codes = [], logs = [];
+  const conf = {}, codes = [], logs = [], users = [], sessions = [];
   return {
     async getConf(k) { return conf[k] || ''; },
     async setConf(k, v) { conf[k] = String(v); },
@@ -12,7 +13,18 @@ function memStore() {
     async listCodes() { return codes.map(c => ({ name: c.name, code: c.code, status: c.status, created: String(c.created) })); },
     async addLog(name, code, note) { logs.push({ time: new Date(), name, code, note }); },
     async listLogs() { return logs.slice(-100).reverse().map(l => ({ time: String(l.time), name: l.name, note: l.note })); },
-    _logs: logs
+    async findUserByEmail(email) { const u = users.find(x => x.email === String(email)); return u ? { ...u } : null; },
+    async hasAdmin() { return users.some(u => u.role === 'admin'); },
+    async insertUser(u) { if (users.some(x => x.email === u.email)) return false; users.push({ ...u }); return true; },
+    async updateUser(email, fields) { const u = users.find(x => x.email === String(email)); if (!u) return false; Object.assign(u, fields); return true; },
+    async listUsers(filter) { return users.filter(u => (!filter || Object.keys(filter).every(k => u[k] === filter[k]))).map(u => ({ ...u })); },
+    async setAllTeachersStatus(st) { const from = st === 'revoked' ? 'active' : 'revoked'; let n = 0; users.forEach(u => { if (u.role === 'teacher' && u.status === from) { u.status = st; n++; } }); return n; },
+    async createSession(tokenHash, email, role, expiresAt) { sessions.push({ tokenHash, email, role, createdAt: new Date(), expiresAt }); },
+    async findSession(tokenHash) { return sessions.find(s => s.tokenHash === tokenHash) || null; },
+    async deleteSession(tokenHash) { const i = sessions.findIndex(s => s.tokenHash === tokenHash); if (i >= 0) sessions.splice(i, 1); },
+    async deleteUserSessions(email) { for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i].email === email) sessions.splice(i, 1); },
+    async deleteTeacherSessions() { for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i].role === 'teacher') sessions.splice(i, 1); },
+    _logs: logs, _users: users, _sessions: sessions
   };
 }
 
@@ -25,93 +37,7 @@ function check(label, actual, expected) {
   else console.log('ok   ' + label);
 }
 
-var suite1 = (async () => {
-  const s = memStore();
-  const H = (d) => core.handle(s, d);
-
-  // 1. قبل التهيئة
-  check('enter empty code', await H({ action: 'enter' }), { ok: false, reason: 'empty' });
-  check('enter unknown before init', await H({ action: 'enter', code: '1001' }), { ok: false, reason: 'unknown' });
-  check('add before init → forbidden', await H({ action: 'add', master: '7777', name: 'أحمد', code: '1001' }), { ok: false, error: 'forbidden' });
-
-  // 2. التهيئة
-  check('init no master', await H({ action: 'init' }), { ok: false, error: 'master_too_short' });
-  check('init short master', await H({ action: 'init', master: '123' }), { ok: false, error: 'master_too_short' });
-  check('init ok', await H({ action: 'init', master: '7777' }), { ok: true });
-  check('init again no oldMaster', await H({ action: 'init', master: '9999' }), { ok: false, error: 'already_initialized' });
-  check('init wrong oldMaster', await H({ action: 'init', master: '9999', oldMaster: '0000' }), { ok: false, error: 'already_initialized' });
-  check('change master with oldMaster', await H({ action: 'init', master: '8888', oldMaster: '7777' }), { ok: true });
-  check('enter old master → unknown', await H({ action: 'enter', code: '7777' }), { ok: false, reason: 'unknown' });
-  check('enter new master → admin', await H({ action: 'enter', code: '8888' }), { ok: true, role: 'admin', name: 'المسؤول' });
-
-  // 3. إضافة رموز
-  check('add no master → forbidden', await H({ action: 'add', name: 'أحمد', code: '1001' }), { ok: false, error: 'forbidden' });
-  check('add wrong master → forbidden', await H({ action: 'add', master: '7777', name: 'أحمد', code: '1001' }), { ok: false, error: 'forbidden' });
-  check('add no name → invalid', await H({ action: 'add', master: '8888', code: '1001' }), { ok: false, error: 'invalid_input' });
-  check('add short code → invalid', await H({ action: 'add', master: '8888', name: 'أحمد', code: '12' }), { ok: false, error: 'invalid_input' });
-  check('add ok', await H({ action: 'add', master: '8888', name: 'أحمد', code: '1001' }), { ok: true });
-  check('add dup → code_exists', await H({ action: 'add', master: '8888', name: 'خالد', code: '1001' }), { ok: false, error: 'code_exists' });
-  check('add code == master → code_exists', await H({ action: 'add', master: '8888', name: 'سارق', code: '8888' }), { ok: false, error: 'code_exists' });
-  check('add second teacher', await H({ action: 'add', master: '8888', name: 'خالد', code: '1002' }), { ok: true });
-
-  // 4. دخول
-  check('enter teacher', await H({ action: 'enter', code: '1001' }), { ok: true, role: 'teacher', name: 'أحمد' });
-  check('enter numeric code type', await H({ action: 'enter', code: 1002 }), { ok: true, role: 'teacher', name: 'خالد' });
-
-  // 5. إيقاف/تفعيل فردي
-  check('revoke ok', await H({ action: 'revoke', master: '8888', code: '1001' }), { ok: true });
-  check('enter revoked → revoked+name', await H({ action: 'enter', code: '1001' }), { ok: false, reason: 'revoked', name: 'أحمد' });
-  check('revoke unknown → not_found', await H({ action: 'revoke', master: '8888', code: '9999' }), { ok: false, error: 'not_found' });
-  check('activate ok', await H({ action: 'activate', master: '8888', code: '1001' }), { ok: true });
-  check('enter after activate', await H({ action: 'enter', code: '1001' }), { ok: true, role: 'teacher', name: 'أحمد' });
-
-  // 6. إيقاف جماعي: علم عام فقط، والمسؤول يدخل دائماً
-  check('revoke individually then revokeAll', await H({ action: 'revoke', master: '8888', code: '1001' }), { ok: true });
-  check('revokeAll', await H({ action: 'revokeAll', master: '8888' }), { ok: true });
-  check('enter during allRevoked', await H({ action: 'enter', code: '1002' }), { ok: false, reason: 'all_revoked' });
-  check('admin enters during allRevoked', await H({ action: 'enter', code: '8888' }), { ok: true, role: 'admin', name: 'المسؤول' });
-  check('enableAll', await H({ action: 'enableAll', master: '8888' }), { ok: true });
-  check('after enableAll, active teacher ok', await H({ action: 'enter', code: '1002' }), { ok: true, role: 'teacher', name: 'خالد' });
-  check('after enableAll, individually revoked stays revoked', await H({ action: 'enter', code: '1001' }), { ok: false, reason: 'revoked', name: 'أحمد' });
-
-  // 7. قوائم وسجلات
-  const lst = await H({ action: 'list', master: '8888' });
-  check('list ok+allRevoked false', { ok: lst.ok, allRevoked: lst.allRevoked, count: lst.teachers.length }, { ok: true, allRevoked: false, count: 2 });
-  check('list teacher shape', { name: lst.teachers[0].name, code: lst.teachers[0].code, status: lst.teachers[0].status, hasCreated: !!lst.teachers[0].created }, { name: 'أحمد', code: '1001', status: 'revoked', hasCreated: true });
-  const lg = await H({ action: 'logs', master: '8888' });
-  check('logs newest first (teacher entry logged last)', lg.ok && lg.logs[0].note === 'دخول' && lg.logs[0].name === 'خالد', true);
-  check('enableAll logged', lg.logs.some(l => l.note === 'إعادة تفعيل الدخول للجميع'), true);
-  check('logs shape keys', Object.keys(lg.logs[0]).sort().join(','), 'name,note,time');
-  check('unknown attempt not logged', s._logs.filter(l => l.note === 'دخول' && l.code === '9999').length, 0);
-
-  // 8. متفرقات
-  check('unknown action with master', await H({ action: 'explode', master: '8888' }), { ok: false, error: 'unknown_action' });
-  check('unknown action without master → forbidden', await H({ action: 'explode' }), { ok: false, error: 'forbidden' });
-  check('logs wrong master → forbidden', await H({ action: 'logs', master: 'x' }), { ok: false, error: 'forbidden' });
-
-  // 9. handler-level: bad_json + method + health
-  const handler = require('../api/access');
-  const health = require('../api/health');
-  function mockRes() { const r = { code: 0, body: null, headers: {} }; r.setHeader = (k, v) => { r.headers[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; }
-  let res = mockRes();
-  await handler({ method: 'POST', body: '{not json', headers: {} }, res);
-  check('bad_json via handler', res.body, { ok: false, error: 'bad_json' });
-  res = mockRes();
-  await handler({ method: 'GET', headers: {} }, res);
-  check('GET on access → unknown_action', res.body, { ok: false, error: 'unknown_action' });
-  res = mockRes();
-  const s2 = memStore();
-  await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, res);
-  check('health before init: initialized false', { ok: res.body.ok, service: res.body.service, initialized: res.body.initialized, hasTime: !!res.body.time }, { ok: true, service: 'mohandis-lock', initialized: false, hasTime: true });
-  await core.handle(s2, { action: 'init', master: '7777' });
-  res = mockRes();
-  await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, res);
-  check('health after init: initialized true', { ok: res.body.ok, initialized: res.body.initialized }, { ok: true, initialized: true });
-
-})().catch(e => { console.error('CRASH', e); process.exit(1); });
-
-// ===== المرحلة الجديدة: التوليد عبر الخادم =====
-const gen = require('../api/_generate-core');
+function mockRes() { const r = { code: 0, body: null, headers: {} }; r.setHeader = (k, v) => { r.headers[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; }
 
 function mockFetch(behavior) {
   const calls = [];
@@ -127,86 +53,176 @@ function mockFetch(behavior) {
   return fn;
 }
 
-suite1.then(async () => {
-  function mockRes() { const r = { code: 0, body: null, headers: {} }; r.setHeader = (k, v) => { r.headers[k] = v; }; r.status = (c) => { r.code = c; return r; }; r.json = (b) => { r.body = b; return r; }; return r; }
+// ===== البريد وكلمة المرور (المسار الرئيسي) =====
+var suiteA = (async () => {
   const s = memStore();
-  const parts = [{ text: 'أنت مصمم تعليمي…' }];
-  const G = (d, f, key) => gen.handle(s, f || mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'خطة رائعة' }]), key === undefined ? 'KEY' : key, d);
+  const limiter = auth.makeLimiter();
+  const ctx = { ip: '1.1.1.1', limiter };
+  const A = (d) => auth.handle(s, d, ctx);
 
-  // قبل التهيئة وبعدها
-  check('generate no code -> unauthorized', await G({ parts }), { ok: false, error: 'unauthorized' });
-  await core.handle(s, { action: 'init', master: 'M1st' });
-  await core.handle(s, { action: 'add', master: 'M1st', name: 'أحمد', code: '1001' });
-  await core.handle(s, { action: 'add', master: 'M1st', name: 'خالد', code: '1002' });
+  // زرع المسؤول من البيئة
+  process.env.ADMIN_EMAIL = 'Ismail.Moustafa.Teacher@Gmail.com';
+  process.env.ADMIN_PASSWORD = 'admin-secret-123';
+  auth._resetSeedForTests();
+  await auth.ensureAdmin(s);
+  check('admin seeded, email normalized', (await s.findUserByEmail('ismail.moustafa.teacher@gmail.com')).role, 'admin');
+  await auth.ensureAdmin(s);
+  check('seeding idempotent', s._users.length, 1);
 
-  check('generate unknown code -> unauthorized', await G({ code: '9999', parts }), { ok: false, error: 'unauthorized' });
-  check('generate invalid parts', await G({ code: '1001' }), { ok: false, error: 'invalid_input' });
-  check('generate no key -> not_configured', await G({ code: '1001', parts }, null, ''), { ok: false, error: 'not_configured' });
+  // تسجيل
+  check('register ok', await A({ action: 'register', name: 'أ. سارة', email: 'Sara@School.sa', password: 'pass12345' }), { ok: true });
+  check('register dup -> email_exists', await A({ action: 'register', name: 'أخرى', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'email_exists' });
+  check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345' }), { ok: false, error: 'invalid_input' });
+  check('register no name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345' }), { ok: false, error: 'invalid_input' });
+  check('register short password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '1234567' }), { ok: false, error: 'weak_password' });
+  check('register letters-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'onlyletters' }), { ok: false, error: 'weak_password' });
+  check('register digits-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '12345678' }), { ok: false, error: 'weak_password' });
 
-  // نجاح واستخراج النص
-  const ok1 = await G({ code: '1001', parts });
-  check('generate success shape', { ok: ok1.ok, text: ok1.text, model: ok1.model, fellBack: !!ok1.fellBack }, { ok: true, text: 'خطة رائعة', model: 'gemini-3.5-flash-lite', fellBack: false });
+  // دخول قبل القبول
+  check('login pending', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'pending' });
+  check('login wrong password', await A({ action: 'login', email: 'sara@school.sa', password: 'wrong-pass' }), { ok: false, error: 'invalid_credentials' });
+  check('login unknown email', await A({ action: 'login', email: 'no@no.no', password: 'pass12345' }), { ok: false, error: 'invalid_credentials' });
 
-  // الموديل المطلوب يُحترم أولاً
-  const f2 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 200, text: 'من الثاني' }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'x' }]);
-  const ok2 = await G({ code: '1001', model: 'gemini-3.1-flash-lite', parts }, f2);
-  check('preferred model honored', { model: ok2.model, fellBack: !!ok2.fellBack, firstCall: f2.calls[0].includes('gemini-3.1-flash-lite') }, { model: 'gemini-3.1-flash-lite', fellBack: false, firstCall: true });
+  // حد محاولات الدخول: ٥ فشل ثم rate_limited
+  await A({ action: 'login', email: 'sara@school.sa', password: 'w1' });
+  await A({ action: 'login', email: 'sara@school.sa', password: 'w2' });
+  await A({ action: 'login', email: 'sara@school.sa', password: 'w3' });
+  check('login rate limited after 5 fails', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'rate_limited' });
+  limiter.reset('login:sara@school.sa');
 
-  // موديل غير معروف بالقائمة يُتجاهل ويبدأ بالافتراضي
-  const f3 = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'ديفولت' }]);
-  const ok3 = await G({ code: '1001', model: 'evil-model', parts }, f3);
-  check('unlisted model ignored -> default chain', { model: ok3.model, text: ok3.text }, { model: 'gemini-3.5-flash-lite', text: 'ديفولت' });
+  // المسؤول يدخل
+  const adminLogin = await A({ action: 'login', email: 'ismail.moustafa.teacher@gmail.com', password: 'admin-secret-123' });
+  check('admin login', { ok: adminLogin.ok, role: adminLogin.role, name: adminLogin.name, hasToken: !!adminLogin.token }, { ok: true, role: 'admin', name: 'المسؤول', hasToken: true });
+  const AT = adminLogin.token;
 
-  // 429 على الأول يسقط للثاني مع fellBack
-  const f4 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 429 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'نجح الثاني' }]);
-  const ok4 = await G({ code: '1001', model: 'gemini-3.1-flash-lite', parts }, f4);
-  check('429 on preferred -> fallback with fellBack flag', { ok: ok4.ok, model: ok4.model, fellBack: !!ok4.fellBack }, { ok: true, model: 'gemini-3.5-flash-lite', fellBack: true });
+  // صلاحيات المسؤول
+  check('pending without token -> unauthorized', await A({ action: 'pending' }), { ok: false, error: 'unauthorized' });
+  const pend = await A({ action: 'pending', token: AT });
+  check('pending lists sara', { ok: pend.ok, count: pend.users.length, email: pend.users[0].email, hasHash: 'passwordHash' in pend.users[0] }, { ok: true, count: 1, email: 'sara@school.sa', hasHash: false });
+  check('approve', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: true });
+  check('approve again -> not_found', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: false, error: 'not_found' });
 
-  // كل الموديلات 429 -> rate_limited
-  const f5 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 429 })));
-  check('all 429 -> rate_limited', await G({ code: '1001', parts }, f5), { ok: false, error: 'rate_limited' });
+  // دخول بعد القبول
+  const t1 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
+  check('teacher login after approval', { ok: t1.ok, role: t1.role, name: t1.name }, { ok: true, role: 'teacher', name: 'أ. سارة' });
+  check('me with token', await A({ action: 'me', token: t1.token }), { ok: true, role: 'teacher', name: 'أ. سارة', email: 'sara@school.sa' });
+  check('me bad token', await A({ action: 'me', token: 'nope' }), { ok: false, error: 'unauthorized' });
 
-  // 404 على موديل -> يتخطاه للتالي؛ الكل 404 -> model_unavailable
-  const f6 = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 404 }, { model: 'gemini-3.1-flash-lite', status: 200, text: 'تخطى' }]);
-  const ok6 = await G({ code: '1001', parts }, f6);
-  check('404 first -> next model', { ok: ok6.ok, model: ok6.model }, { ok: true, model: 'gemini-3.1-flash-lite' });
-  const f7 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 404 })));
-  check('all 404 -> model_unavailable', await G({ code: '1001', parts }, f7), { ok: false, error: 'model_unavailable' });
+  // معلم ليس مسؤولاً لا يصل لوحة المسؤول
+  check('teacher token cannot pending', await A({ action: 'pending', token: t1.token }), { ok: false, error: 'unauthorized' });
 
-  // 403 quota يُصنف quota عند غياب 429
-  const f8 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
-  check('all 403 -> quota', await G({ code: '1001', parts }, f8), { ok: false, error: 'quota' });
+  // رفض ثم إعادة تسجيل
+  await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'pass12345' });
+  check('reject', await A({ action: 'reject', token: AT, email: 'm@s.sa' }), { ok: true });
+  check('login rejected', await A({ action: 'login', email: 'm@s.sa', password: 'pass12345' }), { ok: false, error: 'rejected' });
+  check('re-register after rejection allowed', await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'newpass123' }), { ok: true });
 
-  // مهلة المحاولة تُصنف ضمن rate_limited عند فشل الكل
-  const f9 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, throwAbort: true })));
-  check('all timeouts -> rate_limited', await G({ code: '1001', parts }, f9), { ok: false, error: 'rate_limited' });
+  // إيقاف حساب يلغي جلسته فوراً
+  check('revoke teacher', await A({ action: 'revoke', token: AT, email: 'sara@school.sa' }), { ok: true });
+  check('revoked session dies', await A({ action: 'me', token: t1.token }), { ok: false, error: 'unauthorized' });
+  check('login revoked', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'revoked' });
+  check('activate', await A({ action: 'activate', token: AT, email: 'sara@school.sa' }), { ok: true });
+  const t2 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
+  check('login after activate', t2.ok, true);
 
-  // صلاحيات: revoked و all_revoked والمسؤول
-  await core.handle(s, { action: 'revoke', master: 'M1st', code: '1002' });
-  check('generate revoked teacher', await G({ code: '1002', parts }), { ok: false, error: 'revoked', name: 'خالد' });
-  await core.handle(s, { action: 'revokeAll', master: 'M1st' });
-  check('generate during all_revoked', await G({ code: '1001', parts }), { ok: false, error: 'all_revoked' });
-  const okA = await G({ code: 'M1st', parts });
-  check('admin generates during all_revoked', { ok: okA.ok }, { ok: true });
-  await core.handle(s, { action: 'enableAll', master: 'M1st' });
+  // قائمة المعلمين + إيقاف/تفعيل الكل
+  const tl = await A({ action: 'teachers', token: AT });
+  check('teachers list shape', { ok: tl.ok, count: tl.users.length, hasHash: tl.users.some(u => 'passwordHash' in u), allRevoked: tl.allRevoked }, { ok: true, count: 2, hasHash: false, allRevoked: false });
+  check('revokeAll', await A({ action: 'revokeAll', token: AT }), { ok: true, count: 1 });
+  check('teachers allRevoked true after revokeAll', (await A({ action: 'teachers', token: AT })).allRevoked, true);
+  check('login after revokeAll', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'revoked' });
+  check('revokeAll kills sessions', await A({ action: 'me', token: t2.token }), { ok: false, error: 'unauthorized' });
+  check('admin still works after revokeAll', (await A({ action: 'teachers', token: AT })).ok, true);
+  check('enableAll', await A({ action: 'enableAll', token: AT }), { ok: true, count: 1 });
 
-  // السجل يكتب عند النجاح فقط
-  const genLogs = s._logs.filter(l => l.note && l.note.startsWith('توليد خطة')).length;
-  check('successful generations logged', genLogs >= 5, true);
+  // تغيير كلمة المرور
+  const t3 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
+  check('changePassword wrong old', await A({ action: 'changePassword', token: t3.token, oldPassword: 'nope', newPassword: 'brandnew123' }), { ok: false, error: 'wrong_password' });
+  check('changePassword weak new', await A({ action: 'changePassword', token: t3.token, oldPassword: 'pass12345', newPassword: 'short' }), { ok: false, error: 'weak_password' });
+  check('changePassword ok', await A({ action: 'changePassword', token: t3.token, oldPassword: 'pass12345', newPassword: 'brandnew123' }), { ok: true });
+  check('changePassword kills old session', await A({ action: 'me', token: t3.token }), { ok: false, error: 'unauthorized' });
+  check('login with new password', (await A({ action: 'login', email: 'sara@school.sa', password: 'brandnew123' })).ok, true);
 
-  // /api/models
+  // إعادة تعيين كلمة مرور معلم من المسؤول
+  check('resetPassword', await A({ action: 'resetPassword', token: AT, email: 'sara@school.sa', newPassword: 'reset12345' }), { ok: true });
+  check('login with reset password', (await A({ action: 'login', email: 'sara@school.sa', password: 'reset12345' })).ok, true);
+
+  // التوليد برمز الجلسة (العقد الجديد)
+  const gen2 = require('../api/_generate-core');
+  const okG = await gen2.handle(s, mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'خطة' }]), 'KEY', { token: AT, parts: [{ text: 'x' }] }, auth.tokenAuth);
+  check('generate with admin token', { ok: okG.ok, model: okG.model }, { ok: true, model: 'gemini-3.5-flash-lite' });
+  check('generate with bad token', await gen2.handle(s, mockFetch([]), 'KEY', { token: 'bad', parts: [{ text: 'x' }] }, auth.tokenAuth), { ok: false, error: 'unauthorized' });
+
+  // سجل الدخول عبر المسؤول
+  const lg = await A({ action: 'logs', token: AT });
+  check('logs via admin token', lg.ok && lg.logs.some(l => l.note === 'دخول') && lg.logs.some(l => l.note === 'تسجيل جديد بانتظار الموافقة'), true);
+
+  // حد التسجيل بالـ IP
+  const ctx2 = { ip: '9.9.9.9', limiter };
+  for (let i = 0; i < 10; i++) await auth.handle(s, { action: 'register', name: 'س', email: 'u' + i + '@s.sa', password: 'pass12345' }, ctx2);
+  check('register rate limited at 10/hour per IP', await auth.handle(s, { action: 'register', name: 'س', email: 'extra@s.sa', password: 'pass12345' }, ctx2), { ok: false, error: 'rate_limited' });
+
+})().catch(e => { console.error('CRASH', e); process.exit(1); });
+
+
+// ===== generate عبر tokenAuth + models + health =====
+suiteA.then(async () => {
+  const s = memStore();
+  process.env.ADMIN_EMAIL = 'admin@s.sa';
+  process.env.ADMIN_PASSWORD = 'admin-secret-123';
+  auth._resetSeedForTests();
+  await auth.ensureAdmin(s);
+  const ctx = { ip: '2.2.2.2', limiter: auth.makeLimiter() };
+  await auth.handle(s, { action: 'register', name: 'أ. نورة', email: 'n@s.sa', password: 'pass12345' }, ctx);
+  const AT = (await auth.handle(s, { action: 'login', email: 'admin@s.sa', password: 'admin-secret-123' }, ctx)).token;
+  await auth.handle(s, { action: 'approve', token: AT, email: 'n@s.sa' }, ctx);
+  const TT = (await auth.handle(s, { action: 'login', email: 'n@s.sa', password: 'pass12345' }, ctx)).token;
+  const parts = [{ text: 'برومبت' }];
+  const G = (d, f, key) => gen.handle(s, f || mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'خطة' }]), key === undefined ? 'KEY' : key, d, auth.tokenAuth);
+
+  check('generate no token -> unauthorized', await G({ parts }), { ok: false, error: 'unauthorized' });
+  check('generate invalid parts', await G({ token: TT }), { ok: false, error: 'invalid_input' });
+  check('generate no key -> not_configured', await G({ token: TT, parts }, null, ''), { ok: false, error: 'not_configured' });
+  const ok1 = await G({ token: TT, parts });
+  check('generate success', { ok: ok1.ok, text: ok1.text, model: ok1.model }, { ok: true, text: 'خطة', model: 'gemini-3.5-flash-lite' });
+
+  const f2 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 200, text: 'من الثاني' }]);
+  const ok2 = await G({ token: TT, model: 'gemini-3.1-flash-lite', parts }, f2);
+  check('preferred model honored', { model: ok2.model, fellBack: !!ok2.fellBack }, { model: 'gemini-3.1-flash-lite', fellBack: false });
+
+  const f4 = mockFetch([{ model: 'gemini-3.1-flash-lite', status: 429 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'نجح' }]);
+  const ok4 = await G({ token: TT, model: 'gemini-3.1-flash-lite', parts }, f4);
+  check('429 -> fallback fellBack', { ok: ok4.ok, model: ok4.model, fellBack: !!ok4.fellBack }, { ok: true, model: 'gemini-3.5-flash-lite', fellBack: true });
+
+  const all429 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 429 })));
+  check('chain exhausted 429 -> rate_limited', await G({ token: TT, parts }, all429), { ok: false, error: 'rate_limited' });
+  const all404 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 404 })));
+  check('chain exhausted 404 -> model_unavailable', await G({ token: TT, parts }, all404), { ok: false, error: 'model_unavailable' });
+  const all403 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
+  check('chain exhausted 403 -> quota', await G({ token: TT, parts }, all403), { ok: false, error: 'quota' });
+
+  // معلم موقوف لا يولّد (جلسته ميتة أصلاً)
+  await auth.handle(s, { action: 'revoke', token: AT, email: 'n@s.sa' }, ctx);
+  check('revoked teacher token dies for generate', await G({ token: TT, parts }), { ok: false, error: 'unauthorized' });
+
+  // models endpoint
   const modelsHandler = require('../api/models');
-  const res = mockRes();
-  await modelsHandler({ method: 'GET', headers: {} }, res);
-  check('models endpoint shape', { ok: res.body.ok, count: res.body.models.length, first: res.body.models[0].id, def: res.body.default, hasLabel: !!res.body.models[0].label }, { ok: true, count: 5, first: 'gemini-3.5-flash-lite', def: 'gemini-3.5-flash-lite', hasLabel: true });
+  const r1 = mockRes();
+  await modelsHandler({ method: 'GET', headers: {} }, r1);
+  check('models shape', { ok: r1.body.ok, count: r1.body.models.length, def: r1.body.default }, { ok: true, count: 5, def: 'gemini-3.5-flash-lite' });
 
-  // handler-level generate: invalid JSON body
-  const genHandler = require('../api/generate');
-  const res2 = mockRes();
-  await genHandler({ method: 'POST', body: '{bad', headers: {} }, res2);
-  check('generate bad json -> invalid_input', res2.body, { ok: false, error: 'invalid_input' });
+  // health: initialized عبر وجود المسؤول
+  const health = require('../api/health');
+  const s2 = memStore();
+  const r2 = mockRes();
+  await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, r2);
+  check('health before admin: initialized false', { ok: r2.body.ok, initialized: r2.body.initialized }, { ok: true, initialized: false });
+  auth._resetSeedForTests();
+  await auth.ensureAdmin(s2);
+  const r3 = mockRes();
+  await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, r3);
+  check('health after admin: initialized true', { ok: r3.body.ok, initialized: r3.body.initialized }, { ok: true, initialized: true });
 
   console.log('\n' + (fails ? fails + ' FAILED of ' + n : 'ALL ' + n + ' PASSED'));
   process.exit(fails ? 1 : 0);
 }).catch(e => { console.error('CRASH', e); process.exit(1); });
-

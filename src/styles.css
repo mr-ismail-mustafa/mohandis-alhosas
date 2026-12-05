@@ -187,3 +187,5 @@ pre.gas{direction:ltr;text-align:left;background:#0a1526;color:#c8e0ff;border-ra
 footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px;line-height:1.9}
 .steps{font-size:13px;line-height:1.9;color:var(--muted)}
 @media print{header.top,.toolbar,.card:not(#outCard),footer{display:none!important}body{background:#fff;color:#000}}
+.tbtn.tabon{border-color:var(--gold);color:var(--gold2);background:rgba(232,184,75,.13)}
+#lock input[type=email]{text-align:center}

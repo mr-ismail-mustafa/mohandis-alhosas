@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Lock from './components/Lock.jsx';
+import Lock, { loadSession, saveSession, clearSession } from './components/Lock.jsx';
+import { auth } from './api.js';
 import Planner from './components/Planner.jsx';
 import Settings from './components/Settings.jsx';
 import History from './components/History.jsx';
@@ -20,9 +21,28 @@ export default function App() {
     timer.current = setTimeout(() => setToast((t) => ({ ...t, show: false })), 3500);
   }, []);
 
-  const logout = () => { localStorage.removeItem('sab3a_sess'); setSession(null); setModal(null); };
+  const [checking, setChecking] = useState(true);
+  const [notice, setNotice] = useState('');
 
-  if (!session) return <><Lock onEnter={setSession} /></>;
+  const logout = useCallback(async (msg = '') => {
+    const s = loadSession();
+    clearSession(); setSession(null); setModal(null); setNotice(msg);
+    if (s) { try { await auth({ action: 'logout', token: s.token }); } catch {} }
+  }, []);
+  const expired = useCallback(() => logout('انتهت جلستك — سجّل دخولك من جديد'), [logout]);
+
+  useEffect(() => {
+    const s = loadSession();
+    if (!s) return setChecking(false);
+    auth({ action: 'me', token: s.token }).then((r) => {
+      if (r.ok) { const n = { ...s, role: r.role, name: r.name, email: r.email || s.email }; saveSession(n); setSession(n); }
+      else clearSession();
+    }).catch(() => setSession(s)) // offline: keep the stored session
+      .finally(() => setChecking(false));
+  }, []);
+
+  if (checking) return <div id="lock"><div className="lbox"><div className="licon">🔒</div><h2>جارٍ التحقق…</h2></div></div>;
+  if (!session) return <Lock onEnter={(s) => { setNotice(''); setSession(s); }} notice={notice} />;
 
   const isAdmin = session.role === 'admin';
   return (
@@ -37,17 +57,17 @@ export default function App() {
           </div>
           <button className="iconbtn" title="الخطط المحفوظة" onClick={() => setModal('history')}>🗂️</button>
           <button className="iconbtn" title="الإعدادات" onClick={() => setModal('settings')}>⚙️</button>
-          <button className="iconbtn" title="خروج" onClick={logout}>🚪</button>
+          <button className="iconbtn" title="خروج" onClick={() => logout()}>🚪</button>
         </header>
-        <Planner code={session.code} toast={toast} loadedPlan={loadedPlan} openSettings={() => setModal('settings')} />
+        <Planner token={session.token} onUnauthorized={expired} toast={toast} loadedPlan={loadedPlan} openSettings={() => setModal('settings')} />
         <footer>
           مهندس الحصص بالمحفزات السبعة — يعمل على أي جهاز، ومفتاحك محفوظ على جهازك فقط.<br />
           إعداد: {OWNER_NAME}
         </footer>
       </div>
-      <Settings open={modal === 'settings'} onClose={() => setModal(null)} toast={toast} isAdmin={isAdmin} openAdmin={() => setModal('admin')} />
+      <Settings token={session.token} onUnauthorized={expired} open={modal === 'settings'} onClose={() => setModal(null)} toast={toast} isAdmin={isAdmin} openAdmin={() => setModal('admin')} />
       <History open={modal === 'history'} onClose={() => setModal(null)} onPick={(p) => { setLoadedPlan({ plan: p, n: Date.now() }); setModal(null); }} />
-      {isAdmin && <Admin open={modal === 'admin'} onClose={() => setModal(null)} master={session.code} toast={toast} />}
+      {isAdmin && <Admin open={modal === 'admin'} onClose={() => setModal(null)} token={session.token} onUnauthorized={expired} toast={toast} />}
       <div className={'toast' + (toastState.show ? ' show' : '') + (toastState.err ? ' err' : '')}>{toastState.msg}</div>
     </>
   );

@@ -6,7 +6,7 @@ import { getModels, generateRemote } from '../api.js';
 
 const PROG_TXT = ['نقرأ الدرس…', 'نختار أنسب المحفزات…', 'نهندس مراحل الحصة…', 'نصمم الألعاب…', 'نضبط الأزمنة…', 'نراجع الخطة…', 'اللمسات الأخيرة…'];
 
-export default function Planner({ toast, loadedPlan, openSettings, code }) {
+export default function Planner({ toast, loadedPlan, openSettings, token, onUnauthorized }) {
   const [models, setModels] = useState([]);
   const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
   const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '' });
@@ -53,8 +53,8 @@ export default function Planner({ toast, loadedPlan, openSettings, code }) {
         const r = await generate(ownKey, model || 'gemini-2.5-flash', parts);
         show(r.text);
       } else {
-        const r = await generateRemote({ code, model, parts });
-        if (!r.ok) toast(remoteError(r), true);
+        const r = await generateRemote({ token, model, parts });
+        if (!r.ok) { toast(remoteError(r), true); if (r.error === 'unauthorized') onUnauthorized(); }
         else { if (r.fellBack && r.model) toast('تم التوليد بالنموذج البديل: ' + r.model); show(r.text); }
       }
     } catch (e) { toast(e.name === 'AbortError' ? 'استغرق التوليد وقتاً طويلاً — حاول مرة أخرى' : e.status ? friendlyError(e) : 'لا يوجد اتصال بالخدمة — يمكنك استخدام القالب السريع', true); }

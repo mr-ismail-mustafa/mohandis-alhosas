@@ -50,20 +50,22 @@ async function callGemini(fetchImpl, key, model, parts) {
   } finally { clearTimeout(t); }
 }
 
-async function handle(store, fetchImpl, key, d) {
+async function codeAuth(store, d) {
   /* نفس منطق الدخول: الرمز يُتحقق كما في enter */
   if (!d.code) return { ok: false, error: 'unauthorized' };
   const master = await store.getConf('master');
-  let name = 'المسؤول';
-  if (master && String(d.code) === String(master)) {
-    name = 'المسؤول';
-  } else {
-    if ((await store.getConf('allRevoked')) === 'yes') return { ok: false, error: 'all_revoked' };
-    const f = await store.findCode(d.code);
-    if (!f) return { ok: false, error: 'unauthorized' };
-    if (f.status === 'revoked') return { ok: false, error: 'revoked', name: f.name };
-    name = f.name;
-  }
+  if (master && String(d.code) === String(master)) return { name: 'المسؤول' };
+  if ((await store.getConf('allRevoked')) === 'yes') return { ok: false, error: 'all_revoked' };
+  const f = await store.findCode(d.code);
+  if (!f) return { ok: false, error: 'unauthorized' };
+  if (f.status === 'revoked') return { ok: false, error: 'revoked', name: f.name };
+  return { name: f.name };
+}
+
+async function handle(store, fetchImpl, key, d, resolveAuth) {
+  const auth = await (resolveAuth || codeAuth)(store, d);
+  if (auth.ok === false) return auth;
+  const name = auth.name;
   if (!Array.isArray(d.parts) || !d.parts.length) return { ok: false, error: 'invalid_input' };
   if (!key) return { ok: false, error: 'not_configured' };
 

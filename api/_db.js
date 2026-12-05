@@ -14,11 +14,15 @@ async function client() {
     await cached.connect();
     await cached.db(process.env.MONGODB_DB || 'mohandis')
       .collection('codes').createIndex({ code: 1 }, { unique: true });
+    const d0 = cached.db(process.env.MONGODB_DB || 'mohandis');
+    await d0.collection('users').createIndex({ email: 1 }, { unique: true });
+    await d0.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
+    await d0.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
   }
   return cached;
 }
 
-/* Store interface used by _access-core.js (mirrors the old Apps Script sheet layout):
+/* Store interface (codes/logs/config are the legacy code system; users/sessions power auth):
  * config docs: {_id: 'master'|'allRevoked', value}
  * codes: {name, code, status, created}
  * logs: {time, name, code, note}
@@ -63,6 +67,49 @@ async function getStore() {
     async listLogs() {
       const docs = await logs.find({}).sort({ time: -1, _id: -1 }).limit(100).toArray();
       return docs.map(d => ({ time: String(d.time), name: String(d.name), note: String(d.note) }));
+    },
+    /* ==== auth (email+password) ==== */
+    async findUserByEmail(email) {
+      const d = await db.collection('users').findOne({ email: String(email) });
+      return d ? { name: d.name, email: d.email, role: d.role, status: d.status, passwordHash: d.passwordHash, createdAt: d.createdAt } : null;
+    },
+    async hasAdmin() {
+      return (await db.collection('users').countDocuments({ role: 'admin' }, { limit: 1 })) > 0;
+    },
+    async insertUser(u) {
+      try { await db.collection('users').insertOne(u); } catch (e) {
+        if (e && e.code === 11000) return false;
+        throw e;
+      }
+      return true;
+    },
+    async updateUser(email, fields) {
+      const r = await db.collection('users').updateOne({ email: String(email) }, { $set: fields });
+      return r.matchedCount > 0;
+    },
+    async listUsers(filter) {
+      const docs = await db.collection('users').find(filter || {}).sort({ createdAt: -1 }).toArray();
+      return docs.map(d => ({ name: d.name, email: d.email, role: d.role, status: d.status, createdAt: d.createdAt }));
+    },
+    async setAllTeachersStatus(st) {
+      const from = st === 'revoked' ? 'active' : 'revoked';
+      const r = await db.collection('users').updateMany({ role: 'teacher', status: from }, { $set: { status: st } });
+      return r.modifiedCount;
+    },
+    async createSession(tokenHash, email, role, expiresAt) {
+      await db.collection('sessions').insertOne({ tokenHash, email, role, createdAt: new Date(), expiresAt });
+    },
+    async findSession(tokenHash) {
+      return await db.collection('sessions').findOne({ tokenHash });
+    },
+    async deleteSession(tokenHash) {
+      await db.collection('sessions').deleteOne({ tokenHash });
+    },
+    async deleteUserSessions(email) {
+      await db.collection('sessions').deleteMany({ email: String(email) });
+    },
+    async deleteTeacherSessions() {
+      await db.collection('sessions').deleteMany({ role: 'teacher' });
     }
   };
 }

@@ -1,36 +1,29 @@
-// Single place where the backend is wired. Contract: POST {BASE}/api/access  body {action, ...}  -> JSON {ok, ...}
+// Backend wiring: POST /api/auth (accounts), POST /api/generate, GET /api/models, GET /api/health.
 // Actions: enter, init, add, revoke, activate, revokeAll, enableAll, list, logs, health (GET /api/health).
 export const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '');
-export const API_URL = `${API_BASE}/api/access`;
-
-export async function api(body, timeoutMs = 9000) {
+const post = async (path, body, timeoutMs = 9000) => {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const r = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl.signal,
-    });
+    const r = await fetch(`${API_BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
     return await r.json();
-  } finally {
-    clearTimeout(t);
-  }
-}
+  } finally { clearTimeout(t); }
+};
+// All account operations: POST /api/auth {action, ...}
+export const auth = (body) => post('/api/auth', body);
 export const health = () => fetch(`${API_BASE}/api/health`).then((r) => r.json());
 
 // ---- Server-side generation (assumed contract, adjust here only if the backend differs) ----
 // GET  /api/models   -> {ok, models:[{id,label?}|string], default?}
 // POST /api/generate {code, model, parts:[{text}|{inlineData:{mimeType,data}}]} -> {ok, text, model, fellBack?} | {ok:false, error}
 export const getModels = () => fetch(`${API_BASE}/api/models`).then((r) => r.json());
-export async function generateRemote({ code, model, parts }) {
+export async function generateRemote({ token, model, parts }) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 60000);
   try {
     const r = await fetch(`${API_BASE}/api/generate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, model, parts }), signal: ctrl.signal,
+      body: JSON.stringify({ token, model, parts }), signal: ctrl.signal,
     });
     return await r.json();
   } finally { clearTimeout(t); }
