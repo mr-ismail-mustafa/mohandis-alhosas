@@ -5,7 +5,7 @@
  *   → {ok:false, error:'unauthorized'|'revoked'|'all_revoked'|'invalid_input'|'not_configured'|'rate_limited'|'quota'|'model_unavailable'}
  * The model chain defaults below are adjusted from the AI Studio free-tier report; GEMINI_MODELS (comma-separated) overrides without a redeploy.
  */
-const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
 const PER_ATTEMPT_MS = 20000;
 const DEADLINE_MS = 45000; // stop starting new attempts before Vercel's 60s cap
 

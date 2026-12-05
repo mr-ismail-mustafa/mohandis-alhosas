@@ -194,11 +194,11 @@ suiteA.then(async () => {
   const ok4 = await G({ token: TT, model: 'gemini-3.1-flash-lite', parts }, f4);
   check('429 -> fallback fellBack', { ok: ok4.ok, model: ok4.model, fellBack: !!ok4.fellBack }, { ok: true, model: 'gemini-3.5-flash-lite', fellBack: true });
 
-  const all429 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 429 })));
+  const all429 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 429 })));
   check('chain exhausted 429 -> rate_limited', await G({ token: TT, parts }, all429), { ok: false, error: 'rate_limited' });
-  const all404 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 404 })));
+  const all404 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 404 })));
   check('chain exhausted 404 -> model_unavailable', await G({ token: TT, parts }, all404), { ok: false, error: 'model_unavailable' });
-  const all403 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemini-3.8-flash', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
+  const all403 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
   check('chain exhausted 403 -> quota', await G({ token: TT, parts }, all403), { ok: false, error: 'quota' });
 
   // معلم موقوف لا يولّد (جلسته ميتة أصلاً)
@@ -209,7 +209,7 @@ suiteA.then(async () => {
   const modelsHandler = require('../api/models');
   const r1 = mockRes();
   await modelsHandler({ method: 'GET', headers: {} }, r1);
-  check('models shape', { ok: r1.body.ok, count: r1.body.models.length, def: r1.body.default }, { ok: true, count: 5, def: 'gemini-3.5-flash-lite' });
+  check('models shape', { ok: r1.body.ok, count: r1.body.models.length, def: r1.body.default }, { ok: true, count: 6, def: 'gemini-3.5-flash-lite' });
 
   // health: initialized عبر وجود المسؤول
   const health = require('../api/health');
