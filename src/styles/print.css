@@ -1,0 +1,14 @@
+@media print {
+  :root, [data-theme] { --ink: #111; --muted: #444; --gold: #7a5a00; --gold-ink: #5c4300; --gold-soft: #f3ead2; --row-line: #bbb; --accent: #1b4b88; }
+  body { background: #fff !important; color: #111 !important; }
+  .glows, .sidebar, .tabbar, .topbar, .no-print, .toast-host, .planner-form { display: none !important; }
+  .shell { display: block; padding: 0; }
+  .planner { display: block; }
+  .planner[data-view] .planner-out { display: block !important; position: static; }
+  .glass { background: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
+  .plan-body { font-size: 13px; color: #111; }
+  .plan-body th { background: #eee; color: #111; }
+  .plan-body table { display: table; page-break-inside: auto; }
+  .plan-body tr { page-break-inside: avoid; }
+  [hidden] { display: none !important; }
+}

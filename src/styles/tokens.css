@@ -1,0 +1,66 @@
+/* Design tokens. Night is the default; Day overrides via [data-theme="day"]. */
+:root,
+[data-theme='night'] {
+  color-scheme: dark;
+  --bg: #060d1c;
+  --ink: #eaf0fb;
+  --muted: #93a7c9;
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --shadow: 0 20px 60px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(5, 12, 28, 0.55);
+  --input-border: rgba(255, 255, 255, 0.13);
+  --gold: #f5d78a;
+  --gold-strong: #e4ae33;
+  --gold-ink: #f9e0a0;
+  --gold-soft: rgba(232, 184, 75, 0.15);
+  --gold-line: rgba(245, 215, 138, 0.55);
+  --accent: #4fd6e6;
+  --accent-soft: rgba(24, 183, 201, 0.15);
+  --success: #4be3a6;
+  --success-soft: rgba(61, 220, 151, 0.14);
+  --danger: #ff7b7b;
+  --danger-soft: rgba(255, 107, 107, 0.14);
+  --row-line: rgba(255, 255, 255, 0.08);
+  --bar-bg: rgba(14, 24, 46, 0.82);
+  --glow-1: #1f4fd8; --glow-1-o: 0.55;
+  --glow-2: #e8b84b; --glow-2-o: 0.28;
+  --glow-3: #18b7c9; --glow-3-o: 0.25;
+  --on-gold: #1a2540;
+  
+}
+[data-theme='day'] {
+  color-scheme: light;
+  --bg: #eef3fb;
+  --ink: #14233b;
+  --muted: #5a6e8d;
+  --glass: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --shadow: 0 20px 60px rgba(40, 70, 130, 0.14), inset 0 1px 0 #fff;
+  --input-bg: rgba(255, 255, 255, 0.9);
+  --input-border: #d3deef;
+  --gold: #8a5d00;
+  --gold-strong: #e0a931;
+  --gold-ink: #7a5200;
+  --gold-soft: rgba(255, 214, 120, 0.4);
+  --gold-line: #e0a931;
+  --accent: #0b7f95;
+  --accent-soft: rgba(24, 150, 175, 0.14);
+  --success: #0f8a57;
+  --success-soft: rgba(30, 170, 110, 0.14);
+  --danger: #c23a3a;
+  --danger-soft: rgba(220, 70, 70, 0.12);
+  --row-line: #e3ebf6;
+  --bar-bg: rgba(255, 255, 255, 0.86);
+  --glow-1: #8fb4ff; --glow-1-o: 0.7;
+  --glow-2: #ffd77a; --glow-2-o: 0.6;
+  --glow-3: #9be7f0; --glow-3-o: 0.5;
+}
+:root {
+  --radius-lg: 26px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --font: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+  --sidebar-w: 92px;
+  --bar-h: 68px;
+}
