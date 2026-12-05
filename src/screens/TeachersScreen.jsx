@@ -78,10 +78,11 @@ export default function TeachersScreen() {
             <div key={u.email}>
               <div className="list-row">
                 <div className="ic-chip"><Icon name="user" size={19} /></div>
-                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger">موقوف</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
                 <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
-                {u.status === 'revoked'
+                {(u.status === 'revoked' || u.status === 'rejected')
                   ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
+                  : u.status === 'pending' ? null
                   : <Button size="sm" icon="pause" onClick={() => act('revoke', u.email, 'أُوقف وأُنهيت جلساته')}>إيقاف</Button>}
               </div>
               {pwFor === u.email && (
