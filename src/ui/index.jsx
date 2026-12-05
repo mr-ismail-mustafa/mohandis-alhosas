@@ -48,7 +48,7 @@ export function Modal({ open, onClose, title, children }) {
 }
 
 export function Logo({ size = 52 }) {
-  return <div className="logo" style={{ width: size, height: size }}><img src="/alroqi-logo.png" alt="مدارس الرقي الأهلية" /></div>;
+  return <div className="logo" style={{ width: size, height: size }}><img src="/avatar.jpg" alt="إسماعيل مصطفى" width="480" height="480" decoding="async" /></div>;
 }
 
 export function ThemeToggle({ className }) {

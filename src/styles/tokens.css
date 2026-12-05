@@ -27,7 +27,7 @@
   --glow-2: #e8b84b; --glow-2-o: 0.28;
   --glow-3: #18b7c9; --glow-3-o: 0.25;
   --on-gold: #1a2540;
-  --logo-bg: #ffffff;
+  
 }
 [data-theme='day'] {
   color-scheme: light;

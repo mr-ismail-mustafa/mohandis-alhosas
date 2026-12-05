@@ -66,7 +66,7 @@ export default function AuthScreen() {
       <Glows />
       <ThemeToggle className="auth-theme" />
       <div className="glass auth-card">
-        <Logo size={72} />
+        <Logo size={96} />
         {mode === 'pending' ? (
           <div className="stack center">
             <div className="ic-wrap"><Icon name="hourglass" size={30} /></div>
