@@ -49,7 +49,8 @@
   .planner[data-view="form"] .planner-out { display: none; }
   .planner[data-view="plan"] .planner-form { display: none; }
   .back-btn { display: inline-flex; }
-  .toolbar { bottom: calc(var(--bar-h) + 30px); padding: 8px; border-radius: 18px; background: var(--bar-bg); backdrop-filter: blur(16px); }
+  .toolbar { position: static; }
   .toolbar .btn { flex: 1 1 40%; }
   .card { padding: 18px; }
 }
+.tabs { margin-bottom: 14px; }
