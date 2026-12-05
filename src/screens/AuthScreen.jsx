@@ -1,0 +1,97 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { auth, health } from '../lib/api.js';
+import { Glows, Logo, Field, Input, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import Icon from '../ui/Icon.jsx';
+import { useSession } from '../state/session.jsx';
+
+export const LOGIN_ERR = {
+  invalid_credentials: 'البريد أو كلمة المرور غير صحيحة',
+  pending: 'حسابك بانتظار موافقة المسؤول',
+  rejected: 'تم رفض طلب التسجيل. يمكنك التسجيل من جديد.',
+  revoked: 'أوقف المسؤول حسابك، راجعه',
+  rate_limited: 'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً',
+};
+export const REG_ERR = {
+  invalid_input: 'تحقق من الاسم والبريد وكلمة المرور',
+  weak_password: 'كلمة المرور ضعيفة: استخدم ٨ خانات فأكثر تجمع أحرفاً لاتينية وأرقاماً',
+  email_exists: 'هذا البريد مسجل مسبقاً، سجّل دخولك',
+  rate_limited: 'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً',
+};
+const OFFLINE = 'تحتاج اتصالاً بالإنترنت';
+
+export default function AuthScreen() {
+  const { login, notice } = useSession();
+  const [mode, setMode] = useState('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const [err, setErr] = useState(notice || '');
+  const [busy, setBusy] = useState(false);
+  const [noAdmin, setNoAdmin] = useState(false);
+  const fails = useRef({ n: 0, until: 0 });
+  const fail = (m) => setErr(m);
+  useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
+
+  const doLogin = async () => {
+    if (Date.now() < fails.current.until) return fail('محاولات كثيرة، انتظر قليلاً');
+    if (!email.trim() || !pw) return fail('أدخل البريد وكلمة المرور');
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'login', email: email.trim(), password: pw });
+      if (r.ok) return login({ token: r.token, role: r.role, name: r.name, email: email.trim(), expiresAt: r.expiresAt });
+      const key = r.error || r.reason;
+      if (key === 'pending') setMode('pending');
+      else if (key === 'invalid_credentials' && ++fails.current.n >= 5) { fails.current = { n: 0, until: Date.now() + 30000 }; fail('محاولات كثيرة، انتظر ٣٠ ثانية'); }
+      else fail(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const doRegister = async () => {
+    if (name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email.trim())) return fail('اكتب اسمك وبريداً صحيحاً');
+    if (pw.length < 8) return fail('كلمة المرور ٨ خانات فأكثر');
+    if (pw !== pw2) return fail('كلمتا المرور غير متطابقتين');
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'register', name: name.trim(), email: email.trim(), password: pw });
+      if (r.ok) { setMode('pending'); setPw(''); setPw2(''); } else fail(REG_ERR[r.error] || 'تعذر التسجيل، حاول مرة أخرى');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const go = (m) => { setErr(''); setMode(m); };
+  const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : doLogin)(); };
+
+  return (
+    <div className="auth-page">
+      <Glows />
+      <ThemeToggle className="auth-theme" />
+      <div className="glass auth-card">
+        <Logo size={72} />
+        {mode === 'pending' ? (
+          <div className="stack center">
+            <div className="ic-wrap"><Icon name="hourglass" size={30} /></div>
+            <h2>طلبك بانتظار الموافقة</h2>
+            <p className="muted">وصل طلب تسجيلك للمسؤول. بعد الموافقة سجّل الدخول بنفس البريد وكلمة المرور. لا يلزم تكرار التسجيل.</p>
+            <Button variant="primary lg" icon="login" onClick={() => go('login')}>العودة لتسجيل الدخول</Button>
+          </div>
+        ) : (
+          <form className="stack" onSubmit={submit} noValidate>
+            <div className="center">
+              <h2>{mode === 'register' ? 'حساب معلم جديد' : 'مهندس الحصص'}</h2>
+              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
+            </div>
+            {mode === 'register' && <Field label="الاسم"><Input value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></Field>}
+            <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
+            <Field label="كلمة المرور"><Input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+            {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>}
+            {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{err}</div>}
+            <Button variant="primary lg" icon={mode === 'register' ? 'mail' : 'login'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : 'دخول'}</Button>
+            <button type="button" className="link-btn" onClick={() => go(mode === 'register' ? 'login' : 'register')}>{mode === 'register' ? 'عندي حساب، تسجيل الدخول' : 'معلم جديد؟ سجّل حساباً'}</button>
+            {noAdmin && mode === 'login' && <Notice>لم يُنشأ حساب المسؤول بعد</Notice>}
+          </form>
+        )}
+        <p className="muted tiny center">برنامج خاص للمعلمين المعتمدين</p>
+      </div>
+    </div>
+  );
+}

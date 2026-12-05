@@ -1,0 +1,55 @@
+.center { text-align: center; align-items: center; }
+.tiny { font-size: 12px; }
+.ic .ic-wrap, .ic-wrap { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); margin: 0 auto 12px; }
+.ic-chip { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); flex: none; }
+.form-err { display: flex; align-items: center; gap: 8px; color: var(--danger); background: var(--danger-soft); padding: 10px 12px; border-radius: 12px; font-size: 13.5px; }
+.link-btn { color: var(--gold-ink); text-decoration: underline; font-size: 14px; min-height: 44px; }
+.btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; border-radius: 12px; }
+.btn.icon { width: 44px; min-height: 44px; padding: 0; border-radius: 14px; }
+
+.auth-page { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.auth-page > :not(.glows) { position: relative; z-index: 1; }
+.auth-card { width: min(440px, 100%); padding: 32px 28px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.auth-card form, .auth-card .stack { width: 100%; }
+.auth-theme { position: absolute !important; top: 18px; inset-inline-start: 18px; }
+
+.planner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+.planner-out { position: sticky; top: 22px; }
+.dropzone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px; border: 1.5px dashed var(--gold-line); border-radius: 18px; background: var(--gold-soft); color: var(--gold-ink); }
+.dropzone:hover { border-style: solid; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.static { cursor: default; }
+.files { display: flex; flex-wrap: wrap; gap: 8px; }
+.file-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--input-border); font-size: 13px; }
+.file-chip .nm { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-chip button { display: grid; place-items: center; min-width: 24px; min-height: 24px; color: var(--muted); }
+.plan-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.back-btn { display: none; }
+.plan-card { min-height: 320px; }
+.plan-body { line-height: 1.95; font-size: 15.5px; }
+.plan-body h2 { color: var(--gold); font-size: 19px; margin: 22px 0 8px; border-bottom: 1px solid var(--row-line); padding-bottom: 6px; }
+.plan-body h3 { color: var(--accent); font-size: 16.5px; margin: 16px 0 6px; }
+.plan-body table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; display: block; overflow-x: auto; }
+.plan-body th { background: var(--gold-soft); color: var(--gold-ink); border: 1px solid var(--row-line); padding: 8px; }
+.plan-body td { border: 1px solid var(--row-line); padding: 8px; vertical-align: top; }
+.plan-body ul { padding-inline-start: 20px; margin: 6px 0; }
+.plan-body strong { color: var(--gold-ink); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; position: sticky; bottom: 0; }
+.progress { display: grid; gap: 18px; place-items: center; padding: 30px 0; }
+.lights { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.plight { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--input-bg); color: var(--muted); transition: all 0.4s; }
+.plight.lit { background: linear-gradient(135deg, #f5d78a, #e0a931); color: var(--on-gold); box-shadow: 0 0 18px rgba(232, 184, 75, 0.5); }
+.ptxt { font-weight: 600; color: var(--gold-ink); }
+.list-row.clickable { cursor: pointer; }
+.list-row .btn { flex: none; }
+
+@media (max-width: 1023px) {
+  .planner { grid-template-columns: 1fr; }
+  .planner-out { position: static; }
+  .planner[data-view="form"] .planner-out { display: none; }
+  .planner[data-view="plan"] .planner-form { display: none; }
+  .back-btn { display: inline-flex; }
+  .toolbar { bottom: calc(var(--bar-h) + 30px); padding: 8px; border-radius: 18px; background: var(--bar-bg); backdrop-filter: blur(16px); }
+  .toolbar .btn { flex: 1 1 40%; }
+  .card { padding: 18px; }
+}
