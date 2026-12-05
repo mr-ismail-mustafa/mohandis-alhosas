@@ -84,10 +84,10 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <Field label="الصف"><Select value={f.grade} onChange={set('grade')}>{GRADES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
           </div>
           <div className="grid-2 stack-sm">
-            <Field label="عنوان الدرس"><Input value={f.lesson} onChange={set('lesson')} placeholder="مثال: الجمع مع إعادة التجميع" /></Field>
+            <Field label="عنوان الدرس"><Input maxLength={150} value={f.lesson} onChange={set('lesson')} placeholder="مثال: الجمع مع إعادة التجميع" /></Field>
             <Field label="زمن الحصة (بالدقائق)"><Input inputMode="numeric" value={f.duration} onChange={onDur} onBlur={onDurBlur} /></Field>
           </div>
-          <Field label="ملاحظات إضافية (اختياري)"><Textarea value={f.notes} onChange={set('notes')} placeholder="أدوات متوفرة، عدد الطلاب، نقاط تركيز…" /></Field>
+          <Field label="ملاحظات إضافية (اختياري)"><Textarea maxLength={1000} value={f.notes} onChange={set('notes')} placeholder="أدوات متوفرة، عدد الطلاب، نقاط تركيز…" /></Field>
         </Card>
 
         <Card className="stack">
@@ -103,7 +103,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               <button type="button" aria-label="إزالة" onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
           <Notice icon="lock"><b>تنبيه الخصوصية:</b> التوليد عبر Gemini يرسل ما تدخله إلى خوادم Google. لا ترفع بيانات طلاب أو معلومات شخصية.</Notice>
-          <Field label="أو الصق نص الدرس أو أهدافه"><Textarea value={f.lessonText} onChange={set('lessonText')} placeholder="الصق هنا نص الدرس من دليل المعلم…" /></Field>
+          <Field label="أو الصق نص الدرس أو أهدافه"><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder="الصق هنا نص الدرس من دليل المعلم…" /></Field>
         </Card>
 
         <Card className="stack">

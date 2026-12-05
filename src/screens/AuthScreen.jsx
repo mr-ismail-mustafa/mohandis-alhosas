@@ -80,10 +80,10 @@ export default function AuthScreen() {
               <h2>{mode === 'register' ? 'حساب معلم جديد' : 'مهندس الحصص'}</h2>
               <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
             </div>
-            {mode === 'register' && <Field label="الاسم"><Input value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></Field>}
-            <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
-            <Field label="كلمة المرور"><Input type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-            {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>}
+            {mode === 'register' && <Field label="الاسم"><Input value={name} maxLength={60} autoComplete="name" onChange={(e) => setName(e.target.value)} /></Field>}
+            <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
+            <Field label="كلمة المرور"><Input type="password" maxLength={128} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+            {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>}
             {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{err}</div>}
             <Button variant="primary lg" icon={mode === 'register' ? 'mail' : 'login'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : 'دخول'}</Button>
             <button type="button" className="link-btn" onClick={() => go(mode === 'register' ? 'login' : 'register')}>{mode === 'register' ? 'عندي حساب، تسجيل الدخول' : 'معلم جديد؟ سجّل حساباً'}</button>

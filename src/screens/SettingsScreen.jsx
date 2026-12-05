@@ -21,7 +21,7 @@ export default function SettingsScreen() {
       const r = await auth({ action: 'changePassword', token: session.token, oldPassword: oldPw, newPassword: newPw });
       if (r.ok) { toast('تم تغيير كلمة المرور وأُنهيت الجلسات الأخرى'); setOldPw(''); setNewPw(''); setNewPw2(''); }
       else if (r.error === 'unauthorized') expired();
-      else toast(r.error === 'invalid_credentials' ? 'كلمة المرور الحالية غير صحيحة' : r.error === 'weak_password' ? 'كلمة المرور الجديدة ضعيفة' : 'تعذر التغيير', true);
+      else toast((r.error === 'wrong_password' || r.error === 'invalid_credentials') ? 'كلمة المرور الحالية غير صحيحة' : r.error === 'weak_password' ? 'كلمة المرور الجديدة ضعيفة' : 'تعذر التغيير', true);
     } catch { toast('لا يوجد اتصال', true); }
     setBusy(false);
   };
@@ -34,10 +34,10 @@ export default function SettingsScreen() {
     <div className="stack">
       <Card className="stack">
         <SectionTitle icon="key">تغيير كلمة المرور</SectionTitle>
-        <Field label="كلمة المرور الحالية"><Input type="password" autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} /></Field>
+        <Field label="كلمة المرور الحالية"><Input type="password" maxLength={128} autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} /></Field>
         <div className="grid-2 stack-sm">
-          <Field label="الجديدة (٨ خانات فأكثر)"><Input type="password" autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
-          <Field label="تأكيد الجديدة"><Input type="password" autoComplete="new-password" value={newPw2} onChange={(e) => setNewPw2(e.target.value)} /></Field>
+          <Field label="الجديدة (٨ خانات فأكثر)"><Input type="password" maxLength={128} autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
+          <Field label="تأكيد الجديدة"><Input type="password" maxLength={128} autoComplete="new-password" value={newPw2} onChange={(e) => setNewPw2(e.target.value)} /></Field>
         </div>
         <div><Button variant="primary" icon="save" disabled={busy} onClick={changePw}>حفظ كلمة المرور</Button></div>
       </Card>
