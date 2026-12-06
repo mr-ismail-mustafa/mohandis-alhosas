@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { auth, health } from '../lib/api.js';
-import { Glows, Logo, Field, Input, PasswordInput, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import { Glows, Logo, Field, Input, PasswordInput, Select, Button, ThemeToggle, LangToggle, Notice } from '../ui/index.jsx';
 import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../lib/constants.js';
 import { validateRegister, serverField, REQUIRED } from '../lib/register.js';
 import Icon from '../ui/Icon.jsx';
 import { useSession } from '../state/session.jsx';
+import { tr, useLang } from '../lib/i18n.jsx';
 
 export const LOGIN_ERR = {
   invalid_credentials: 'البريد أو كلمة المرور غير صحيحة',
@@ -22,6 +23,7 @@ export const REG_ERR = {
 const OFFLINE = 'تحتاج اتصالاً بالإنترنت';
 
 export default function AuthScreen() {
+  useLang();
   const { login, notice } = useSession();
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
@@ -42,16 +44,16 @@ export default function AuthScreen() {
   useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
 
   const doLogin = async () => {
-    if (Date.now() < fails.current.until) return fail('محاولات كثيرة، انتظر قليلاً');
-    if (!email.trim() || !pw) return fail('أدخل البريد وكلمة المرور');
+    if (Date.now() < fails.current.until) return fail(tr('محاولات كثيرة، انتظر قليلاً'));
+    if (!email.trim() || !pw) return fail(tr('أدخل البريد وكلمة المرور'));
     setBusy(true); setErr('');
     try {
       const r = await auth({ action: 'login', email: email.trim(), password: pw });
       if (r.ok) return login({ token: r.token, role: r.role, name: r.name, email: email.trim(), expiresAt: r.expiresAt });
       const key = r.error || r.reason;
       if (key === 'pending') setMode('pending');
-      else if (key === 'invalid_credentials' && ++fails.current.n >= 5) { fails.current = { n: 0, until: Date.now() + 30000 }; fail('محاولات كثيرة، انتظر ٣٠ ثانية'); }
-      else fail(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى');
+      else if (key === 'invalid_credentials' && ++fails.current.n >= 5) { fails.current = { n: 0, until: Date.now() + 30000 }; fail(tr('محاولات كثيرة، انتظر ٣٠ ثانية')); }
+      else fail(LOGIN_ERR[key] || tr('تعذر الدخول، حاول مرة أخرى'));
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
@@ -65,42 +67,42 @@ export default function AuthScreen() {
       if (r.ok) { setMode('pending'); setPw(''); setPw2(''); return; }
       if (r.error === 'invalid_input' && r.field) { setFErr({ [serverField(r.field)]: REQUIRED }); return; }
       if (r.error === 'email_exists' || r.error === 'weak_password') { setFErr({ [r.error === 'email_exists' ? 'email' : 'pw']: REG_ERR[r.error] }); return; }
-      fail(REG_ERR[r.error] || 'تعذر التسجيل، حاول مرة أخرى');
+      fail(REG_ERR[r.error] || tr('تعذر التسجيل، حاول مرة أخرى'));
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
   const doForgot = async () => {
-    if (!email.trim()) return fail('أدخل بريدك الإلكتروني');
+    if (!email.trim()) return fail(tr('أدخل بريدك الإلكتروني'));
     setBusy(true); setErr('');
     try {
       const r = await auth({ action: 'forgot', email: email.trim() });
-      if (r.ok) { try { localStorage.setItem('rst:' + email.trim().toLowerCase(), r.token || ''); } catch { /* ignore */ } setInfo('وصل طلبك للمسؤول. بعد موافقته ارجع هنا واضغط «تحقق من موافقة المسؤول» لتختار كلمة مرورك.'); setBusy(false); return; }
-      fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر إرسال الطلب، حاول مرة أخرى');
+      if (r.ok) { try { localStorage.setItem('rst:' + email.trim().toLowerCase(), r.token || ''); } catch { /* ignore */ } setInfo(tr('وصل طلبك للمسؤول. بعد موافقته ارجع هنا واضغط «تحقق من موافقة المسؤول» لتختار كلمة مرورك.')); setBusy(false); return; }
+      fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : tr('تعذر إرسال الطلب، حاول مرة أخرى'));
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
   const tokenOf = (em) => { try { return localStorage.getItem('rst:' + em) || ''; } catch { return ''; } };
   const doCheck = async () => {
     const em = email.trim().toLowerCase(); const tk = tokenOf(em);
-    if (!em || !tk) return fail('لا يوجد طلب من هذا الجهاز لهذا البريد. أرسل طلباً أولاً.');
+    if (!em || !tk) return fail(tr('لا يوجد طلب من هذا الجهاز لهذا البريد. أرسل طلباً أولاً.'));
     setBusy(true); setErr('');
     try {
       const r = await auth({ action: 'resetStatus', email: em, token: tk });
-      if (!r.ok) fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر التحقق، حاول مرة أخرى');
+      if (!r.ok) fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : tr('تعذر التحقق، حاول مرة أخرى'));
       else if (r.state === 'approved') { setInfo(''); setPw(''); setPw2(''); setMode('reset'); }
-      else if (r.state === 'pending') setInfo('طلبك ما زال بانتظار موافقة المسؤول. جرّب بعد قليل.');
-      else fail('لا يوجد طلب فعّال أو انتهت صلاحيته. أرسل طلباً جديداً.');
+      else if (r.state === 'pending') setInfo(tr('طلبك ما زال بانتظار موافقة المسؤول. جرّب بعد قليل.'));
+      else fail(tr('لا يوجد طلب فعّال أو انتهت صلاحيته. أرسل طلباً جديداً.'));
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
   const doReset = async () => {
-    if (pw !== pw2) return fail('كلمتا المرور غير متطابقتين');
+    if (pw !== pw2) return fail(tr('كلمتا المرور غير متطابقتين'));
     const em = email.trim().toLowerCase();
     setBusy(true); setErr('');
     try {
       const r = await auth({ action: 'completeReset', email: em, token: tokenOf(em), newPassword: pw });
-      if (r.ok) { try { localStorage.removeItem('rst:' + em); } catch { /* ignore */ } setPw(''); setPw2(''); setMode('login'); setInfo('تم حفظ كلمة المرور الجديدة. سجّل الدخول بها.'); setBusy(false); return; }
-      fail(r.error === 'weak_password' ? REG_ERR.weak_password : r.error === 'not_approved' ? 'انتهت صلاحية الموافقة. أرسل طلباً جديداً.' : r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر الحفظ، حاول مرة أخرى');
+      if (r.ok) { try { localStorage.removeItem('rst:' + em); } catch { /* ignore */ } setPw(''); setPw2(''); setMode('login'); setInfo(tr('تم حفظ كلمة المرور الجديدة. سجّل الدخول بها.')); setBusy(false); return; }
+      fail(r.error === 'weak_password' ? REG_ERR.weak_password : r.error === 'not_approved' ? tr('انتهت صلاحية الموافقة. أرسل طلباً جديداً.') : r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : tr('تعذر الحفظ، حاول مرة أخرى'));
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
@@ -111,63 +113,64 @@ export default function AuthScreen() {
     <div className="auth-page">
       <Glows />
       <ThemeToggle className="auth-theme" />
+      <LangToggle className="auth-lang" />
       <div className="glass auth-card">
         <Logo size={96} />
         {mode === 'pending' ? (
           <div className="stack center">
             <div className="ic-wrap"><Icon name="hourglass" size={30} /></div>
-            <h2>طلبك بانتظار الموافقة</h2>
-            <p className="muted">وصل طلب تسجيلك للمسؤول. بعد الموافقة سجّل الدخول بنفس البريد وكلمة المرور. لا يلزم تكرار التسجيل.</p>
-            <Button variant="primary lg" icon="login" onClick={() => go('login')}>العودة لتسجيل الدخول</Button>
+            <h2>{tr('طلبك بانتظار الموافقة')}</h2>
+            <p className="muted">{tr('وصل طلب تسجيلك للمسؤول. بعد الموافقة سجّل الدخول بنفس البريد وكلمة المرور. لا يلزم تكرار التسجيل.')}</p>
+            <Button variant="primary lg" icon="login" onClick={() => go('login')}>{tr('العودة لتسجيل الدخول')}</Button>
           </div>
         ) : (
           <form className="stack" onSubmit={submit} noValidate>
             <div className="center">
-              <h2>{mode === 'register' ? 'حساب معلم جديد' : mode === 'forgot' ? 'نسيت كلمة المرور' : mode === 'reset' ? 'كلمة مرور جديدة' : 'مهندس الحصص'}</h2>
-              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : mode === 'reset' ? 'وافق المسؤول على طلبك. اختر كلمة مرور جديدة، وتعمل مرة واحدة.' : mode === 'forgot' ? 'أدخل بريدك ليصل طلبك للمسؤول، وبعد موافقته تختار كلمة مرورك بنفسك' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
+              <h2>{mode === 'register' ? tr('حساب معلم جديد') : mode === 'forgot' ? tr('نسيت كلمة المرور') : mode === 'reset' ? tr('كلمة مرور جديدة') : tr('مهندس الحصص')}</h2>
+              <p className="muted">{mode === 'register' ? tr('سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول') : mode === 'reset' ? tr('وافق المسؤول على طلبك. اختر كلمة مرور جديدة، وتعمل مرة واحدة.') : mode === 'forgot' ? tr('أدخل بريدك ليصل طلبك للمسؤول، وبعد موافقته تختار كلمة مرورك بنفسك') : tr('سجّل دخولك لفتح مهندس الحصص')}</p>
             </div>
-            {mode === 'register' && <Field label="الاسم الرباعي"><Input value={name} maxLength={60} autoComplete="name" placeholder="مثال: محمد أحمد علي الغامدي" onChange={(e) => setName(e.target.value)} />{fErr.name && <div className="field-err" role="alert">{fErr.name}</div>}</Field>}
+            {mode === 'register' && <Field label={tr('الاسم الرباعي')}><Input value={name} maxLength={60} autoComplete="name" placeholder={tr('مثال: محمد أحمد علي الغامدي')} onChange={(e) => setName(e.target.value)} />{fErr.name && <div className="field-err" role="alert">{tr(fErr.name)}</div>}</Field>}
             {mode === 'register' && (
-              <Field label="المدرسة">
+              <Field label={tr('المدرسة')}>
                 <Select value={school} onChange={(e) => setSchool(e.target.value)}>
-                  {SCHOOLS.map((sc) => <option key={sc} value={sc}>{sc}</option>)}
-                  <option value={OTHER_SCHOOL}>{OTHER_SCHOOL}</option>
+                  {SCHOOLS.map((sc) => <option key={sc} value={sc}>{tr(sc)}</option>)}
+                  <option value={OTHER_SCHOOL}>{tr(OTHER_SCHOOL)}</option>
                 </Select>
-                {fErr.school && <div className="field-err" role="alert">{fErr.school}</div>}
+                {fErr.school && <div className="field-err" role="alert">{tr(fErr.school)}</div>}
               </Field>
             )}
             {mode === 'register' && school === OTHER_SCHOOL && (
-              <Field label="اسم مدرستك"><Input value={otherSchool} maxLength={120} placeholder="اكتب اسم المدرسة" onChange={(e) => setOtherSchool(e.target.value)} />{fErr.school && <div className="field-err" role="alert">{fErr.school}</div>}</Field>
+              <Field label={tr('اسم مدرستك')}><Input value={otherSchool} maxLength={120} placeholder={tr('اكتب اسم المدرسة')} onChange={(e) => setOtherSchool(e.target.value)} />{fErr.school && <div className="field-err" role="alert">{tr(fErr.school)}</div>}</Field>
             )}
             {mode === 'register' && (
-              <Field label="المرحلة">
+              <Field label={tr('المرحلة')}>
                 <div className="chips">
-                  {STAGES.map((st) => <button key={st.id} type="button" aria-pressed={stage === st.id} className={'chip' + (stage === st.id ? ' on' : '')} onClick={() => setStage(st.id)}>{st.name}</button>)}
+                  {STAGES.map((st) => <button key={st.id} type="button" aria-pressed={stage === st.id} className={'chip' + (stage === st.id ? ' on' : '')} onClick={() => setStage(st.id)}>{tr(st.name)}</button>)}
                 </div>
-                {fErr.stage && <div className="field-err" role="alert">{fErr.stage}</div>}
+                {fErr.stage && <div className="field-err" role="alert">{tr(fErr.stage)}</div>}
               </Field>
             )}
             {mode === 'register' && (
-              <Field label="القسم">
+              <Field label={tr('القسم')}>
                 <div className="chips">
-                  {SECTIONS.map((sc) => <button key={sc} type="button" aria-pressed={section === sc} className={'chip' + (section === sc ? ' on' : '')} onClick={() => setSection(sc)}>{sc}</button>)}
+                  {SECTIONS.map((sc) => <button key={sc} type="button" aria-pressed={section === sc} className={'chip' + (section === sc ? ' on' : '')} onClick={() => setSection(sc)}>{tr(sc)}</button>)}
                 </div>
-                {fErr.section && <div className="field-err" role="alert">{fErr.section}</div>}
+                {fErr.section && <div className="field-err" role="alert">{tr(fErr.section)}</div>}
               </Field>
             )}
-            <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />{mode === 'register' && fErr.email && <div className="field-err" role="alert">{fErr.email}</div>}</Field>
-            {mode !== 'forgot' && <Field label={mode === 'reset' ? 'كلمة المرور الجديدة' : 'كلمة المرور'}><PasswordInput maxLength={128} autoComplete={mode === 'register' || mode === 'reset' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{fErr.pw}</div>}</Field>}
-            {(mode === 'register' || mode === 'reset') && <Field label="تأكيد كلمة المرور"><PasswordInput maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{fErr.pw2}</div>}</Field>}
-            {info && <Notice icon="ok">{info}</Notice>}
-            {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{err}</div>}
-            <Button variant="primary lg" icon={mode === 'login' ? 'login' : 'mail'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : mode === 'forgot' ? 'إرسال الطلب للمسؤول' : mode === 'reset' ? 'حفظ كلمة المرور' : 'دخول'}</Button>
-            {mode === 'forgot' && <button type="button" className="link-btn" onClick={doCheck}>تحقق من موافقة المسؤول</button>}
-            {mode === 'login' && <button type="button" className="link-btn" onClick={() => go('forgot')}>نسيت كلمة المرور؟</button>}
-            <button type="button" className="link-btn" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'معلم جديد؟ سجّل حساباً' : 'عندي حساب، تسجيل الدخول'}</button>
-            {noAdmin && mode === 'login' && <Notice>لم يُنشأ حساب المسؤول بعد</Notice>}
+            <Field label={tr('البريد الإلكتروني')}><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />{mode === 'register' && fErr.email && <div className="field-err" role="alert">{tr(fErr.email)}</div>}</Field>
+            {mode !== 'forgot' && <Field label={mode === 'reset' ? tr('كلمة المرور الجديدة') : tr('كلمة المرور')}><PasswordInput maxLength={128} autoComplete={mode === 'register' || mode === 'reset' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{tr(fErr.pw)}</div>}</Field>}
+            {(mode === 'register' || mode === 'reset') && <Field label={tr('تأكيد كلمة المرور')}><PasswordInput maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{tr(fErr.pw2)}</div>}</Field>}
+            {info && <Notice icon="ok">{tr(info)}</Notice>}
+            {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{tr(err)}</div>}
+            <Button variant="primary lg" icon={mode === 'login' ? 'login' : 'mail'} disabled={busy} type="submit">{mode === 'register' ? tr('إرسال طلب التسجيل') : mode === 'forgot' ? tr('إرسال الطلب للمسؤول') : mode === 'reset' ? tr('حفظ كلمة المرور') : tr('دخول')}</Button>
+            {mode === 'forgot' && <button type="button" className="link-btn" onClick={doCheck}>{tr('تحقق من موافقة المسؤول')}</button>}
+            {mode === 'login' && <button type="button" className="link-btn" onClick={() => go('forgot')}>{tr('نسيت كلمة المرور؟')}</button>}
+            <button type="button" className="link-btn" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? tr('معلم جديد؟ سجّل حساباً') : tr('عندي حساب، تسجيل الدخول')}</button>
+            {noAdmin && mode === 'login' && <Notice>{tr('لم يُنشأ حساب المسؤول بعد')}</Notice>}
           </form>
         )}
-        <p className="muted tiny center">برنامج خاص للمعلمين المعتمدين</p>
+        <p className="muted tiny center">{tr('برنامج خاص للمعلمين المعتمدين')}</p>
       </div>
     </div>
   );

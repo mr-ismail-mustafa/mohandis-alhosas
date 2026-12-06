@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:frontend": "node --test test/frontend.test.mjs",
+    "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs",
     "test": "node test/run-tests.cjs"
   },
   "dependencies": {

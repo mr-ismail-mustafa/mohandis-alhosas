@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
 import { useTheme } from '../state/theme.jsx';
+import { tr, useLang } from '../lib/i18n.jsx';
 
 export const cx = (...a) => a.filter(Boolean).join(' ');
 
@@ -12,12 +13,13 @@ export function SectionTitle({ n, icon, children }) {
 
 export function Field({ label, children, className }) { return <div className={cx('field', className)}>{label && <label>{label}</label>}{children}</div>; }
 export const Input = React.forwardRef((p, ref) => <input ref={ref} className="input" {...p} />);
-export function PasswordInput({ label = 'كلمة المرور', ...p }) {
+export function PasswordInput({ label = tr('كلمة المرور'), ...p }) {
+  useLang();
   const [show, setShow] = React.useState(false);
   return (
     <div className="pw-wrap">
       <input className="input" {...p} type={show ? 'text' : 'password'} />
-      <button type="button" className="pw-eye" aria-label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed={show} title={show ? 'إخفاء' : 'إظهار'} onClick={() => setShow((v) => !v)}><Icon name={show ? 'eyeoff' : 'eye'} size={19} /></button>
+      <button type="button" className="pw-eye" aria-label={show ? tr('إخفاء كلمة المرور') : tr('إظهار كلمة المرور')} aria-pressed={show} title={show ? tr('إخفاء') : tr('إظهار')} onClick={() => setShow((v) => !v)}><Icon name={show ? 'eyeoff' : 'eye'} size={19} /></button>
     </div>
   );
 }
@@ -39,6 +41,7 @@ export function Empty({ icon, children }) { return <div className="empty"><div c
 export function Spinner() { return <span className="spinner" aria-label="loading" />; }
 
 export function Modal({ open, onClose, title, children }) {
+  useLang();
   useEffect(() => {
     if (!open) return;
     const h = (e) => e.key === 'Escape' && onClose();
@@ -49,7 +52,7 @@ export function Modal({ open, onClose, title, children }) {
   return (
     <div className="modal-back" onClick={onClose}>
       <div className="glass modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="row" style={{ marginBottom: 14 }}><h3 className="grow" style={{ fontSize: 18 }}>{title}</h3><IconButton icon="close" label="إغلاق" onClick={onClose} /></div>
+        <div className="row" style={{ marginBottom: 14 }}><h3 className="grow" style={{ fontSize: 18 }}>{title}</h3><IconButton icon="close" label={tr('إغلاق')} onClick={onClose} /></div>
         {children}
       </div>
     </div>
@@ -57,30 +60,39 @@ export function Modal({ open, onClose, title, children }) {
 }
 
 export function Logo({ size = 52 }) {
-  return <div className="logo" style={{ width: size, height: size }}><img src="/avatar.jpg" alt="إسماعيل مصطفى" width="480" height="480" decoding="async" /></div>;
+  useLang();
+  return <div className="logo" style={{ width: size, height: size }}><img src="/avatar.jpg" alt={tr('إسماعيل مصطفى')} width="480" height="480" decoding="async" /></div>;
 }
 
 export function ThemeToggle({ className }) {
+  useLang();
   const { theme, toggle } = useTheme();
-  return <IconButton className={className} icon={theme === 'night' ? 'sun' : 'moon'} label={theme === 'night' ? 'الوضع النهاري' : 'الوضع الليلي'} onClick={toggle} />;
+  return <IconButton className={className} icon={theme === 'night' ? 'sun' : 'moon'} label={theme === 'night' ? tr('الوضع النهاري') : tr('الوضع الليلي')} onClick={toggle} />;
+}
+
+export function LangToggle({ className }) {
+  const { lang, toggle } = useLang();
+  const en = lang === 'en';
+  return <button type="button" className={cx('btn icon lang-toggle', className)} onClick={toggle} aria-label={en ? 'العربية' : 'English'} title={en ? 'العربية' : 'English'}><Icon name="globe" size={19} /><span className="lang-code">{en ? 'ع' : 'EN'}</span></button>;
 }
 
 export function Glows() { return <div className="glows"><div className="glow g1" /><div className="glow g2" /><div className="glow g3" /></div>; }
 
 /* زر خروج مع تأكيد قبل تنفيذ الخروج */
 export function LogoutButton({ onConfirm, className, children, icon = true, ...p }) {
+  useLang();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)} aria-label="تسجيل الخروج" title="تسجيل الخروج" {...p}>
+      <button type="button" className={className} onClick={() => setOpen(true)} aria-label={tr('تسجيل الخروج')} title={tr('تسجيل الخروج')} {...p}>
         {icon && <Icon name="logout" size={20} />}{children}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title="تسجيل الخروج">
+      <Modal open={open} onClose={() => setOpen(false)} title={tr('تسجيل الخروج')}>
         <div className="stack">
-          <p>هل أنت متأكد من الخروج؟</p>
+          <p>{tr('هل أنت متأكد من الخروج؟')}</p>
           <div className="row">
-            <Button variant="danger" icon="logout" onClick={() => { setOpen(false); onConfirm(); }}>نعم، خروج</Button>
-            <Button onClick={() => setOpen(false)}>إلغاء</Button>
+            <Button variant="danger" icon="logout" onClick={() => { setOpen(false); onConfirm(); }}>{tr('نعم، خروج')}</Button>
+            <Button onClick={() => setOpen(false)}>{tr('إلغاء')}</Button>
           </div>
         </div>
       </Modal>

@@ -7,6 +7,7 @@ import HistoryScreen from './screens/HistoryScreen.jsx';
 import TeachersScreen from './screens/TeachersScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import { Glows, Spinner } from './ui/index.jsx';
+import { tr, useLang } from './lib/i18n.jsx';
 
 const TITLES = {
   create: ['مهندس الحصص', 'اكتب الدرس واحصل على خطة حصة مهندَسة بالمحفزات السبعة'],
@@ -16,13 +17,14 @@ const TITLES = {
 };
 
 function Inner() {
+  useLang();
   const { session, checking, isAdmin } = useSession();
   const [route, setRoute] = useState('create');
   const [loaded, setLoaded] = useState(null);
   if (checking) return <div className="auth-page"><Glows /><Spinner /></div>;
   if (!session) return <AuthScreen />;
   const r = route === 'users' && !isAdmin ? 'create' : route;
-  const [title, subtitle] = TITLES[r];
+  const [title, subtitle] = TITLES[r].map((x) => tr(x));
   return (
     <AppShell route={r} onNavigate={setRoute} title={title} subtitle={subtitle}>
       <div hidden={r !== 'create'}><PlannerScreen loadedPlan={loaded} /></div>

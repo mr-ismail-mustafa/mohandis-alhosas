@@ -1,5 +1,7 @@
 import { MODELS, fromAr } from './constants.js';
+import { tr } from './i18n-core.js';
 import { DEFAULT_MODE, triggersFor, modePrompt } from './modes.js';
+import { buildPromptEn, buildTemplateEn } from './plan-en.js';
 
 export function chosen(active, mode = DEFAULT_MODE) {
   const all = triggersFor(mode);
@@ -15,6 +17,7 @@ export function stageOf(grade) {
 }
 
 export function buildPrompt(f, active) {
+  if (f.lang === 'en') return buildPromptEn(f, active);
   const lesson = f.lesson.trim() || 'الدرس الموضح في الملفات المرفقة';
   const dur = fromAr(f.duration) || 45;
   const mode = f.mode || DEFAULT_MODE;
@@ -25,7 +28,7 @@ export function buildPrompt(f, active) {
 export function buildParts(f, active, files) {
   const parts = [{ text: buildPrompt(f, active) }];
   for (const x of files) {
-    if (x.kind === 'text') parts.push({ text: `\nمحتوى الملف «${x.name}»:\n${x.text}` });
+    if (x.kind === 'text') parts.push({ text: f.lang === 'en' ? `\nContent of the file "${x.name}":\n${x.text}` : `\nمحتوى الملف «${x.name}»:\n${x.text}` });
     else parts.push({ inlineData: { mimeType: x.mime, data: x.data } });
   }
   return parts;
@@ -55,15 +58,16 @@ export async function generate(key, preferred, parts) {
 }
 
 export function friendlyError(e) {
-  if (e.status === 400) return 'المفتاح غير صحيح أو الطلب مرفوض — تحقق من المفتاح في الإعدادات ';
-  if (e.status === 403) return 'المفتاح مرفوض — تأكد أنه مفعّل في Google AI Studio';
-  if (e.status === 404) return 'النموذج غير متاح لهذا المفتاح — جرّب نموذجاً آخر من الإعدادات';
-  if (e.status === 429) return 'وصلت الحد المجاني مؤقتاً — انتظر دقيقة وحاول مجدداً';
-  if (e.message === 'Failed to fetch') return 'لا يوجد اتصال بالإنترنت — البرنامج يحتاج شبكة لتوليد الخطة بالذكاء الاصطناعي';
-  return 'حدث خطأ غير متوقع — حاول مرة أخرى';
+  if (e.status === 400) return tr('المفتاح غير صحيح أو الطلب مرفوض — تحقق من المفتاح في الإعدادات ');
+  if (e.status === 403) return tr('المفتاح مرفوض — تأكد أنه مفعّل في Google AI Studio');
+  if (e.status === 404) return tr('النموذج غير متاح لهذا المفتاح — جرّب نموذجاً آخر من الإعدادات');
+  if (e.status === 429) return tr('وصلت الحد المجاني مؤقتاً — انتظر دقيقة وحاول مجدداً');
+  if (e.message === 'Failed to fetch') return tr('لا يوجد اتصال بالإنترنت — البرنامج يحتاج شبكة لتوليد الخطة بالذكاء الاصطناعي');
+  return tr('حدث خطأ غير متوقع — حاول مرة أخرى');
 }
 
 export function buildTemplate(f, active) {
+  if (f.lang === 'en') return buildTemplateEn(f, active);
   const n = f.lesson.trim() || '…';
   const a = parseInt(fromAr(f.duration), 10) || 45;
   const mode = f.mode || DEFAULT_MODE;
@@ -100,10 +104,10 @@ export async function prepareFile(file) {
 
 export function remoteError(r) {
   const e = r && r.error;
-  if (e === 'unauthorized' || e === 'forbidden' || e === 'revoked') return 'انتهت صلاحية دخولك — أعد تسجيل الدخول';
-  if (e === 'rate_limited' || e === 'quota') return 'وصلت الحد المؤقت لهذا النموذج — جرّب نموذجاً آخر من القائمة أو انتظر دقيقة';
-  if (e === 'model_unavailable') return 'النموذج غير متاح حالياً — اختر نموذجاً آخر';
-  return 'تعذر التوليد من الخدمة — حاول مرة أخرى أو استخدم القالب السريع';
+  if (e === 'unauthorized' || e === 'forbidden' || e === 'revoked') return tr('انتهت صلاحية دخولك — أعد تسجيل الدخول');
+  if (e === 'rate_limited' || e === 'quota') return tr('وصلت الحد المؤقت لهذا النموذج — جرّب نموذجاً آخر من القائمة أو انتظر دقيقة');
+  if (e === 'model_unavailable') return tr('النموذج غير متاح حالياً — اختر نموذجاً آخر');
+  return tr('تعذر التوليد من الخدمة — حاول مرة أخرى أو استخدم القالب السريع');
 }
 
 const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;

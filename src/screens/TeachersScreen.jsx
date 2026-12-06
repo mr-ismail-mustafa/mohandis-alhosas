@@ -6,10 +6,12 @@ import { Card, Button, Badge, Empty, Input, Notice, Modal, Select, PasswordInput
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
+import { tr, useLang } from '../lib/i18n.jsx';
 
 const fmt = (t) => { try { return toAr(new Date(t).toLocaleString('ar-SA')); } catch { return t; } };
 
 export default function TeachersScreen() {
+  useLang();
   const { session, expired } = useSession();
   const token = session.token;
   const toast = useToast();
@@ -32,34 +34,34 @@ export default function TeachersScreen() {
       const r = await auth({ ...body, token });
       if (!r.ok && r.error === 'unauthorized') { expired(); return null; }
       return r;
-    } catch { setError('لوحة التحكم تحتاج اتصالاً بالإنترنت'); return null; }
+    } catch { setError(tr('لوحة التحكم تحتاج اتصالاً بالإنترنت')); return null; }
   }, [token, expired]);
 
-  const loadPending = useCallback(async () => { const r = await call({ action: 'pending' }); if (r?.ok) { setPending(r.users); setError(''); } else if (r) setError('تعذر الجلب'); }, [call]);
-  const loadTeachers = useCallback(async () => { const r = await call({ action: 'teachers' }); if (r?.ok) { setTeachers(r.users); if (typeof r.allRevoked === 'boolean') setAllRevoked(r.allRevoked); setError(''); } else if (r) setError('تعذر الجلب'); }, [call]);
-  const loadLogs = useCallback(async () => { const r = await call({ action: 'logs' }); if (r?.ok) setLogs(r.logs); else if (r) setError('تعذر الجلب'); }, [call]);
+  const loadPending = useCallback(async () => { const r = await call({ action: 'pending' }); if (r?.ok) { setPending(r.users); setError(''); } else if (r) setError(tr('تعذر الجلب')); }, [call]);
+  const loadTeachers = useCallback(async () => { const r = await call({ action: 'teachers' }); if (r?.ok) { setTeachers(r.users); if (typeof r.allRevoked === 'boolean') setAllRevoked(r.allRevoked); setError(''); } else if (r) setError(tr('تعذر الجلب')); }, [call]);
+  const loadLogs = useCallback(async () => { const r = await call({ action: 'logs' }); if (r?.ok) setLogs(r.logs); else if (r) setError(tr('تعذر الجلب')); }, [call]);
 
   useEffect(() => { loadPending(); loadTeachers(); }, [loadPending, loadTeachers]);
   useEffect(() => { if (tab === 'logs') loadLogs(); }, [tab, loadLogs]);
 
   const act = async (action, email, okMsg) => {
     const r = await call({ action, email });
-    if (r?.ok) { toast(okMsg); loadPending(); loadTeachers(); } else if (r) toast('تعذر تنفيذ الإجراء', true);
+    if (r?.ok) { toast(okMsg); loadPending(); loadTeachers(); } else if (r) toast(tr('تعذر تنفيذ الإجراء'), true);
   };
   const bulk = async (action, okMsg) => {
     const r = await call({ action });
-    if (r?.ok) { toast(okMsg); setAllRevoked(action === 'revokeAll'); loadTeachers(); } else if (r) toast('تعذر تنفيذ الإجراء', true);
+    if (r?.ok) { toast(okMsg); setAllRevoked(action === 'revokeAll'); loadTeachers(); } else if (r) toast(tr('تعذر تنفيذ الإجراء'), true);
   };
   const del = async () => {
     const r = await call({ action: 'delete', email: delFor.email });
-    if (r?.ok) { toast('حُذف حساب ' + delFor.name + ' نهائياً'); setDelFor(null); loadPending(); loadTeachers(); }
-    else if (r) toast('تعذر الحذف', true);
+    if (r?.ok) { toast(tr('حُذف حساب {name} نهائياً', { name: delFor.name })); setDelFor(null); loadPending(); loadTeachers(); }
+    else if (r) toast(tr('تعذر الحذف'), true);
   };
   const reset = async () => {
-    if (newPw.length < 8) return toast('كلمة المرور الجديدة ٨ خانات فأكثر', true);
+    if (newPw.length < 8) return toast(tr('كلمة المرور الجديدة ٨ خانات فأكثر'), true);
     const r = await call({ action: 'resetPassword', email: pwFor, newPassword: newPw });
-    if (r?.ok) { toast('تم تغيير كلمة المرور وأُنهيت جلساته'); setPwFor(null); setNewPw(''); loadTeachers(); }
-    else if (r) toast(r.error === 'weak_password' ? 'كلمة المرور ضعيفة' : 'تعذر التغيير', true);
+    if (r?.ok) { toast(tr('تم تغيير كلمة المرور وأُنهيت جلساته')); setPwFor(null); setNewPw(''); loadTeachers(); }
+    else if (r) toast(r.error === 'weak_password' ? tr('كلمة المرور ضعيفة') : tr('تعذر التغيير'), true);
   };
 
   const scopeOpts = useMemo(() => scopeOptions(teachers || []), [teachers]);
@@ -68,7 +70,7 @@ export default function TeachersScreen() {
   const shown = useMemo(() => filterTeachers(teachers || [], { query: q, scope: activeScope }), [teachers, q, activeScope]);
   const isFolded = (k) => !searching && fold.has(k);
   const forgot = (teachers || []).filter((u) => u.resetRequested);
-  const tabs = [['pending', `طلبات التسجيل${pending?.length ? ' (' + toAr(pending.length) + ')' : ''}`], ['teachers', 'المعلمون'], ['forgot', `نسيان كلمة المرور${forgot.length ? ' (' + toAr(forgot.length) + ')' : ''}`], ['logs', 'السجل']];
+  const tabs = [['pending', tr('طلبات التسجيل') + (pending?.length ? ' (' + toAr(pending.length) + ')' : '')], ['teachers', tr('المعلمون')], ['forgot', tr('نسيان كلمة المرور') + (forgot.length ? ' (' + toAr(forgot.length) + ')' : '')], ['logs', tr('السجل')]];
   return (
     <Card>
       <div className="tabs" role="tablist">
@@ -77,37 +79,37 @@ export default function TeachersScreen() {
       {error && <div className="form-err"><Icon name="warn" size={16} />{error}</div>}
 
       {tab === 'pending' && (pending && !pending.length
-        ? <Empty icon="ok">لا توجد طلبات بانتظار الموافقة</Empty>
+        ? <Empty icon="ok">{tr('لا توجد طلبات بانتظار الموافقة')}</Empty>
         : pending?.map((u) => (
           <div className="list-row teacher-row" key={u.email}>
             <div className="ic-chip"><Icon name="user" size={19} /></div>
             <div className="grow t-main"><b>{u.name}</b><div className="muted tiny t-email" dir="ltr">{u.email}</div>
               <div className="chips" style={{ marginTop: 6, gap: 6 }}>
-                <Badge icon="school">{u.school || UNSPECIFIED}</Badge>
-                <Badge>{u.section || UNSPECIFIED}</Badge>
-                <Badge>{u.stage ? stageName(u.stage) : UNSPECIFIED}</Badge>
+                <Badge icon="school">{tr(u.school || UNSPECIFIED)}</Badge>
+                <Badge>{tr(u.section || UNSPECIFIED)}</Badge>
+                <Badge>{tr(u.stage ? stageName(u.stage) : UNSPECIFIED)}</Badge>
               </div>
             </div>
-            <Button size="sm" variant="primary" icon="check" onClick={() => act('approve', u.email, 'تمت الموافقة')}>موافقة</Button>
-            <Button size="sm" variant="danger" icon="close" onClick={() => act('reject', u.email, 'تم الرفض')}>رفض</Button>
+            <Button size="sm" variant="primary" icon="check" onClick={() => act('approve', u.email, tr('تمت الموافقة'))}>{tr('موافقة')}</Button>
+            <Button size="sm" variant="danger" icon="close" onClick={() => act('reject', u.email, tr('تم الرفض'))}>{tr('رفض')}</Button>
           </div>
         )))}
 
       {tab === 'forgot' && (teachers && !forgot.length
-        ? <Empty icon="ok">لا توجد طلبات نسيان كلمة المرور</Empty>
+        ? <Empty icon="ok">{tr('لا توجد طلبات نسيان كلمة المرور')}</Empty>
         : forgot.map((u) => (
           <div key={u.email}>
             <div className="list-row teacher-row">
               <div className="ic-chip"><Icon name="key" size={19} /></div>
               <div className="grow t-main"><b>{u.name}</b><div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
-              {u.resetApproved ? <Badge icon="hourglass">تمت الموافقة، بانتظار المعلم</Badge> : <Button size="sm" variant="primary" icon="check" onClick={() => act('approveReset', u.email, 'تمت الموافقة، المعلم سيختار كلمة مروره')}>موافقة: المعلم يختار كلمته</Button>}
-              <Button size="sm" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>أحدد له كلمة مرور</Button>
-              <Button size="sm" variant="danger" icon="close" onClick={() => act('denyReset', u.email, 'رُفض الطلب')}>رفض</Button>
+              {u.resetApproved ? <Badge icon="hourglass">{tr('تمت الموافقة، بانتظار المعلم')}</Badge> : <Button size="sm" variant="primary" icon="check" onClick={() => act('approveReset', u.email, tr('تمت الموافقة، المعلم سيختار كلمة مروره'))}>{tr('موافقة: المعلم يختار كلمته')}</Button>}
+              <Button size="sm" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>{tr('أحدد له كلمة مرور')}</Button>
+              <Button size="sm" variant="danger" icon="close" onClick={() => act('denyReset', u.email, tr('رُفض الطلب'))}>{tr('رفض')}</Button>
             </div>
             {pwFor === u.email && (
               <div className="row" style={{ margin: '4px 0 10px' }}>
-                <div className="grow"><PasswordInput dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
-                <Button variant="primary" onClick={reset}>حفظ</Button>
+                <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة (٨+)')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
+                <Button variant="primary" onClick={reset}>{tr('حفظ')}</Button>
               </div>
             )}
           </div>
@@ -115,24 +117,24 @@ export default function TeachersScreen() {
 
       {tab === 'teachers' && (
         <>
-          {allRevoked && <Notice icon="pause">الدخول موقوف للجميع حالياً</Notice>}
+          {allRevoked && <Notice icon="pause">{tr('الدخول موقوف للجميع حالياً')}</Notice>}
           {teachers && !!teachers.length && (
             <div className="teacher-search" role="search">
-              <Input type="search" aria-label="بحث عن معلم" placeholder="ابحث بالاسم أو البريد…" value={q} onChange={(e) => setQ(e.target.value)} />
-              <Select aria-label="نطاق البحث" value={scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL} onChange={(e) => setScope(e.target.value)}>
-                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{o.label + ' (' + toAr(o.count) + ')'}</option>)}
+              <Input type="search" aria-label={tr('بحث عن معلم')} placeholder={tr('ابحث بالاسم أو البريد…')} value={q} onChange={(e) => setQ(e.target.value)} />
+              <Select aria-label={tr('نطاق البحث')} value={scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL} onChange={(e) => setScope(e.target.value)}>
+                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{(o.value === '' ? tr(o.label) : o.label.split(' ← ').map((p) => tr(p)).join(' ← ')) + ' (' + toAr(o.count) + ')'}</option>)}
               </Select>
-              {searching && <div className="muted tiny">{shown.length ? 'النتائج: ' + toAr(shown.length) + ' من ' + toAr(teachers.length) : ''} <button type="button" className="link-btn" onClick={() => { setQ(''); setScope(SCOPE_ALL); }}>مسح البحث</button></div>}
+              {searching && <div className="muted tiny">{shown.length ? tr('النتائج: {n} من {total}', { n: toAr(shown.length), total: toAr(teachers.length) }) : ''} <button type="button" className="link-btn" onClick={() => { setQ(''); setScope(SCOPE_ALL); }}>{tr('مسح البحث')}</button></div>}
             </div>
           )}
-          {teachers && !teachers.length && <Empty icon="users">لا يوجد معلمون بعد</Empty>}
-          {teachers && !!teachers.length && searching && !shown.length && <Empty icon="users">لا توجد نتائج مطابقة</Empty>}
+          {teachers && !teachers.length && <Empty icon="users">{tr('لا يوجد معلمون بعد')}</Empty>}
+          {teachers && !!teachers.length && searching && !shown.length && <Empty icon="users">{tr('لا توجد نتائج مطابقة')}</Empty>}
           {teachers && groupTeachers(shown).map((sc) => (
             <div key={sc.school}>
               <button type="button" className="list-row folder-row" aria-expanded={!isFolded(sc.school)} onClick={() => toggleFold(sc.school)}>
                 <div className="ic-chip"><Icon name="school" size={19} /></div>
-                <div className="grow"><b>{sc.school}</b></div>
-                <Badge>{toAr(sc.count)} {sc.count === 1 ? 'معلم' : sc.count === 2 ? 'معلمان' : sc.count <= 10 ? 'معلمين' : 'معلماً'}</Badge>
+                <div className="grow"><b>{tr(sc.school)}</b></div>
+                <Badge>{toAr(sc.count)} {sc.count === 1 ? tr('معلم') : sc.count === 2 ? tr('معلمان') : sc.count <= 10 ? tr('معلمين') : tr('معلماً')}</Badge>
                 <Icon name="chevron" size={17} className={isFolded(sc.school) ? '' : 'flip'} />
               </button>
               {!isFolded(sc.school) && sc.sections.map((sec) => {
@@ -141,7 +143,7 @@ export default function TeachersScreen() {
                   <div key={secKey} className="nest">
                     <button type="button" className="list-row folder-row" aria-expanded={!isFolded(secKey)} onClick={() => toggleFold(secKey)}>
                       <div className="ic-chip"><Icon name="users" size={19} /></div>
-                      <div className="grow"><b>قسم {sec.section}</b></div>
+                      <div className="grow"><b>{tr('قسم {name}', { name: tr(sec.section) })}</b></div>
                       <Badge>{toAr(sec.count)}</Badge>
                       <Icon name="chevron" size={17} className={isFolded(secKey) ? '' : 'flip'} />
                     </button>
@@ -151,7 +153,7 @@ export default function TeachersScreen() {
                         <div key={stKey} className="nest">
                           <button type="button" className="list-row folder-row" aria-expanded={!isFolded(stKey)} onClick={() => toggleFold(stKey)}>
                             <div className="ic-chip"><Icon name="grad" size={19} /></div>
-                            <div className="grow"><b>{stageName(st.stage)}</b></div>
+                            <div className="grow"><b>{tr(stageName(st.stage))}</b></div>
                             <Badge>{toAr(st.count)}</Badge>
                             <Icon name="chevron" size={17} className={isFolded(stKey) ? '' : 'flip'} />
                           </button>
@@ -159,18 +161,18 @@ export default function TeachersScreen() {
                             <div key={u.email} className="nest">
                               <div className="list-row teacher-row">
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>
-                                <div className="grow t-main"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">طلب نسيان كلمة المرور</Badge>}<div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
-                                <Button size="sm" icon="key" className="btn-icon" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
+                                <div className="grow t-main"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">{tr('موقوف')}</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">{tr('مرفوض')}</Badge>} {u.status === 'pending' && <Badge icon="hourglass">{tr('بانتظار الموافقة')}</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">{tr('طلب نسيان كلمة المرور')}</Badge>}<div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
+                                <Button size="sm" icon="key" className="btn-icon" aria-label={tr('تغيير كلمة المرور')} onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
                                 {(u.status === 'revoked' || u.status === 'rejected')
-                                  ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
+                                  ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, tr('تم التفعيل'))}>{tr('تفعيل')}</Button>
                                   : u.status === 'pending' ? null
-                                  : <Button size="sm" icon="pause" onClick={() => act('revoke', u.email, 'أُوقف وأُنهيت جلساته')}>إيقاف</Button>}
-                                <Button size="sm" variant="danger" icon="trash" aria-label={'حذف نهائي: ' + u.name} onClick={() => setDelFor(u)}>حذف</Button>
+                                  : <Button size="sm" icon="pause" onClick={() => act('revoke', u.email, tr('أُوقف وأُنهيت جلساته'))}>{tr('إيقاف')}</Button>}
+                                <Button size="sm" variant="danger" icon="trash" aria-label={tr('حذف نهائي: {name}', { name: u.name })} onClick={() => setDelFor(u)}>{tr('حذف')}</Button>
                               </div>
                               {pwFor === u.email && (
                                 <div className="row" style={{ margin: '4px 0 10px' }}>
-                                  <div className="grow"><PasswordInput dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
-                                  <Button variant="primary" onClick={reset}>حفظ</Button>
+                                  <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة (٨+)')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
+                                  <Button variant="primary" onClick={reset}>{tr('حفظ')}</Button>
                                 </div>
                               )}
                             </div>
@@ -183,24 +185,24 @@ export default function TeachersScreen() {
               })}
             </div>
           ))}
-          {teachers && <div style={{ marginTop: 16 }}><Button variant={allRevoked ? 'primary' : 'danger'} icon={allRevoked ? 'play' : 'pause'} onClick={() => bulk(allRevoked ? 'enableAll' : 'revokeAll', allRevoked ? 'أُعيد تفعيل الدخول' : 'أُوقف جميع المعلمين')}>{allRevoked ? 'إعادة تفعيل الجميع' : 'إيقاف جميع المعلمين'}</Button></div>}
+          {teachers && <div style={{ marginTop: 16 }}><Button variant={allRevoked ? 'primary' : 'danger'} icon={allRevoked ? 'play' : 'pause'} onClick={() => bulk(allRevoked ? 'enableAll' : 'revokeAll', allRevoked ? tr('أُعيد تفعيل الدخول') : tr('أُوقف جميع المعلمين'))}>{allRevoked ? tr('إعادة تفعيل الجميع') : tr('إيقاف جميع المعلمين')}</Button></div>}
         </>
       )}
 
-      <Modal open={!!delFor} onClose={() => setDelFor(null)} title="حذف نهائي لحساب معلم">
+      <Modal open={!!delFor} onClose={() => setDelFor(null)} title={tr('حذف نهائي لحساب معلم')}>
         {delFor && (
           <div className="stack">
-            <Notice icon="warn">سيُحذف حساب <b>{delFor.name}</b> ({delFor.email}) نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.</Notice>
+            <Notice icon="warn">{tr('سيُحذف حساب')} <b>{delFor.name}</b> ({delFor.email}) {tr('نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.')}</Notice>
             <div className="row">
-              <Button variant="danger" icon="trash" onClick={del}>حذف نهائي</Button>
-              <Button onClick={() => setDelFor(null)}>إلغاء</Button>
+              <Button variant="danger" icon="trash" onClick={del}>{tr('حذف نهائي')}</Button>
+              <Button onClick={() => setDelFor(null)}>{tr('إلغاء')}</Button>
             </div>
           </div>
         )}
       </Modal>
-      {tab === 'logs' && (logs === null ? <p className="muted">جارٍ التحميل…</p>
+      {tab === 'logs' && (logs === null ? <p className="muted">{tr('جارٍ التحميل…')}</p>
         : logs.length ? logs.map((l, i) => <div className="list-row" key={i}><div className="ic-chip"><Icon name="log" size={19} /></div><div className="grow"><b>{l.name}</b> <span className="muted">{l.note}</span><div className="muted tiny">{fmt(l.time)}</div></div></div>)
-        : <Empty icon="log">السجل فارغ</Empty>)}
+        : <Empty icon="log">{tr('السجل فارغ')}</Empty>)}
     </Card>
   );
 }

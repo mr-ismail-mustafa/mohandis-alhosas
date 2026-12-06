@@ -85,3 +85,27 @@ button.list-row.folder-row:hover { border-color: var(--gold-line); }
   .teacher-row .btn { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 10px; justify-content: center; }
   .teacher-row .btn.btn-icon { flex: 0 0 48px; padding: 0; }
 }
+
+/* مشروع الخطة كملف + زر اللغة + بطاقات المحفزات */
+.project-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.project-bar .btn { flex: 1 1 140px; justify-content: center; }
+.lang-toggle { position: relative; }
+.lang-toggle .lang-code { font-size: 11px; font-weight: 700; margin-inline-start: 4px; }
+.side-tool.lang-toggle { display: flex; align-items: center; justify-content: center; }
+.auth-lang { position: absolute !important; top: 18px; inset-inline-end: 18px; }
+.trig-list { display: grid; gap: 8px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .trig-list { grid-template-columns: 1fr 1fr; } }
+.trig { display: flex; align-items: flex-start; gap: 12px; text-align: start; padding: 11px 13px; border-radius: 14px; border: 1px solid var(--input-border); background: transparent; color: var(--muted); min-height: 56px; transition: all 0.15s; }
+.trig .trig-ic { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--input-bg); }
+.trig .trig-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.trig .trig-tx b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.trig .trig-tx small { font-size: 12px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.trig.on { background: var(--gold-soft); border-color: var(--gold-line); }
+.trig.on .trig-ic { background: transparent; color: var(--gold-ink); }
+.trig:active { transform: scale(0.98); }
+/* English (LTR): mirror directional bits */
+html[dir="ltr"] .back-btn svg, html[dir="ltr"] .flip-ltr { transform: scaleX(-1); }
+html[dir="ltr"] .pw-eye { left: auto; right: 4px; }
+html[dir="ltr"] .pw-wrap .input { padding-left: 14px; padding-right: 50px; }
+html[dir="ltr"] .t-email { text-align: left; }
+html[dir="ltr"] button.list-row.folder-row { text-align: left; }
