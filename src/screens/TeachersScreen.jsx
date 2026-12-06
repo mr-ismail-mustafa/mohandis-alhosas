@@ -117,7 +117,7 @@ export default function TeachersScreen() {
               {!isFolded(sc.school) && sc.sections.map((sec) => {
                 const secKey = sc.school + '/' + sec.section;
                 return (
-                  <div key={secKey} style={{ paddingRight: 18 }}>
+                  <div key={secKey} className="nest">
                     <button type="button" className="list-row folder-row" aria-expanded={!isFolded(secKey)} onClick={() => toggleFold(secKey)}>
                       <div className="ic-chip"><Icon name="users" size={19} /></div>
                       <div className="grow"><b>قسم {sec.section}</b></div>
@@ -127,7 +127,7 @@ export default function TeachersScreen() {
                     {!isFolded(secKey) && sec.stages.map((st) => {
                       const stKey = secKey + '/' + st.stage;
                       return (
-                        <div key={stKey} style={{ paddingRight: 18 }}>
+                        <div key={stKey} className="nest">
                           <button type="button" className="list-row folder-row" aria-expanded={!isFolded(stKey)} onClick={() => toggleFold(stKey)}>
                             <div className="ic-chip"><Icon name="grad" size={19} /></div>
                             <div className="grow"><b>{stageName(st.stage)}</b></div>
@@ -135,8 +135,8 @@ export default function TeachersScreen() {
                             <Icon name="chevron" size={17} className={isFolded(stKey) ? '' : 'flip'} />
                           </button>
                           {!isFolded(stKey) && st.users.map((u) => (
-                            <div key={u.email} style={{ paddingRight: 18 }}>
-                              <div className="list-row">
+                            <div key={u.email} className="nest">
+                              <div className="list-row teacher-row">
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>
                                 <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
                                 <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
