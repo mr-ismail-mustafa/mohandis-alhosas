@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { auth, health } from '../lib/api.js';
-import { Glows, Logo, Field, Input, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import { Glows, Logo, Field, Input, PasswordInput, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
 import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../lib/constants.js';
 import { validateRegister, serverField, REQUIRED } from '../lib/register.js';
 import Icon from '../ui/Icon.jsx';
@@ -36,6 +36,7 @@ export default function AuthScreen() {
   const [fErr, setFErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [noAdmin, setNoAdmin] = useState(false);
+  const [sent, setSent] = useState(false);
   const fails = useRef({ n: 0, until: 0 });
   const fail = (m) => setErr(m);
   useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
@@ -68,8 +69,18 @@ export default function AuthScreen() {
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
-  const go = (m) => { setErr(''); setFErr({}); setMode(m); };
-  const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : doLogin)(); };
+  const doForgot = async () => {
+    if (!email.trim()) return fail('أدخل بريدك الإلكتروني');
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'forgot', email: email.trim() });
+      if (r.ok) { setSent(true); setBusy(false); return; }
+      fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر إرسال الطلب، حاول مرة أخرى');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const go = (m) => { setErr(''); setFErr({}); setSent(false); setMode(m); };
+  const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : mode === 'forgot' ? doForgot : doLogin)(); };
 
   return (
     <div className="auth-page">
@@ -87,8 +98,8 @@ export default function AuthScreen() {
         ) : (
           <form className="stack" onSubmit={submit} noValidate>
             <div className="center">
-              <h2>{mode === 'register' ? 'حساب معلم جديد' : 'مهندس الحصص'}</h2>
-              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
+              <h2>{mode === 'register' ? 'حساب معلم جديد' : mode === 'forgot' ? 'نسيت كلمة المرور' : 'مهندس الحصص'}</h2>
+              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : mode === 'forgot' ? 'أدخل بريدك وسيصل طلبك للمسؤول ليضع لك كلمة مرور جديدة' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
             </div>
             {mode === 'register' && <Field label="الاسم الرباعي"><Input value={name} maxLength={60} autoComplete="name" placeholder="مثال: محمد أحمد علي الغامدي" onChange={(e) => setName(e.target.value)} />{fErr.name && <div className="field-err" role="alert">{fErr.name}</div>}</Field>}
             {mode === 'register' && (
@@ -120,11 +131,13 @@ export default function AuthScreen() {
               </Field>
             )}
             <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />{mode === 'register' && fErr.email && <div className="field-err" role="alert">{fErr.email}</div>}</Field>
-            <Field label="كلمة المرور"><Input type="password" maxLength={128} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{fErr.pw}</div>}</Field>
-            {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{fErr.pw2}</div>}</Field>}
+            {mode !== 'forgot' && <Field label="كلمة المرور"><PasswordInput maxLength={128} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{fErr.pw}</div>}</Field>}
+            {mode === 'register' && <Field label="تأكيد كلمة المرور"><PasswordInput maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{fErr.pw2}</div>}</Field>}
+            {sent && <Notice icon="ok">وصل طلبك للمسؤول. بعد أن يضع لك كلمة مرور جديدة سيتواصل معك ثم سجّل الدخول بها.</Notice>}
             {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{err}</div>}
-            <Button variant="primary lg" icon={mode === 'register' ? 'mail' : 'login'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : 'دخول'}</Button>
-            <button type="button" className="link-btn" onClick={() => go(mode === 'register' ? 'login' : 'register')}>{mode === 'register' ? 'عندي حساب، تسجيل الدخول' : 'معلم جديد؟ سجّل حساباً'}</button>
+            <Button variant="primary lg" icon={mode === 'login' ? 'login' : 'mail'} disabled={busy || sent} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : mode === 'forgot' ? 'إرسال الطلب للمسؤول' : 'دخول'}</Button>
+            {mode === 'login' && <button type="button" className="link-btn" onClick={() => go('forgot')}>نسيت كلمة المرور؟</button>}
+            <button type="button" className="link-btn" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'معلم جديد؟ سجّل حساباً' : 'عندي حساب، تسجيل الدخول'}</button>
             {noAdmin && mode === 'login' && <Notice>لم يُنشأ حساب المسؤول بعد</Notice>}
           </form>
         )}
