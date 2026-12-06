@@ -153,5 +153,6 @@ const EN = {
   'افتتاح بالمحفز': 'Opening Hook', 'إعادة شد': 'Re-Hook', 'إعادة توجيه': 'Refocus',
   'مستوى التحضير': 'Prep level', 'مستوى الحركة': 'Movement level', 'نمط المشاركة': 'Participation mode', 'عدد الطلاب (اختياري)': 'Number of students (optional)', 'مثال: ٢٥': 'Example: 25',
   'محفز لكل مرحلة (اختياري)': 'A trigger for each phase (optional)', 'إن تركتها فارغة يختار الذكاء الاصطناعي': 'If left empty, the AI chooses',
+  'نمط المرحلة': 'Phase mode', 'الاثنان معاً': 'Both',
 };
 export default EN;

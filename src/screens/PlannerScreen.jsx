@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SUBJECTS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
+import { SUBJECTS, TRIGGERS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji } from '../lib/plan.js';
-import { MODES, DEFAULT_MODE, isMode, triggersFor, extraIds, allTriggers } from '../lib/modes.js';
+import { MODES, DEFAULT_MODE, ONLINE_EXTRA, isMode, triggersFor, extraIds, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Notice, Empty } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -34,10 +34,16 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
   const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '', ...DEFAULT_EXTRAS });
   const [phases, setPhases] = useState({});
+  const [phaseModes, setPhaseModes] = useState({});
+  const phaseMode = (id) => phaseModes[id] || mode;
+  const phaseList = (id) => { const m = phaseMode(id); return m === 'both' ? [...TRIGGERS, ...ONLINE_EXTRA] : triggersFor(m); };
+  const phaseIds = (id) => { const ok = new Set(phaseList(id).map((t) => t.id)); return (phases[id] || []).filter((x) => ok.has(x)); };
+  const effPhases = () => Object.fromEntries(PHASES.map((p) => [p.id, phaseIds(p.id)]).filter((e) => e[1].length));
+  const effPhaseModes = () => Object.fromEntries(PHASES.filter((p) => phaseIds(p.id).length).map((p) => [p.id, phaseMode(p.id)]));
   const [mode, setModeState] = useState(() => { const m = localStorage.getItem('sab3a_mode'); return isMode(m) ? m : DEFAULT_MODE; });
   const modeTriggers = triggersFor(mode);
   const [active, setActive] = useState(() => new Set(modeTriggers.map((t) => t.id)));
-  const pickMode = (m) => { if (m === mode) return; setModeState(m); localStorage.setItem('sab3a_mode', m); setActive(new Set(triggersFor(m).map((t) => t.id))); setPhases((p) => normPhases(p, triggersFor(m).map((t) => t.id))); };
+  const pickMode = (m) => { if (m === mode) return; setModeState(m); localStorage.setItem('sab3a_mode', m); setActive(new Set(triggersFor(m).map((t) => t.id))); };
   const [attn, setAttnState] = useState(() => localStorage.getItem('sab3a_attn') !== '0');
   const setAttn = (v) => { setAttnState(v); localStorage.setItem('sab3a_attn', v ? '1' : '0'); };
   const [files, setFiles] = useState([]);
@@ -79,7 +85,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
     setBusy(true);
-    const parts = buildParts({ ...f, mode, lang, attn, phases }, active, files);
+    const parts = buildParts({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
@@ -96,7 +102,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const copy = async () => { try { await navigator.clipboard.writeText(plan); toast(tr('تم نسخ الخطة')); } catch { toast(tr('تعذر النسخ'), true); } };
   const projRef = useRef();
   const saveProject = async () => {
-    const text = serializeProject({ form: f, mode, active, plan, lang, attn, phases });
+    const text = serializeProject({ form: f, mode, active, plan, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() });
     const name = projectFileName(f.lesson);
     try {
       if (typeof window.showSaveFilePicker === 'function') {
@@ -121,7 +127,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     const ids = new Set(triggersFor(p.mode).map((t) => t.id));
     setModeState(p.mode); localStorage.setItem('sab3a_mode', p.mode);
     setActive(new Set(p.triggers.some((x) => ids.has(x)) ? p.triggers.filter((x) => ids.has(x)) : [...ids]));
-    setAttn(p.attn); setPhases(normPhases(p.phases, [...ids])); setF(p.form); setFiles([]);
+    setAttn(p.attn); setPhases(normPhases(p.phases)); setPhaseModes(p.phaseModes || {}); setF(p.form); setFiles([]);
     if (p.plan) show(p.plan); else setView('form');
     toast('تم فتح المشروع');
   };
@@ -199,11 +205,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           )}
           <p className="muted tiny">{mode === 'online' ? tr('المحفزات السبعة معدّلة لتناسب الحصة عن بعد. ') : ''}{tr('اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.')}</p>
           <details className="phases">
-            <summary><b>{tr('محفز لكل مرحلة (اختياري)')}</b><small>{PHASES.filter((p) => phases[p.id]).map((p) => tr(p.label) + ': ' + tr(modeTriggers.find((t) => t.id === phases[p.id])?.name || '')).join(' | ') || tr('إن تركتها فارغة يختار الذكاء الاصطناعي')}</small></summary>
+            <summary><b>{tr('محفز لكل مرحلة (اختياري)')}</b><small>{PHASES.filter((p) => phaseIds(p.id).length).map((p) => tr(p.label) + ': ' + phaseIds(p.id).map((i) => tr(phaseList(p.id).find((t) => t.id === i).name)).join(' + ')).join(' | ') || tr('إن تركتها فارغة يختار الذكاء الاصطناعي')}</small></summary>
             {PHASES.map((p) => (
               <div key={p.id} className="phase">
                 <div className="phase-h">{tr(p.label)}</div>
-                <div className="trig-list">{modeTriggers.map((t) => <button key={t.id} type="button" aria-pressed={phases[p.id] === t.id} className={'trig' + (phases[p.id] === t.id ? ' on' : '')} onClick={() => setPhases((x) => { const n = { ...x }; if (n[p.id] === t.id) delete n[p.id]; else n[p.id] = t.id; return n; })}><span className="trig-ic" data-t={t.id}><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
+                <div className="chips phase-modes" role="radiogroup" aria-label={tr('نمط المرحلة')}>
+                  {[['inperson', 'حضوري'], ['online', 'أونلاين'], ['both', 'الاثنان معاً']].map(([id, lb]) => <button key={id} type="button" role="radio" aria-checked={phaseMode(p.id) === id} className={'chip' + (phaseMode(p.id) === id ? ' on' : '')} onClick={() => setPhaseModes((x) => ({ ...x, [p.id]: id }))}>{tr(lb)}</button>)}
+                </div>
+                <div className="trig-list">{phaseList(p.id).map((t) => { const on = phaseIds(p.id).includes(t.id); return <button key={t.id} type="button" aria-pressed={on} className={'trig' + (on ? ' on' : '')} onClick={() => setPhases((x) => { const cur = (x[p.id] || []).filter((i) => phaseList(p.id).some((y) => y.id === i)); const n = { ...x, [p.id]: cur.includes(t.id) ? cur.filter((i) => i !== t.id) : [...cur, t.id] }; if (!n[p.id].length) delete n[p.id]; return n; })}><span className="trig-ic" data-t={t.id}><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>; })}</div>
               </div>
             ))}
           </details>
@@ -213,7 +222,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           </button>
           {models.length > 0 && <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}><Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
           <Button variant="primary lg" icon="sparkles" disabled={busy} onClick={go}>{busy ? tr(PROG_TXT[tick % PROG_TXT.length]) + '…' : tr('ولّد الخطة الكاملة')}</Button>
-          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang, attn, phases }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
+          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
         </Card>
       </div>
 

@@ -32,10 +32,23 @@ export const normCount = (v) => { const n = fromAr(String(v == null ? '' : v)).r
 export function normExtras(x = {}) {
   return { prep: pick(PREP, x.prep, 'balanced'), move: pick(MOVE, x.move, 'moderate'), part: pick(PART, x.part, 'flex'), count: normCount(x.count) };
 }
+export const PHASE_MODES = ['inperson', 'online', 'both'];
+export const normPhaseMode = (m, def = 'both') => (PHASE_MODES.includes(m) ? m : def);
+/* كل مرحلة: قائمة محفزات (تقبل نصاً واحداً من الملفات القديمة) */
 export function normPhases(p, allowed) {
   const ok = new Set(allowed || allTriggers().map((t) => t.id));
   const out = {};
-  for (const ph of PHASES) { const v = p && typeof p === 'object' ? p[ph.id] : null; if (typeof v === 'string' && ok.has(v)) out[ph.id] = v; }
+  for (const ph of PHASES) {
+    const v = p && typeof p === 'object' ? p[ph.id] : null;
+    const arr = (Array.isArray(v) ? v : typeof v === 'string' ? [v] : []).filter((x) => typeof x === 'string' && ok.has(x));
+    const uniq = [...new Set(arr)];
+    if (uniq.length) out[ph.id] = uniq;
+  }
+  return out;
+}
+export function normPhaseModes(m) {
+  const out = {};
+  for (const ph of PHASES) if (m && typeof m === 'object' && PHASE_MODES.includes(m[ph.id])) out[ph.id] = m[ph.id];
   return out;
 }
 
@@ -47,8 +60,14 @@ function lines(lang, f, phases) {
   const c = normCount(f.count);
   if (c) add(lang === 'en' ? `Number of students: ${c}` : `عدد الطلاب: ${c}`);
   const byId = Object.fromEntries(allTriggers().map((t) => [t.id, t]));
-  const ph = PHASES.filter((p) => phases && byId[phases[p.id]]).map((p) => `${p[lang === 'en' ? 'en' : 'ar']}: ${trIn(lang === 'en' ? 'en' : 'ar', byId[phases[p.id]].name)}`);
-  if (ph.length) add((lang === 'en' ? 'Trigger chosen by the teacher for each phase (use exactly these in the plan): ' : 'المحفز الذي اختاره المعلم لكل مرحلة (التزم به في الخطة): ') + ph.join(lang === 'en' ? '; ' : '؛ '));
+  const lg = lang === 'en' ? 'en' : 'ar';
+  const MODE_LBL = { inperson: lg === 'en' ? 'in person' : 'حضوري', online: lg === 'en' ? 'online' : 'أونلاين', both: lg === 'en' ? 'in person and online' : 'حضوري وأونلاين' };
+  const ph = PHASES.filter((p) => phases && Array.isArray(phases[p.id]) && phases[p.id].some((i) => byId[i])).map((p) => {
+    const names = phases[p.id].filter((i) => byId[i]).map((i) => trIn(lg, byId[i].name)).join(lg === 'en' ? ' + ' : ' + ');
+    const m = f.phaseModes && f.phaseModes[p.id];
+    return `${p[lg]}${m ? ' (' + MODE_LBL[m] + ')' : ''}: ${names}`;
+  });
+  if (ph.length) add((lang === 'en' ? 'Triggers chosen by the teacher for each phase (use exactly these in the plan): ' : 'المحفزات التي اختارها المعلم لكل مرحلة (التزم بها في الخطة): ') + ph.join(lang === 'en' ? '; ' : '؛ '));
   return L;
 }
 export const hasExtras = (f, phases) => lines('ar', f, phases).length > 0;
