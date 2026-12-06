@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SUBJECTS, GRADES, toAr, fromAr } from '../lib/constants.js';
+import { SUBJECTS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji } from '../lib/plan.js';
 import { MODES, DEFAULT_MODE, isMode, triggersFor, extraIds, allTriggers } from '../lib/modes.js';
@@ -29,6 +29,9 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
   const fileRef = useRef();
+  const stage = stageOfGrade(f.grade);
+  const stageGrades = (PLAN_STAGES.find((x) => x.id === stage) || PLAN_STAGES[0]).grades;
+  const pickStage = (id) => setF((s) => ({ ...s, grade: (PLAN_STAGES.find((x) => x.id === id) || PLAN_STAGES[0]).grades[0] }));
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   useEffect(() => {
@@ -92,7 +95,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           </div>
           <div className="grid-2 stack-sm">
             <Field label="المادة"><Select value={f.subject} onChange={set('subject')}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</Select></Field>
-            <Field label="الصف"><Select value={f.grade} onChange={set('grade')}>{GRADES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
+            <Field label="المرحلة">
+              <div className="chips" role="radiogroup" aria-label="المرحلة">
+                {PLAN_STAGES.map((st) => <button key={st.id} type="button" role="radio" aria-checked={stage === st.id} className={'chip' + (stage === st.id ? ' on' : '')} onClick={() => pickStage(st.id)}>{st.name}</button>)}
+              </div>
+            </Field>
+          </div>
+          <div className="grid-2 stack-sm">
+            <Field label="الصف"><Select value={f.grade} onChange={set('grade')}>{stageGrades.map((s) => <option key={s}>{s}</option>)}</Select></Field>
           </div>
           <div className="grid-2 stack-sm">
             <Field label="عنوان الدرس"><Input maxLength={150} value={f.lesson} onChange={set('lesson')} placeholder="مثال: الجمع مع إعادة التجميع" /></Field>

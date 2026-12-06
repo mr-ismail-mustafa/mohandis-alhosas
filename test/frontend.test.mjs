@@ -165,3 +165,15 @@ test('serverField maps backend field names to UI keys', () => {
   assert.equal(serverField('stage'), 'stage');
   assert.equal(serverField('unknown'), '');
 });
+
+import { PLAN_STAGES, stageOfGrade, GRADES as ALL_GRADES } from '../src/lib/constants.js';
+test('plan stages: each stage lists only its own grades, together all 12', () => {
+  assert.deepEqual(PLAN_STAGES.map((s) => s.grades.length), [6, 3, 3]);
+  assert.deepEqual(PLAN_STAGES.flatMap((s) => s.grades), ALL_GRADES);
+  assert.ok(PLAN_STAGES[0].grades.every((g) => g.includes('الابتدائي')));
+  assert.ok(PLAN_STAGES[1].grades.every((g) => g.includes('المتوسط')));
+  assert.ok(PLAN_STAGES[2].grades.every((g) => g.includes('الثانوي')));
+  assert.equal(stageOfGrade('الثاني المتوسط'), 'متوسط');
+  assert.equal(stageOfGrade('الثالث الثانوي'), 'ثانوي');
+  assert.equal(stageOfGrade('غير معروف'), 'ابتدائي');
+});

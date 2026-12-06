@@ -10,6 +10,13 @@ export const TRIGGERS = [
 export const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
 export const SUBJECTS = ['رياضيات', 'لغتي', 'علوم', 'لغة إنجليزية', 'دراسات إسلامية', 'دراسات اجتماعية', 'مهارات رقمية', 'أخرى'];
 export const GRADES = ['الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي', 'الرابع الابتدائي', 'الخامس الابتدائي', 'السادس الابتدائي', 'الأول المتوسط', 'الثاني المتوسط', 'الثالث المتوسط', 'الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'];
+/* المرحلة أولاً ثم صفوفها فقط؛ GRADES تبقى قائمة مسطحة للتوافق مع الخطط المحفوظة */
+export const PLAN_STAGES = [
+  { id: 'ابتدائي', name: 'ابتدائي', grades: GRADES.slice(0, 6) },
+  { id: 'متوسط', name: 'متوسط', grades: GRADES.slice(6, 9) },
+  { id: 'ثانوي', name: 'ثانوي', grades: GRADES.slice(9, 12) },
+];
+export const stageOfGrade = (g) => (PLAN_STAGES.find((s) => s.grades.includes(g)) || PLAN_STAGES[0]).id;
 const ARD = '٠١٢٣٤٥٦٧٨٩';
 export const toAr = (t) => String(t).replace(/[0-9]/g, (d) => ARD[+d]);
 export const fromAr = (t) => String(t).replace(/[٠-٩]/g, (d) => String(ARD.indexOf(d)));
