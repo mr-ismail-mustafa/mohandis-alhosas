@@ -1,5 +1,7 @@
 import { MODELS, fromAr } from './constants.js';
 import { tr } from './i18n-core.js';
+import { extrasPrompt, extrasTemplate } from './lesson-extras.js';
+import { attentionPrompt, attentionTemplate } from './attention.js';
 import { DEFAULT_MODE, triggersFor, modePrompt } from './modes.js';
 import { buildPromptEn, buildTemplateEn } from './plan-en.js';
 
@@ -17,6 +19,12 @@ export function stageOf(grade) {
 }
 
 export function buildPrompt(f, active) {
+  const base = buildPromptBase(f, active);
+  const lg = f.lang === 'en' ? 'en' : 'ar';
+  return base + extrasPrompt(lg, f, f.phases) + (f.attn ? attentionPrompt(lg, f) : '');
+}
+
+function buildPromptBase(f, active) {
   if (f.lang === 'en') return buildPromptEn(f, active);
   const lesson = f.lesson.trim() || 'الدرس الموضح في الملفات المرفقة';
   const dur = fromAr(f.duration) || 45;
@@ -67,6 +75,12 @@ export function friendlyError(e) {
 }
 
 export function buildTemplate(f, active) {
+  const base = buildTemplateBase(f, active);
+  const lg = f.lang === 'en' ? 'en' : 'ar';
+  return base + extrasTemplate(lg, f, f.phases) + (f.attn ? attentionTemplate(lg, f) : '');
+}
+
+function buildTemplateBase(f, active) {
   if (f.lang === 'en') return buildTemplateEn(f, active);
   const n = f.lesson.trim() || '…';
   const a = parseInt(fromAr(f.duration), 10) || 45;

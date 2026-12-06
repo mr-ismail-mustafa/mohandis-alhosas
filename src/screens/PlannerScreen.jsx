@@ -11,6 +11,7 @@ import { useSession } from '../state/session.jsx';
 import { addHistory } from './HistoryScreen.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { trIn } from '../lib/i18n-core.js';
+import { DEFAULT_EXTRAS, PREP, MOVE, PART, PHASES, normCount, normPhases } from '../lib/lesson-extras.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
@@ -31,11 +32,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const toast = useToast();
   const [models, setModels] = useState([]);
   const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
-  const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '' });
+  const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '', ...DEFAULT_EXTRAS });
+  const [phases, setPhases] = useState({});
   const [mode, setModeState] = useState(() => { const m = localStorage.getItem('sab3a_mode'); return isMode(m) ? m : DEFAULT_MODE; });
   const modeTriggers = triggersFor(mode);
   const [active, setActive] = useState(() => new Set(modeTriggers.map((t) => t.id)));
-  const pickMode = (m) => { if (m === mode) return; setModeState(m); localStorage.setItem('sab3a_mode', m); setActive(new Set(triggersFor(m).map((t) => t.id))); };
+  const pickMode = (m) => { if (m === mode) return; setModeState(m); localStorage.setItem('sab3a_mode', m); setActive(new Set(triggersFor(m).map((t) => t.id))); setPhases((p) => normPhases(p, triggersFor(m).map((t) => t.id))); };
+  const [attn, setAttnState] = useState(() => localStorage.getItem('sab3a_attn') !== '0');
+  const setAttn = (v) => { setAttnState(v); localStorage.setItem('sab3a_attn', v ? '1' : '0'); };
   const [files, setFiles] = useState([]);
   const [plan, setPlan] = useState('');
   const [view, setView] = useState('form'); // mobile: form | plan
@@ -75,7 +79,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
     setBusy(true);
-    const parts = buildParts({ ...f, mode, lang }, active, files);
+    const parts = buildParts({ ...f, mode, lang, attn, phases }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
@@ -92,7 +96,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const copy = async () => { try { await navigator.clipboard.writeText(plan); toast(tr('تم نسخ الخطة')); } catch { toast(tr('تعذر النسخ'), true); } };
   const projRef = useRef();
   const saveProject = async () => {
-    const text = serializeProject({ form: f, mode, active, plan, lang });
+    const text = serializeProject({ form: f, mode, active, plan, lang, attn, phases });
     const name = projectFileName(f.lesson);
     try {
       if (typeof window.showSaveFilePicker === 'function') {
@@ -117,7 +121,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     const ids = new Set(triggersFor(p.mode).map((t) => t.id));
     setModeState(p.mode); localStorage.setItem('sab3a_mode', p.mode);
     setActive(new Set(p.triggers.some((x) => ids.has(x)) ? p.triggers.filter((x) => ids.has(x)) : [...ids]));
-    setF(p.form); setFiles([]);
+    setAttn(p.attn); setPhases(normPhases(p.phases, [...ids])); setF(p.form); setFiles([]);
     if (p.plan) show(p.plan); else setView('form');
     toast('تم فتح المشروع');
   };
@@ -158,6 +162,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <Field label={tr('زمن الحصة (بالدقائق)')}><Input inputMode="numeric" value={toAr(fromAr(f.duration))} onChange={onDur} onBlur={onDurBlur} /></Field>
           </div>
           <Field label={tr('ملاحظات إضافية (اختياري)')}><Textarea maxLength={1000} value={f.notes} onChange={set('notes')} placeholder={tr('أدوات متوفرة، عدد الطلاب، نقاط تركيز…')} /></Field>
+          <div className="grid-2 stack-sm">
+            <Field label={tr('مستوى التحضير')}><Select value={f.prep} onChange={set('prep')}>{PREP.map((o) => <option key={o.id} value={o.id}>{tr(o.label)}</option>)}</Select></Field>
+            <Field label={tr('مستوى الحركة')}><Select value={f.move} onChange={set('move')}>{MOVE.map((o) => <option key={o.id} value={o.id}>{tr(o.label)}</option>)}</Select></Field>
+          </div>
+          <div className="grid-2 stack-sm">
+            <Field label={tr('نمط المشاركة')}><Select value={f.part} onChange={set('part')}>{PART.map((o) => <option key={o.id} value={o.id}>{tr(o.label)}</option>)}</Select></Field>
+            <Field label={tr('عدد الطلاب (اختياري)')}><Input inputMode="numeric" maxLength={3} value={toAr(f.count)} onChange={(e) => setF((x) => ({ ...x, count: normCount(e.target.value) }))} placeholder={tr('مثال: ٢٥')} /></Field>
+          </div>
         </Card>
 
         <Card className="stack">
@@ -186,9 +198,22 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             </>
           )}
           <p className="muted tiny">{mode === 'online' ? tr('المحفزات السبعة معدّلة لتناسب الحصة عن بعد. ') : ''}{tr('اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.')}</p>
+          <details className="phases">
+            <summary><b>{tr('محفز لكل مرحلة (اختياري)')}</b><small>{PHASES.filter((p) => phases[p.id]).map((p) => tr(p.label) + ': ' + tr(modeTriggers.find((t) => t.id === phases[p.id])?.name || '')).join(' | ') || tr('إن تركتها فارغة يختار الذكاء الاصطناعي')}</small></summary>
+            {PHASES.map((p) => (
+              <div key={p.id} className="phase">
+                <div className="phase-h">{tr(p.label)}</div>
+                <div className="trig-list">{modeTriggers.map((t) => <button key={t.id} type="button" aria-pressed={phases[p.id] === t.id} className={'trig' + (phases[p.id] === t.id ? ' on' : '')} onClick={() => setPhases((x) => { const n = { ...x }; if (n[p.id] === t.id) delete n[p.id]; else n[p.id] = t.id; return n; })}><span className="trig-ic"><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
+              </div>
+            ))}
+          </details>
+          <button type="button" role="switch" aria-checked={attn} className={'attn-switch' + (attn ? ' on' : '')} onClick={() => setAttn(!attn)}>
+            <span className="attn-knob" aria-hidden="true" />
+            <span className="attn-tx"><b>{tr('هندسة الانتباه (منهجية المحاضرة)')}</b><small>{tr('تضيف للخطة: خريطة الانتباه، فلاتر المحفزات، توقيت الفيديو والسؤال المرساة، دورات الانتباه، اللعبة متعددة المراحل، والكشف النهائي. أوقفها لتحصل على الخطة المعتادة كما كانت.')}</small></span>
+          </button>
           {models.length > 0 && <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}><Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
           <Button variant="primary lg" icon="sparkles" disabled={busy} onClick={go}>{busy ? tr(PROG_TXT[tick % PROG_TXT.length]) + '…' : tr('ولّد الخطة الكاملة')}</Button>
-          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
+          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang, attn, phases }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
         </Card>
       </div>
 

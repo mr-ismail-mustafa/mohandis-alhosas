@@ -68,7 +68,7 @@ test('project file round trip and hostile input', () => {
   const txt = serializeProject({ form, mode: 'online', active: new Set(['curiosity', 'chatrace']), plan: '# خطة', lang: 'en' });
   const r = parseProject(txt);
   assert.ok(r.ok);
-  assert.deepEqual(r.project.form, form);
+  assert.deepEqual(r.project.form, { ...form, prep: 'balanced', move: 'moderate', part: 'flex', count: '' });
   assert.equal(r.project.mode, 'online'); assert.equal(r.project.lang, 'en'); assert.equal(r.project.plan, '# خطة');
   assert.deepEqual(r.project.triggers, ['curiosity', 'chatrace']);
   assert.equal(parseProject('').error, 'empty');
@@ -88,4 +88,44 @@ test('project file name is safe', () => {
   const n = projectFileName('جمع/طرح: "درس"?', new Date('2026-12-06T10:00:00Z'));
   assert.match(n, /^mohandis-[^\\/:*?"<>|]+-2026-12-06\.json$/);
   assert.equal(projectFileName('', new Date('2026-12-06T10:00:00Z')), 'mohandis-plan-2026-12-06.json');
+});
+
+test('attention engineering is add-only: off = unchanged, on = original plus extra sections', async () => {
+  const { buildPrompt } = await import('../src/lib/plan.js');
+  const { ATTN_SECTIONS_AR, ATTN_SECTIONS_EN } = await import('../src/lib/attention.js');
+  const base = { subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: 'الكسور', duration: '٤٥', notes: '', lessonText: '', mode: 'inperson' };
+  const act = new Set(TRIGGERS.map((t) => t.id));
+  const off = buildPrompt(base, act);
+  assert.equal(buildPrompt({ ...base, attn: false }, act), off);
+  const on = buildPrompt({ ...base, attn: true }, act);
+  assert.ok(on.startsWith(off));
+  for (const h of ATTN_SECTIONS_AR) assert.ok(on.includes('## ' + h), h);
+  const onEn = buildPrompt({ ...base, attn: true, lang: 'en' }, act);
+  for (const h of ATTN_SECTIONS_EN) assert.ok(onEn.includes('## ' + h), h);
+  assert.ok(onEn.includes('Anchor Question') && on.includes('السؤال المرساة'));
+  const t0 = buildTemplate(base, act); const t1 = buildTemplate({ ...base, attn: true }, act);
+  assert.ok(t1.startsWith(t0) && t1.length > t0.length);
+  const t2 = buildTemplate({ ...base, lesson: 'Fractions', attn: true, lang: 'en' }, act);
+  assert.ok(!/[؀-ۿ]/.test(t2.slice(buildTemplate({ ...base, lesson: 'Fractions', lang: 'en' }, act).length)));
+  assert.equal(parseProject(serializeProject({ form: base, mode: 'inperson', active: [], plan: '', lang: 'ar', attn: false })).project.attn, false);
+  assert.equal(parseProject(JSON.stringify({ app: 'mohandis-alhosas', version: 1 })).project.attn, true);
+});
+
+test('lesson extras: defaults change nothing, choices add lines in both languages, bad values are cleaned', async () => {
+  const { buildPrompt } = await import('../src/lib/plan.js');
+  const { normExtras, normPhases, normCount, extrasPrompt } = await import('../src/lib/lesson-extras.js');
+  const base = { subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: 'الكسور', duration: '٤٥', notes: '', lessonText: '', mode: 'inperson' };
+  const act = new Set(TRIGGERS.map((t) => t.id));
+  const plain = buildPrompt(base, act);
+  assert.equal(buildPrompt({ ...base, prep: 'balanced', move: 'moderate', part: 'flex', count: '', phases: {} }, act), plain);
+  const on = buildPrompt({ ...base, prep: 'wow', move: 'active', part: 'pairs', count: '٢٥', phases: { open: 'curiosity', refocus: 'debate' } }, act);
+  assert.ok(on.startsWith(plain) && on.includes('عدد الطلاب: 25') && on.includes('افتتاح بالمحفز: الفضول') && on.includes('إعادة توجيه: رأيك ضد رأيي'));
+  const en = extrasPrompt('en', { prep: 'low', move: 'calm', part: 'group', count: '30' }, { rehook: 'mystery' });
+  assert.ok(en.includes('Low prep') && en.includes('Number of students: 30') && en.includes('Re-Hook: Mystery File') && !/[؀-ۿ]/.test(en));
+  assert.deepEqual(normExtras({ prep: 'x', move: 5, part: null, count: '0' }), { prep: 'balanced', move: 'moderate', part: 'flex', count: '' });
+  assert.equal(normCount('١٢٣٤٥'), '123'); assert.equal(normCount('abc'), '');
+  assert.deepEqual(normPhases({ open: 'curiosity', rehook: 'zzz', refocus: 7 }), { open: 'curiosity' });
+  assert.deepEqual(normPhases({ open: 'chatrace' }, ['curiosity']), {});
+  const r = parseProject(serializeProject({ form: { ...base, prep: 'wow', move: 'calm', part: 'solo', count: '20' }, mode: 'inperson', active: [], plan: '', lang: 'ar', phases: { open: 'mystery' } }));
+  assert.equal(r.project.form.prep, 'wow'); assert.equal(r.project.form.count, '20'); assert.deepEqual(r.project.phases, { open: 'mystery' });
 });

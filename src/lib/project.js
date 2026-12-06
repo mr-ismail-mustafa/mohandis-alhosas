@@ -1,17 +1,19 @@
 /* مشروع الخطة كملف: حفظ نموذج الدرس والخطة في ملف JSON على الجهاز وفتحه لاحقاً. */
 import { allTriggers } from './modes.js';
 import { SUBJECTS, GRADES } from './constants.js';
+import { normExtras, normPhases } from './lesson-extras.js';
 
 export const PROJECT_APP = 'mohandis-alhosas';
 export const PROJECT_VERSION = 1;
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 export const LIMITS = { lesson: 150, notes: 1000, lessonText: 20000, plan: 60000 };
 
-export function serializeProject({ form, mode, active, plan, lang }) {
+export function serializeProject({ form, mode, active, plan, lang, attn, phases }) {
   return JSON.stringify({
     app: PROJECT_APP, version: PROJECT_VERSION, savedAt: new Date().toISOString(), lang: lang === 'en' ? 'en' : 'ar',
-    mode: mode === 'online' ? 'online' : 'inperson',
-    form: { subject: form.subject, grade: form.grade, lesson: form.lesson, duration: form.duration, notes: form.notes, lessonText: form.lessonText },
+    mode: mode === 'online' ? 'online' : 'inperson', attn: attn !== false,
+    form: { subject: form.subject, grade: form.grade, lesson: form.lesson, duration: form.duration, notes: form.notes, lessonText: form.lessonText, ...normExtras(form) },
+    phases: normPhases(phases),
     triggers: [...active],
     plan: String(plan || ''),
   }, null, 2);
@@ -37,8 +39,10 @@ export function parseProject(text) {
     ok: true,
     project: {
       lang: j.lang === 'en' ? 'en' : 'ar',
+      attn: j.attn !== false,
       mode: j.mode === 'online' ? 'online' : 'inperson',
-      form: { subject: SUBJECTS.includes(subject) ? subject : subject, grade, lesson: clip(f.lesson, LIMITS.lesson), duration: clip(f.duration, 4) || '٤٥', notes: clip(f.notes, LIMITS.notes), lessonText: clip(f.lessonText, LIMITS.lessonText) },
+      form: { subject: SUBJECTS.includes(subject) ? subject : subject, grade, lesson: clip(f.lesson, LIMITS.lesson), duration: clip(f.duration, 4) || '٤٥', notes: clip(f.notes, LIMITS.notes), lessonText: clip(f.lessonText, LIMITS.lessonText), ...normExtras(f) },
+      phases: normPhases(j.phases, [...known]),
       triggers: ids,
       plan: clip(j.plan, LIMITS.plan),
     },

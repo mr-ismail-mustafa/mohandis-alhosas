@@ -109,3 +109,22 @@ html[dir="ltr"] .pw-eye { left: auto; right: 4px; }
 html[dir="ltr"] .pw-wrap .input { padding-left: 14px; padding-right: 50px; }
 html[dir="ltr"] .t-email { text-align: left; }
 html[dir="ltr"] button.list-row.folder-row { text-align: left; }
+
+.attn-switch { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--input-border); background: transparent; color: var(--muted); }
+.attn-switch .attn-knob { flex: none; position: relative; width: 40px; height: 24px; margin-top: 2px; border-radius: 999px; background: var(--input-border); transition: background 0.2s; }
+.attn-switch .attn-knob::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: inset-inline-start 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.attn-switch.on { background: var(--gold-soft); border-color: var(--gold-line); }
+.attn-switch.on .attn-knob { background: var(--gold-ink); }
+.attn-switch.on .attn-knob::after { inset-inline-start: 19px; }
+.attn-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.attn-tx b { font-size: 14px; color: var(--ink); }
+.attn-tx small { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.phases { border: 1px solid var(--input-border); border-radius: 14px; padding: 4px 12px; }
+.phases > summary { cursor: pointer; padding: 10px 0; display: flex; flex-direction: column; gap: 3px; list-style: none; }
+.phases > summary::-webkit-details-marker { display: none; }
+.phases > summary b { font-size: 14px; color: var(--ink); }
+.phases > summary small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.phases[open] > summary { border-bottom: 1px solid var(--row-line); margin-bottom: 8px; }
+.phase { margin-bottom: 14px; }
+.phase-h { font-weight: 700; font-size: 13px; color: var(--gold-ink); margin: 6px 0 8px; }
