@@ -71,7 +71,7 @@ async function getStore() {
     /* ==== auth (email+password) ==== */
     async findUserByEmail(email) {
       const d = await db.collection('users').findOne({ email: String(email) });
-      return d ? { name: d.name, email: d.email, role: d.role, status: d.status, passwordHash: d.passwordHash, school: d.school, stage: d.stage, section: d.section, resetRequestedAt: d.resetRequestedAt, createdAt: d.createdAt } : null;
+      return d ? { name: d.name, email: d.email, role: d.role, status: d.status, passwordHash: d.passwordHash, school: d.school, stage: d.stage, section: d.section, resetRequestedAt: d.resetRequestedAt, resetApprovedAt: d.resetApprovedAt, resetTokenHash: d.resetTokenHash, createdAt: d.createdAt } : null;
     },
     async hasAdmin() {
       return (await db.collection('users').countDocuments({ role: 'admin' }, { limit: 1 })) > 0;
@@ -89,7 +89,7 @@ async function getStore() {
     },
     async listUsers(filter) {
       const docs = await db.collection('users').find(filter || {}).sort({ createdAt: -1 }).toArray();
-      return docs.map(d => ({ name: d.name, email: d.email, role: d.role, status: d.status, school: d.school, stage: d.stage, section: d.section, resetRequestedAt: d.resetRequestedAt, createdAt: d.createdAt }));
+      return docs.map(d => ({ name: d.name, email: d.email, role: d.role, status: d.status, school: d.school, stage: d.stage, section: d.section, resetRequestedAt: d.resetRequestedAt, resetApprovedAt: d.resetApprovedAt, resetTokenHash: d.resetTokenHash, createdAt: d.createdAt }));
     },
     async deleteUser(email) {
       const r = await db.collection('users').deleteOne({ email: String(email) });
