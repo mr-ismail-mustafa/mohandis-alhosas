@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { auth } from '../lib/api.js';
 import { toAr } from '../lib/constants.js';
-import { groupTeachers, stageName, UNSPECIFIED } from '../lib/teachers.js';
-import { Card, Button, Badge, Empty, Input, Notice, Modal } from '../ui/index.jsx';
+import { groupTeachers, stageName, UNSPECIFIED, filterTeachers, scopeOptions, SCOPE_ALL } from '../lib/teachers.js';
+import { Card, Button, Badge, Empty, Input, Notice, Modal, Select } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
@@ -22,6 +22,8 @@ export default function TeachersScreen() {
   const [newPw, setNewPw] = useState('');
   const [error, setError] = useState('');
   const [delFor, setDelFor] = useState(null);
+  const [q, setQ] = useState('');
+  const [scope, setScope] = useState(SCOPE_ALL);
   const [fold, setFold] = useState(() => new Set());
   const toggleFold = (k) => setFold((f) => { const n = new Set(f); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
@@ -60,6 +62,11 @@ export default function TeachersScreen() {
     else if (r) toast(r.error === 'weak_password' ? 'كلمة المرور ضعيفة' : 'تعذر التغيير', true);
   };
 
+  const scopeOpts = useMemo(() => scopeOptions(teachers || []), [teachers]);
+  const activeScope = scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL;
+  const searching = !!(q.trim() || activeScope);
+  const shown = useMemo(() => filterTeachers(teachers || [], { query: q, scope: activeScope }), [teachers, q, activeScope]);
+  const isFolded = (k) => !searching && fold.has(k);
   const tabs = [['pending', `طلبات التسجيل${pending?.length ? ' (' + toAr(pending.length) + ')' : ''}`], ['teachers', 'المعلمون'], ['logs', 'السجل']];
   return (
     <Card>
@@ -88,36 +95,46 @@ export default function TeachersScreen() {
       {tab === 'teachers' && (
         <>
           {allRevoked && <Notice icon="pause">الدخول موقوف للجميع حالياً</Notice>}
+          {teachers && !!teachers.length && (
+            <div className="teacher-search" role="search">
+              <Input type="search" aria-label="بحث عن معلم" placeholder="ابحث بالاسم أو البريد…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Select aria-label="نطاق البحث" value={scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL} onChange={(e) => setScope(e.target.value)}>
+                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{o.label + ' (' + toAr(o.count) + ')'}</option>)}
+              </Select>
+              {searching && <div className="muted tiny">{shown.length ? 'النتائج: ' + toAr(shown.length) + ' من ' + toAr(teachers.length) : ''} <button type="button" className="link-btn" onClick={() => { setQ(''); setScope(SCOPE_ALL); }}>مسح البحث</button></div>}
+            </div>
+          )}
           {teachers && !teachers.length && <Empty icon="users">لا يوجد معلمون بعد</Empty>}
-          {teachers && groupTeachers(teachers).map((sc) => (
+          {teachers && !!teachers.length && searching && !shown.length && <Empty icon="users">لا توجد نتائج مطابقة</Empty>}
+          {teachers && groupTeachers(shown).map((sc) => (
             <div key={sc.school}>
-              <button type="button" className="list-row folder-row" aria-expanded={!fold.has(sc.school)} onClick={() => toggleFold(sc.school)}>
+              <button type="button" className="list-row folder-row" aria-expanded={!isFolded(sc.school)} onClick={() => toggleFold(sc.school)}>
                 <div className="ic-chip"><Icon name="school" size={19} /></div>
                 <div className="grow"><b>{sc.school}</b></div>
                 <Badge>{toAr(sc.count)} {sc.count === 1 ? 'معلم' : sc.count === 2 ? 'معلمان' : sc.count <= 10 ? 'معلمين' : 'معلماً'}</Badge>
-                <Icon name="chevron" size={17} className={fold.has(sc.school) ? '' : 'flip'} />
+                <Icon name="chevron" size={17} className={isFolded(sc.school) ? '' : 'flip'} />
               </button>
-              {!fold.has(sc.school) && sc.sections.map((sec) => {
+              {!isFolded(sc.school) && sc.sections.map((sec) => {
                 const secKey = sc.school + '/' + sec.section;
                 return (
                   <div key={secKey} style={{ paddingRight: 18 }}>
-                    <button type="button" className="list-row folder-row" aria-expanded={!fold.has(secKey)} onClick={() => toggleFold(secKey)}>
+                    <button type="button" className="list-row folder-row" aria-expanded={!isFolded(secKey)} onClick={() => toggleFold(secKey)}>
                       <div className="ic-chip"><Icon name="users" size={19} /></div>
                       <div className="grow"><b>قسم {sec.section}</b></div>
                       <Badge>{toAr(sec.count)}</Badge>
-                      <Icon name="chevron" size={17} className={fold.has(secKey) ? '' : 'flip'} />
+                      <Icon name="chevron" size={17} className={isFolded(secKey) ? '' : 'flip'} />
                     </button>
-                    {!fold.has(secKey) && sec.stages.map((st) => {
+                    {!isFolded(secKey) && sec.stages.map((st) => {
                       const stKey = secKey + '/' + st.stage;
                       return (
                         <div key={stKey} style={{ paddingRight: 18 }}>
-                          <button type="button" className="list-row folder-row" aria-expanded={!fold.has(stKey)} onClick={() => toggleFold(stKey)}>
+                          <button type="button" className="list-row folder-row" aria-expanded={!isFolded(stKey)} onClick={() => toggleFold(stKey)}>
                             <div className="ic-chip"><Icon name="grad" size={19} /></div>
                             <div className="grow"><b>{stageName(st.stage)}</b></div>
                             <Badge>{toAr(st.count)}</Badge>
-                            <Icon name="chevron" size={17} className={fold.has(stKey) ? '' : 'flip'} />
+                            <Icon name="chevron" size={17} className={isFolded(stKey) ? '' : 'flip'} />
                           </button>
-                          {!fold.has(stKey) && st.users.map((u) => (
+                          {!isFolded(stKey) && st.users.map((u) => (
                             <div key={u.email} style={{ paddingRight: 18 }}>
                               <div className="list-row">
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>

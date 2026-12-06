@@ -177,3 +177,85 @@ test('plan stages: each stage lists only its own grades, together all 12', () =>
   assert.equal(stageOfGrade('الثالث الثانوي'), 'ثانوي');
   assert.equal(stageOfGrade('غير معروف'), 'ابتدائي');
 });
+
+import { normalizeAr, filterTeachers, scopeOptions, scopeKey, SCOPE_ALL, matchesQuery } from '../src/lib/teachers.js';
+
+const U = (name, school, section, stage, email) => ({ name, email: email || name.replace(/\s/g, '') + '@s.sa', status: 'active', school, section, stage });
+const roster = [
+  U('أحمد محمد', 'مدارس الرقي', 'بنين', 'ابتدائية', 'ahmed@s.sa'),
+  U('إسماعيل مصطفى عامر', 'مدارس الرقي', 'بنين', 'متوسطة', 'ismail@s.sa'),
+  U('آمنة علي', 'مدارس الرقي', 'بنات', 'ابتدائية', 'amna@s.sa'),
+  U('فاطمة الزهراء', 'مدارس النور', 'بنات', 'ثانوية', 'fatma@noor.sa'),
+  U('معلم قديم', '', '', '', 'old@s.sa'),
+  U('أحمد القديم', '', '', '', 'old2@s.sa'),
+];
+const names = (r) => r.map((u) => u.name);
+
+test('normalizeAr: hamza, taa marbuta, yaa, diacritics, tatweel, digits, case', () => {
+  assert.equal(normalizeAr('إسماعيل'), normalizeAr('اسماعيل'));
+  assert.equal(normalizeAr('أحمد'), normalizeAr('احمد'));
+  assert.equal(normalizeAr('فاطمة'), normalizeAr('فاطمه'));
+  assert.equal(normalizeAr('مصطفى'), normalizeAr('مصطفي'));
+  assert.equal(normalizeAr('مُحَمَّد'), normalizeAr('محمد'));
+  assert.equal(normalizeAr('مـــحمد'), 'محمد');
+  assert.equal(normalizeAr('معلم ١٢'), 'معلم 12');
+  assert.equal(normalizeAr('  A  B '), 'a b');
+  assert.equal(normalizeAr(null), '');
+});
+
+test('search: partial names and any word order', () => {
+  assert.deepEqual(names(filterTeachers(roster, { query: 'اسماع' })), ['إسماعيل مصطفى عامر']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'عامر اسماعيل' })), ['إسماعيل مصطفى عامر']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'احمد' })), ['أحمد محمد', 'أحمد القديم']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'امنه' })), ['آمنة علي']);
+});
+
+test('search: matches email too and ignores case', () => {
+  assert.deepEqual(names(filterTeachers(roster, { query: 'NOOR.SA' })), ['فاطمة الزهراء']);
+});
+
+test('search: empty query returns everyone; whitespace-only too', () => {
+  assert.equal(filterTeachers(roster, { query: '' }).length, 6);
+  assert.equal(filterTeachers(roster, { query: '   ' }).length, 6);
+  assert.equal(filterTeachers(roster).length, 6);
+});
+
+test('search: no match gives empty result; null input safe', () => {
+  assert.deepEqual(filterTeachers(roster, { query: 'زززز' }), []);
+  assert.deepEqual(filterTeachers(null, { query: 'أ' }), []);
+  assert.equal(matchesQuery({}, 'أ'), false);
+  assert.equal(matchesQuery({}, ''), true);
+});
+
+test('scope: school, school/section, school/section/stage narrow the search', () => {
+  assert.equal(filterTeachers(roster, { scope: scopeKey('مدارس الرقي') }).length, 3);
+  assert.deepEqual(names(filterTeachers(roster, { scope: scopeKey('مدارس الرقي', 'بنات') })), ['آمنة علي']);
+  assert.deepEqual(names(filterTeachers(roster, { scope: scopeKey('مدارس الرقي', 'بنين', 'متوسطة') })), ['إسماعيل مصطفى عامر']);
+  assert.deepEqual(filterTeachers(roster, { scope: scopeKey('مدارس الرقي', 'بنات', 'ثانوية') }), []);
+});
+
+test('scope + query combine, and all-sections is global', () => {
+  assert.deepEqual(names(filterTeachers(roster, { query: 'احمد', scope: scopeKey('مدارس الرقي') })), ['أحمد محمد']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'احمد', scope: SCOPE_ALL })), ['أحمد محمد', 'أحمد القديم']);
+  assert.deepEqual(filterTeachers(roster, { query: 'فاطمة', scope: scopeKey('مدارس الرقي') }), []);
+});
+
+test('legacy accounts live under غير محدد scope and are searchable there', () => {
+  const sc = scopeKey(UNSPECIFIED);
+  assert.deepEqual(names(filterTeachers(roster, { scope: sc })), ['معلم قديم', 'أحمد القديم']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'احمد', scope: scopeKey(UNSPECIFIED, UNSPECIFIED, UNSPECIFIED) })), ['أحمد القديم']);
+  assert.deepEqual(names(filterTeachers(roster, { query: 'قديم' })), ['معلم قديم', 'أحمد القديم']);
+  // a user with an unknown section value also counts as غير محدد
+  assert.equal(filterTeachers([U('س', 'مدارس الرقي', 'مختلط', 'ابتدائية')], { scope: scopeKey('مدارس الرقي', UNSPECIFIED) }).length, 1);
+});
+
+test('scopeOptions: all first, then every real folder with counts', () => {
+  const o = scopeOptions(roster);
+  assert.equal(o[0].value, SCOPE_ALL);
+  assert.equal(o[0].count, 6);
+  assert.equal(o[1].label, 'مدارس الرقي');
+  assert.equal(o[1].count, 3);
+  assert.ok(o.some((x) => x.value === scopeKey(UNSPECIFIED, UNSPECIFIED, UNSPECIFIED) && x.count === 2));
+  assert.ok(o.every((x, i) => i === 0 || o.filter((y) => y.value === x.value).length === 1), 'no duplicate options');
+  assert.deepEqual(scopeOptions([]).map((x) => x.value), [SCOPE_ALL]);
+});

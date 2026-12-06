@@ -70,3 +70,5 @@ button.list-row.folder-row:hover { border-color: var(--gold-line); }
 .mode-opt.on b { color: var(--gold-ink); }
 .sub-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--gold-ink); margin-top: 4px; }
 @media (max-width: 520px) { .mode-opt { padding: 10px; gap: 8px; } .mode-opt small { display: none; } }
+.teacher-search { display: grid; gap: 8px; margin: 0 0 14px; }
+@media (min-width: 720px) { .teacher-search { grid-template-columns: 1fr 1fr; } .teacher-search > .muted { grid-column: 1 / -1; } }
