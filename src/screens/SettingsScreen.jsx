@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { auth } from '../lib/api.js';
-import { Card, SectionTitle, Field, Input, PasswordInput, Button, Notice } from '../ui/index.jsx';
+import { Card, SectionTitle, Field, Input, PasswordInput, Button, Notice, LogoutButton } from '../ui/index.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
 
 export default function SettingsScreen() {
-  const { session, expired } = useSession();
+  const { session, expired, logout } = useSession();
   const toast = useToast();
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -46,6 +46,10 @@ export default function SettingsScreen() {
         <Notice>التوليد يتم عبر خدمة المهندس تلقائياً ولا تحتاج مفتاحاً. إن وضعت مفتاح Gemini الخاص بك يُستخدم من جهازك بدل الخدمة. اتركه فارغاً للاستخدام العادي.</Notice>
         <Field label="مفتاح Gemini (اختياري)"><PasswordInput dir="ltr" placeholder="AIza..." value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></Field>
         <div className="row"><Button icon="save" onClick={saveKey}>حفظ</Button>{key && <Button variant="danger" icon="trash" onClick={() => { setKey(''); localStorage.removeItem('sab3a_key'); toast('حُذف المفتاح من جهازك'); }}>حذف مفتاحي</Button>}</div>
+      </Card>
+      <Card className="stack">
+        <SectionTitle icon="logout">الحساب</SectionTitle>
+        <div><LogoutButton className="btn danger" onConfirm={() => logout()}>تسجيل الخروج</LogoutButton></div>
       </Card>
     </div>
   );
