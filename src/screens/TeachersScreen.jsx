@@ -79,9 +79,9 @@ export default function TeachersScreen() {
       {tab === 'pending' && (pending && !pending.length
         ? <Empty icon="ok">لا توجد طلبات بانتظار الموافقة</Empty>
         : pending?.map((u) => (
-          <div className="list-row" key={u.email}>
+          <div className="list-row teacher-row" key={u.email}>
             <div className="ic-chip"><Icon name="user" size={19} /></div>
-            <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div>
+            <div className="grow t-main"><b>{u.name}</b><div className="muted tiny t-email" dir="ltr">{u.email}</div>
               <div className="chips" style={{ marginTop: 6, gap: 6 }}>
                 <Badge icon="school">{u.school || UNSPECIFIED}</Badge>
                 <Badge>{u.section || UNSPECIFIED}</Badge>
@@ -97,9 +97,9 @@ export default function TeachersScreen() {
         ? <Empty icon="ok">لا توجد طلبات نسيان كلمة المرور</Empty>
         : forgot.map((u) => (
           <div key={u.email}>
-            <div className="list-row">
+            <div className="list-row teacher-row">
               <div className="ic-chip"><Icon name="key" size={19} /></div>
-              <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+              <div className="grow t-main"><b>{u.name}</b><div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
               {u.resetApproved ? <Badge icon="hourglass">تمت الموافقة، بانتظار المعلم</Badge> : <Button size="sm" variant="primary" icon="check" onClick={() => act('approveReset', u.email, 'تمت الموافقة، المعلم سيختار كلمة مروره')}>موافقة: المعلم يختار كلمته</Button>}
               <Button size="sm" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>أحدد له كلمة مرور</Button>
               <Button size="sm" variant="danger" icon="close" onClick={() => act('denyReset', u.email, 'رُفض الطلب')}>رفض</Button>
@@ -159,8 +159,8 @@ export default function TeachersScreen() {
                             <div key={u.email} className="nest">
                               <div className="list-row teacher-row">
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>
-                                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">طلب نسيان كلمة المرور</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
-                                <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
+                                <div className="grow t-main"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">طلب نسيان كلمة المرور</Badge>}<div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
+                                <Button size="sm" icon="key" className="btn-icon" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
                                 {(u.status === 'revoked' || u.status === 'rejected')
                                   ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
                                   : u.status === 'pending' ? null
