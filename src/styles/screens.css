@@ -19,6 +19,8 @@
 .dropzone:hover { border-style: solid; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.field-err { color: var(--danger, #e5484d); font-size: 12.5px; margin-top: 5px; }
+
 /* مجلدات لوحة المسؤول: صف قابل للطي بشكل زر كامل العرض */
 button.list-row.folder-row { width: 100%; text-align: right; cursor: pointer; font: inherit; color: inherit; background: none; }
 button.list-row.folder-row:hover { border-color: var(--gold-line); }

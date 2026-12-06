@@ -97,8 +97,13 @@ async function handle(store, d, ctx) {
     const email = normEmail(d.email);
     const pw = String(d.password || '');
     const school = normSchool(d.school);
-    if (!name || !validEmail(email)) return { ok: false, error: 'invalid_input' };
-    if (!school || !validStage(d.stage) || !validSection(d.section)) return { ok: false, error: 'invalid_input' };
+    /* كل الحقول إلزامية، ونحدد أول حقل ناقص حتى تعلّمه الواجهة برسالة «هذا الحقل مطلوب» */
+    if (!name) return { ok: false, error: 'invalid_input', field: 'name' };
+    if (!email || !validEmail(email)) return { ok: false, error: 'invalid_input', field: 'email' };
+    if (!school) return { ok: false, error: 'invalid_input', field: 'school' };
+    if (!validStage(d.stage)) return { ok: false, error: 'invalid_input', field: 'stage' };
+    if (!validSection(d.section)) return { ok: false, error: 'invalid_input', field: 'section' };
+    if (!pw) return { ok: false, error: 'invalid_input', field: 'password' };
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     const existing = await store.findUserByEmail(email);
     if (existing && existing.status !== 'rejected') return { ok: false, error: 'email_exists' };

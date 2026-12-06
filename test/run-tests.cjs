@@ -73,18 +73,22 @@ var suiteA = (async () => {
   // تسجيل
   check('register ok', await A({ action: 'register', name: 'أ. سارة', email: 'Sara@School.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' }), { ok: true });
   check('register dup -> email_exists', await A({ action: 'register', name: 'أخرى', email: 'sara@school.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' }), { ok: false, error: 'email_exists' });
-  check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
-  check('register no name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'email' });
+  check('register no name -> field name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'name' });
   check('register short password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '1234567', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
   check('register letters-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'onlyletters', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
   check('register digits-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '12345678', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
 
   // بيانات المعلم الجديدة إلزامية وتُتحقق (تصفير حد التسجيل: تجاوزنا ١٠ محاولات على نفس الـ IP)
   limiter.reset('reg:1.1.1.1');
-  check('register no school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
-  check('register blank other-school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: '   ', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
-  check('register bad stage', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'رياض أطفال', section: 'بنين' }), { ok: false, error: 'invalid_input' });
-  check('register bad section', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'مختلط' }), { ok: false, error: 'invalid_input' });
+  check('register no school -> field school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'school' });
+  check('register blank other-school -> field school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: '   ', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'school' });
+  check('register bad stage -> field stage', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'رياض أطفال', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'stage' });
+  check('register bad section -> field section', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'مختلط' }), { ok: false, error: 'invalid_input', field: 'section' });
+  check('register no stage -> field stage', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'stage' });
+  check('register no section -> field section', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية' }), { ok: false, error: 'invalid_input', field: 'section' });
+  check('register no password -> field password', await A({ action: 'register', name: 'x', email: 'a@b.co', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'password' });
+  check('register no email -> field email', await A({ action: 'register', name: 'x', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'email' });
   check('register school trimmed + stored', await A({ action: 'register', name: 'أ. خالد', email: 'k@s.sa', password: 'pass12345', school: '  مدارس النور الأهلية  ', stage: 'ثانوية', section: 'بنين' }), { ok: true });
   check('stored school trimmed', (await s.findUserByEmail('k@s.sa')).school, 'مدارس النور الأهلية');
 
@@ -122,7 +126,8 @@ var suiteA = (async () => {
   // معلم ليس مسؤولاً لا يصل لوحة المسؤول
   check('teacher token cannot pending', await A({ action: 'pending', token: t1.token }), { ok: false, error: 'unauthorized' });
 
-  // رفض ثم إعادة تسجيل
+  // رفض ثم إعادة تسجيل (تصفير حد التسجيل بعد اختبارات الحقول الناقصة)
+  limiter.reset('reg:1.1.1.1');
   await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'pass12345', school: 'مدارس التعليم الأهلية', stage: 'متوسطة', section: 'بنين' });
   check('reject', await A({ action: 'reject', token: AT, email: 'm@s.sa' }), { ok: true });
   check('login rejected', await A({ action: 'login', email: 'm@s.sa', password: 'pass12345' }), { ok: false, error: 'rejected' });
