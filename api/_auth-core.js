@@ -9,6 +9,8 @@ const bcrypt = require('bcryptjs');
 
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const MIN_PW = 8;
+const sha = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
+const RESET_TTL_MS = 24 * 3600 * 1000;
 /* بيانات المعلم عند التسجيل: المرحلة والقسم قيم ثابتة، المدرسة نص حر (الرقي أول القائمة في الواجهة) */
 const STAGES = ['ابتدائية', 'متوسطة', 'ثانوية'];
 const SECTIONS = ['بنين', 'بنات'];
@@ -54,7 +56,18 @@ async function ensureAdmin(store) {
   const pw = process.env.ADMIN_PASSWORD || '';
   if (!email || !pw) return;
   try {
-    if (await store.hasAdmin()) return;
+    if (await store.hasAdmin()) {
+      /* one-time recovery: with ADMIN_RESET=1 the env password replaces the admin's password; remove the flag afterwards */
+      if (process.env.ADMIN_RESET === '1') {
+        const u = await store.findUserByEmail(email);
+        if (u && u.role === 'admin') {
+          await store.updateUser(email, { passwordHash: hashPw(pw), status: 'active' });
+          await store.deleteUserSessions(email);
+          await store.addLog('النظام', '', 'إعادة تعيين كلمة مرور المسؤول');
+        }
+      }
+      return;
+    }
     await store.insertUser({ email, name: 'المسؤول', passwordHash: hashPw(pw), role: 'admin', status: 'active', createdAt: new Date() });
     await store.addLog('النظام', '', 'تهيئة حساب المسؤول');
   } catch (e) { /* duplicate key races are safe to ignore */ }
@@ -139,6 +152,40 @@ async function handle(store, d, ctx) {
     return { ok: true, role: u.role, name: u.name, email: u.email };
   }
 
+  if (a === 'forgot') {
+    /* teacher forgot password: flag the account so the admin sees it. The reply never reveals whether the email exists:
+       a random secret is always returned; only its hash is kept, so only the requesting browser can finish the reset. */
+    const email = normEmail(d.email);
+    const secret = crypto.randomBytes(16).toString('hex');
+    if (!limiter.hit('forgotip:' + ip, 60, 3600000)) return { ok: false, error: 'rate_limited' };
+    if (email && validEmail(email) && limiter.hit('forgot:' + email, 3, 3600000)) {
+      const u = await store.findUserByEmail(email);
+      if (u && u.role === 'teacher') {
+        await store.updateUser(email, { resetRequestedAt: new Date(), resetApprovedAt: null, resetTokenHash: sha(secret) });
+        await store.addLog(u.name, '', 'طلب نسيان كلمة السر');
+      }
+    }
+    return { ok: true, token: secret };
+  }
+  if (a === 'resetStatus' || a === 'completeReset') {
+    /* the teacher's own browser asks if the admin approved, then chooses a new password (one time, valid 24h after approval) */
+    const email = normEmail(d.email);
+    if (!limiter.hit('resetip:' + ip, 120, 3600000) || !limiter.hit('reset:' + email, 20, 3600000)) return { ok: false, error: 'rate_limited' };
+    const u = email ? await store.findUserByEmail(email) : null;
+    const t = String(d.token || '');
+    const mine = !!(u && u.role === 'teacher' && u.resetTokenHash && t && sha(t) === u.resetTokenHash);
+    const requested = mine && !!u.resetRequestedAt;
+    const approved = requested && !!u.resetApprovedAt && (Date.now() - new Date(u.resetApprovedAt).getTime()) < RESET_TTL_MS;
+    if (a === 'resetStatus') return { ok: true, state: !requested ? 'none' : approved ? 'approved' : (u.resetApprovedAt ? 'expired' : 'pending') };
+    if (!approved) return { ok: false, error: 'not_approved' };
+    const pw = String(d.newPassword || '');
+    if (weakPw(pw)) return { ok: false, error: 'weak_password' };
+    await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
+    await store.deleteUserSessions(email);
+    await store.addLog(u.name, '', 'اختار كلمة مرور جديدة بعد موافقة المسؤول');
+    return { ok: true };
+  }
+
   if (a === 'changePassword') {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
@@ -169,7 +216,7 @@ async function handle(store, d, ctx) {
   }
   if (a === 'teachers') {
     const users = await store.listUsers({ role: 'teacher' });
-    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), createdAt: String(u.createdAt) })) };
+    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), resetRequested: !!u.resetRequestedAt, resetApproved: !!u.resetApprovedAt, createdAt: String(u.createdAt) })) };
   }
   if (a === 'revoke' || a === 'activate') {
     const email = normEmail(d.email);
@@ -192,13 +239,22 @@ async function handle(store, d, ctx) {
     await store.addLog('المسؤول', '', 'إعادة تفعيل الجميع');
     return { ok: true, count: n };
   }
+  if (a === 'approveReset' || a === 'denyReset') {
+    const email = normEmail(d.email);
+    const u = await store.findUserByEmail(email);
+    if (!u || u.role !== 'teacher' || !u.resetRequestedAt) return { ok: false, error: 'not_found' };
+    if (a === 'approveReset') await store.updateUser(email, { resetApprovedAt: new Date() });
+    else await store.updateUser(email, { resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
+    await store.addLog('المسؤول', '', (a === 'approveReset' ? 'موافقة على طلب نسيان كلمة السر: ' : 'رفض طلب نسيان كلمة السر: ') + u.name);
+    return { ok: true };
+  }
   if (a === 'resetPassword') {
     const email = normEmail(d.email);
     const u = await store.findUserByEmail(email);
     if (!u) return { ok: false, error: 'not_found' };
     const pw = String(d.newPassword || '');
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
-    await store.updateUser(email, { passwordHash: hashPw(pw) });
+    await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
     await store.deleteUserSessions(email);
     await store.addLog('المسؤول', '', 'إعادة تعيين كلمة مرور: ' + u.name);
     return { ok: true };

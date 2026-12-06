@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { auth, health } from '../lib/api.js';
-import { Glows, Logo, Field, Input, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import { Glows, Logo, Field, Input, PasswordInput, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
 import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../lib/constants.js';
 import { validateRegister, serverField, REQUIRED } from '../lib/register.js';
 import Icon from '../ui/Icon.jsx';
@@ -36,6 +36,7 @@ export default function AuthScreen() {
   const [fErr, setFErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [noAdmin, setNoAdmin] = useState(false);
+  const [info, setInfo] = useState('');
   const fails = useRef({ n: 0, until: 0 });
   const fail = (m) => setErr(m);
   useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
@@ -68,8 +69,43 @@ export default function AuthScreen() {
     } catch { fail(OFFLINE); }
     setBusy(false);
   };
-  const go = (m) => { setErr(''); setFErr({}); setMode(m); };
-  const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : doLogin)(); };
+  const doForgot = async () => {
+    if (!email.trim()) return fail('أدخل بريدك الإلكتروني');
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'forgot', email: email.trim() });
+      if (r.ok) { try { localStorage.setItem('rst:' + email.trim().toLowerCase(), r.token || ''); } catch { /* ignore */ } setInfo('وصل طلبك للمسؤول. بعد موافقته ارجع هنا واضغط «تحقق من موافقة المسؤول» لتختار كلمة مرورك.'); setBusy(false); return; }
+      fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر إرسال الطلب، حاول مرة أخرى');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const tokenOf = (em) => { try { return localStorage.getItem('rst:' + em) || ''; } catch { return ''; } };
+  const doCheck = async () => {
+    const em = email.trim().toLowerCase(); const tk = tokenOf(em);
+    if (!em || !tk) return fail('لا يوجد طلب من هذا الجهاز لهذا البريد. أرسل طلباً أولاً.');
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'resetStatus', email: em, token: tk });
+      if (!r.ok) fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر التحقق، حاول مرة أخرى');
+      else if (r.state === 'approved') { setInfo(''); setPw(''); setPw2(''); setMode('reset'); }
+      else if (r.state === 'pending') setInfo('طلبك ما زال بانتظار موافقة المسؤول. جرّب بعد قليل.');
+      else fail('لا يوجد طلب فعّال أو انتهت صلاحيته. أرسل طلباً جديداً.');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const doReset = async () => {
+    if (pw !== pw2) return fail('كلمتا المرور غير متطابقتين');
+    const em = email.trim().toLowerCase();
+    setBusy(true); setErr('');
+    try {
+      const r = await auth({ action: 'completeReset', email: em, token: tokenOf(em), newPassword: pw });
+      if (r.ok) { try { localStorage.removeItem('rst:' + em); } catch { /* ignore */ } setPw(''); setPw2(''); setMode('login'); setInfo('تم حفظ كلمة المرور الجديدة. سجّل الدخول بها.'); setBusy(false); return; }
+      fail(r.error === 'weak_password' ? REG_ERR.weak_password : r.error === 'not_approved' ? 'انتهت صلاحية الموافقة. أرسل طلباً جديداً.' : r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : 'تعذر الحفظ، حاول مرة أخرى');
+    } catch { fail(OFFLINE); }
+    setBusy(false);
+  };
+  const go = (m) => { setErr(''); setFErr({}); setInfo(''); setMode(m); };
+  const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : mode === 'forgot' ? doForgot : mode === 'reset' ? doReset : doLogin)(); };
 
   return (
     <div className="auth-page">
@@ -87,8 +123,8 @@ export default function AuthScreen() {
         ) : (
           <form className="stack" onSubmit={submit} noValidate>
             <div className="center">
-              <h2>{mode === 'register' ? 'حساب معلم جديد' : 'مهندس الحصص'}</h2>
-              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
+              <h2>{mode === 'register' ? 'حساب معلم جديد' : mode === 'forgot' ? 'نسيت كلمة المرور' : mode === 'reset' ? 'كلمة مرور جديدة' : 'مهندس الحصص'}</h2>
+              <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : mode === 'reset' ? 'وافق المسؤول على طلبك. اختر كلمة مرور جديدة، وتعمل مرة واحدة.' : mode === 'forgot' ? 'أدخل بريدك ليصل طلبك للمسؤول، وبعد موافقته تختار كلمة مرورك بنفسك' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
             </div>
             {mode === 'register' && <Field label="الاسم الرباعي"><Input value={name} maxLength={60} autoComplete="name" placeholder="مثال: محمد أحمد علي الغامدي" onChange={(e) => setName(e.target.value)} />{fErr.name && <div className="field-err" role="alert">{fErr.name}</div>}</Field>}
             {mode === 'register' && (
@@ -120,11 +156,14 @@ export default function AuthScreen() {
               </Field>
             )}
             <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />{mode === 'register' && fErr.email && <div className="field-err" role="alert">{fErr.email}</div>}</Field>
-            <Field label="كلمة المرور"><Input type="password" maxLength={128} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{fErr.pw}</div>}</Field>
-            {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{fErr.pw2}</div>}</Field>}
+            {mode !== 'forgot' && <Field label={mode === 'reset' ? 'كلمة المرور الجديدة' : 'كلمة المرور'}><PasswordInput maxLength={128} autoComplete={mode === 'register' || mode === 'reset' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{fErr.pw}</div>}</Field>}
+            {(mode === 'register' || mode === 'reset') && <Field label="تأكيد كلمة المرور"><PasswordInput maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{fErr.pw2}</div>}</Field>}
+            {info && <Notice icon="ok">{info}</Notice>}
             {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{err}</div>}
-            <Button variant="primary lg" icon={mode === 'register' ? 'mail' : 'login'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : 'دخول'}</Button>
-            <button type="button" className="link-btn" onClick={() => go(mode === 'register' ? 'login' : 'register')}>{mode === 'register' ? 'عندي حساب، تسجيل الدخول' : 'معلم جديد؟ سجّل حساباً'}</button>
+            <Button variant="primary lg" icon={mode === 'login' ? 'login' : 'mail'} disabled={busy} type="submit">{mode === 'register' ? 'إرسال طلب التسجيل' : mode === 'forgot' ? 'إرسال الطلب للمسؤول' : mode === 'reset' ? 'حفظ كلمة المرور' : 'دخول'}</Button>
+            {mode === 'forgot' && <button type="button" className="link-btn" onClick={doCheck}>تحقق من موافقة المسؤول</button>}
+            {mode === 'login' && <button type="button" className="link-btn" onClick={() => go('forgot')}>نسيت كلمة المرور؟</button>}
+            <button type="button" className="link-btn" onClick={() => go(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'معلم جديد؟ سجّل حساباً' : 'عندي حساب، تسجيل الدخول'}</button>
             {noAdmin && mode === 'login' && <Notice>لم يُنشأ حساب المسؤول بعد</Notice>}
           </form>
         )}

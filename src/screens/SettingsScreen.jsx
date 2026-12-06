@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { auth } from '../lib/api.js';
-import { Card, SectionTitle, Field, Input, Button, Notice } from '../ui/index.jsx';
+import { Card, SectionTitle, Field, Input, PasswordInput, Button, Notice } from '../ui/index.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
 
@@ -34,17 +34,17 @@ export default function SettingsScreen() {
     <div className="stack">
       <Card className="stack">
         <SectionTitle icon="key">تغيير كلمة المرور</SectionTitle>
-        <Field label="كلمة المرور الحالية"><Input type="password" maxLength={128} autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} /></Field>
+        <Field label="كلمة المرور الحالية"><PasswordInput maxLength={128} autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} /></Field>
         <div className="grid-2 stack-sm">
-          <Field label="الجديدة (٨ خانات فأكثر)"><Input type="password" maxLength={128} autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
-          <Field label="تأكيد الجديدة"><Input type="password" maxLength={128} autoComplete="new-password" value={newPw2} onChange={(e) => setNewPw2(e.target.value)} /></Field>
+          <Field label="الجديدة (٨ خانات فأكثر)"><PasswordInput maxLength={128} autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
+          <Field label="تأكيد الجديدة"><PasswordInput maxLength={128} autoComplete="new-password" value={newPw2} onChange={(e) => setNewPw2(e.target.value)} /></Field>
         </div>
         <div><Button variant="primary" icon="save" disabled={busy} onClick={changePw}>حفظ كلمة المرور</Button></div>
       </Card>
       <Card className="stack">
         <SectionTitle icon="cpu">خيارات متقدمة</SectionTitle>
         <Notice>التوليد يتم عبر خدمة المهندس تلقائياً ولا تحتاج مفتاحاً. إن وضعت مفتاح Gemini الخاص بك يُستخدم من جهازك بدل الخدمة. اتركه فارغاً للاستخدام العادي.</Notice>
-        <Field label="مفتاح Gemini (اختياري)"><Input type="password" dir="ltr" placeholder="AIza..." value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></Field>
+        <Field label="مفتاح Gemini (اختياري)"><PasswordInput dir="ltr" placeholder="AIza..." value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></Field>
         <div className="row"><Button icon="save" onClick={saveKey}>حفظ</Button>{key && <Button variant="danger" icon="trash" onClick={() => { setKey(''); localStorage.removeItem('sab3a_key'); toast('حُذف المفتاح من جهازك'); }}>حذف مفتاحي</Button>}</div>
       </Card>
     </div>
