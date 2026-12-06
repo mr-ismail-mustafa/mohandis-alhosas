@@ -54,7 +54,18 @@ async function ensureAdmin(store) {
   const pw = process.env.ADMIN_PASSWORD || '';
   if (!email || !pw) return;
   try {
-    if (await store.hasAdmin()) return;
+    if (await store.hasAdmin()) {
+      /* one-time recovery: with ADMIN_RESET=1 the env password replaces the admin's password; remove the flag afterwards */
+      if (process.env.ADMIN_RESET === '1') {
+        const u = await store.findUserByEmail(email);
+        if (u && u.role === 'admin') {
+          await store.updateUser(email, { passwordHash: hashPw(pw), status: 'active' });
+          await store.deleteUserSessions(email);
+          await store.addLog('النظام', '', 'إعادة تعيين كلمة مرور المسؤول');
+        }
+      }
+      return;
+    }
     await store.insertUser({ email, name: 'المسؤول', passwordHash: hashPw(pw), role: 'admin', status: 'active', createdAt: new Date() });
     await store.addLog('النظام', '', 'تهيئة حساب المسؤول');
   } catch (e) { /* duplicate key races are safe to ignore */ }
@@ -139,6 +150,20 @@ async function handle(store, d, ctx) {
     return { ok: true, role: u.role, name: u.name, email: u.email };
   }
 
+  if (a === 'forgot') {
+    /* teacher forgot password: flag the account so the admin sees it; the reply never reveals whether the email exists */
+    const email = normEmail(d.email);
+    if (!limiter.hit('forgotip:' + ip, 60, 3600000)) return { ok: false, error: 'rate_limited' };
+    if (email && validEmail(email) && limiter.hit('forgot:' + email, 3, 3600000)) {
+      const u = await store.findUserByEmail(email);
+      if (u && u.role === 'teacher') {
+        await store.updateUser(email, { resetRequestedAt: new Date() });
+        await store.addLog(u.name, '', 'طلب نسيان كلمة السر');
+      }
+    }
+    return { ok: true };
+  }
+
   if (a === 'changePassword') {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
@@ -169,7 +194,7 @@ async function handle(store, d, ctx) {
   }
   if (a === 'teachers') {
     const users = await store.listUsers({ role: 'teacher' });
-    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), createdAt: String(u.createdAt) })) };
+    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), resetRequested: !!u.resetRequestedAt, createdAt: String(u.createdAt) })) };
   }
   if (a === 'revoke' || a === 'activate') {
     const email = normEmail(d.email);
@@ -198,7 +223,7 @@ async function handle(store, d, ctx) {
     if (!u) return { ok: false, error: 'not_found' };
     const pw = String(d.newPassword || '');
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
-    await store.updateUser(email, { passwordHash: hashPw(pw) });
+    await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null });
     await store.deleteUserSessions(email);
     await store.addLog('المسؤول', '', 'إعادة تعيين كلمة مرور: ' + u.name);
     return { ok: true };
