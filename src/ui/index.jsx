@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
 import { useTheme } from '../state/theme.jsx';
 
@@ -66,3 +66,24 @@ export function ThemeToggle({ className }) {
 }
 
 export function Glows() { return <div className="glows"><div className="glow g1" /><div className="glow g2" /><div className="glow g3" /></div>; }
+
+/* زر خروج مع تأكيد قبل تنفيذ الخروج */
+export function LogoutButton({ onConfirm, className, children, icon = true, ...p }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={className} onClick={() => setOpen(true)} aria-label="تسجيل الخروج" title="تسجيل الخروج" {...p}>
+        {icon && <Icon name="logout" size={20} />}{children}
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title="تسجيل الخروج">
+        <div className="stack">
+          <p>هل أنت متأكد من الخروج؟</p>
+          <div className="row">
+            <Button variant="danger" icon="logout" onClick={() => { setOpen(false); onConfirm(); }}>نعم، خروج</Button>
+            <Button onClick={() => setOpen(false)}>إلغاء</Button>
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+}
