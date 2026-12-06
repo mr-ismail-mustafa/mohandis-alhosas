@@ -128,3 +128,24 @@ html[dir="ltr"] button.list-row.folder-row { text-align: left; }
 .phases[open] > summary { border-bottom: 1px solid var(--row-line); margin-bottom: 8px; }
 .phase { margin-bottom: 14px; }
 .phase-h { font-weight: 700; font-size: 13px; color: var(--gold-ink); margin: 6px 0 8px; }
+
+/* ألوان المحفزات: بلاطة متدرجة مميزة لكل محفز وأيقونة بيضاء (خفيفة: CSS فقط بلا صور) */
+.trig .trig-ic { color: #fff; background: linear-gradient(145deg, var(--g1, #888), var(--g2, #555)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.12), 0 3px 8px -2px var(--g2, #555); position: relative; overflow: hidden; }
+.trig .trig-ic::after { content: ''; position: absolute; inset: 0 0 52% 0; background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,0)); pointer-events: none; }
+.trig .trig-ic .ic { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.trig.on .trig-ic { background: linear-gradient(145deg, var(--g1, #888), var(--g2, #555)); color: #fff; }
+.trig:not(.on) .trig-ic { filter: saturate(.55); opacity: .75; }
+.trig-ic[data-t="curiosity"] { --g1: #5b8cff; --g2: #2f56d9; }
+.trig-ic[data-t="mystery"] { --g1: #ffa24d; --g2: #e0601a; }
+.trig-ic[data-t="anticipation"] { --g1: #2ec4d6; --g2: #0b8aa6; }
+.trig-ic[data-t="contradict"] { --g1: #ff5d8f; --g2: #d6245f; }
+.trig-ic[data-t="kinesthetic"] { --g1: #34d399; --g2: #0f9a63; }
+.trig-ic[data-t="surprise"] { --g1: #a78bfa; --g2: #6d3fe0; }
+.trig-ic[data-t="debate"] { --g1: #fbbf24; --g2: #e58a00; }
+.trig-ic[data-t="chatrace"] { --g1: #38bdf8; --g2: #1d6fe0; }
+.trig-ic[data-t="livepoll"] { --g1: #f472b6; --g2: #c026d3; }
+.trig-ic[data-t="breakout"] { --g1: #4ade80; --g2: #16a34a; }
+.trig-ic[data-t="whiteboard"] { --g1: #fb923c; --g2: #dc2626; }
+.trig-ic[data-t="showme"] { --g1: #22d3ee; --g2: #0e7490; }
+.trig-ic[data-t="timerchallenge"] { --g1: #f87171; --g2: #b91c1c; }
+.trig-ic[data-t="scoreboard"] { --g1: #facc15; --g2: #d97706; }

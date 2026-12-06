@@ -23,7 +23,7 @@ const PROJECT_ERR = {
   newer_version: 'هذا الملف من نسخة أحدث من البرنامج',
 };
 /* سطر الشرح تحت المحفز: نحذف بادئة «اسم المحفز:» المكررة للعرض فقط */
-const shortDesc = (d) => { const i = d.indexOf(': '); return i > 0 && i < 32 ? d.slice(i + 2) : d; };
+const shortDesc = (d) => { const i = d.indexOf(': '); if (!(i > 0 && i < 32)) return d; const r = d.slice(i + 2); return r.charAt(0).toUpperCase() + r.slice(1); };
 const fileIcon = (k) => (k === 'image' ? 'image' : k === 'pdf' ? 'pdf' : 'file');
 
 export default function PlannerScreen({ loadedPlan, onView }) {
@@ -190,11 +190,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
 
         <Card className="stack">
           <SectionTitle n={tr('٣')}>{tr('المحفزات المطلوبة')}</SectionTitle>
-          <div className="trig-list">{modeTriggers.filter((t) => !extraIds.has(t.id)).map((t) => <button key={t.id} type="button" aria-pressed={active.has(t.id)} className={'trig' + (active.has(t.id) ? ' on' : '')} onClick={() => toggle(t.id)}><span className="trig-ic"><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
+          <div className="trig-list">{modeTriggers.filter((t) => !extraIds.has(t.id)).map((t) => <button key={t.id} type="button" aria-pressed={active.has(t.id)} className={'trig' + (active.has(t.id) ? ' on' : '')} onClick={() => toggle(t.id)}><span className="trig-ic" data-t={t.id}><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
           {mode === 'online' && (
             <>
               <div className="sub-title"><Icon name="video" size={16} />{tr('محفزات إضافية للأونلاين')}</div>
-              <div className="trig-list">{modeTriggers.filter((t) => extraIds.has(t.id)).map((t) => <button key={t.id} type="button" aria-pressed={active.has(t.id)} className={'trig' + (active.has(t.id) ? ' on' : '')} onClick={() => toggle(t.id)}><span className="trig-ic"><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
+              <div className="trig-list">{modeTriggers.filter((t) => extraIds.has(t.id)).map((t) => <button key={t.id} type="button" aria-pressed={active.has(t.id)} className={'trig' + (active.has(t.id) ? ' on' : '')} onClick={() => toggle(t.id)}><span className="trig-ic" data-t={t.id}><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
             </>
           )}
           <p className="muted tiny">{mode === 'online' ? tr('المحفزات السبعة معدّلة لتناسب الحصة عن بعد. ') : ''}{tr('اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.')}</p>
@@ -203,7 +203,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             {PHASES.map((p) => (
               <div key={p.id} className="phase">
                 <div className="phase-h">{tr(p.label)}</div>
-                <div className="trig-list">{modeTriggers.map((t) => <button key={t.id} type="button" aria-pressed={phases[p.id] === t.id} className={'trig' + (phases[p.id] === t.id ? ' on' : '')} onClick={() => setPhases((x) => { const n = { ...x }; if (n[p.id] === t.id) delete n[p.id]; else n[p.id] = t.id; return n; })}><span className="trig-ic"><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
+                <div className="trig-list">{modeTriggers.map((t) => <button key={t.id} type="button" aria-pressed={phases[p.id] === t.id} className={'trig' + (phases[p.id] === t.id ? ' on' : '')} onClick={() => setPhases((x) => { const n = { ...x }; if (n[p.id] === t.id) delete n[p.id]; else n[p.id] = t.id; return n; })}><span className="trig-ic" data-t={t.id}><Icon name={t.icon} size={20} /></span><span className="trig-tx"><b>{tr(t.name)}</b><small>{shortDesc(tr(t.desc))}</small></span></button>)}</div>
               </div>
             ))}
           </details>
