@@ -9,7 +9,7 @@ export const TRIGGERS = [
 ];
 export const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
 export const SUBJECTS = ['رياضيات', 'لغتي', 'علوم', 'لغة إنجليزية', 'دراسات إسلامية', 'دراسات اجتماعية', 'مهارات رقمية', 'أخرى'];
-export const GRADES = ['الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي', 'الرابع الابتدائي', 'الخامس الابتدائي', 'السادس الابتدائي', 'الأول المتوسط', 'الثاني المتوسط', 'الثالث المتوسط'];
+export const GRADES = ['الأول الابتدائي', 'الثاني الابتدائي', 'الثالث الابتدائي', 'الرابع الابتدائي', 'الخامس الابتدائي', 'السادس الابتدائي', 'الأول المتوسط', 'الثاني المتوسط', 'الثالث المتوسط', 'الأول الثانوي', 'الثاني الثانوي', 'الثالث الثانوي'];
 const ARD = '٠١٢٣٤٥٦٧٨٩';
 export const toAr = (t) => String(t).replace(/[0-9]/g, (d) => ARD[+d]);
 export const fromAr = (t) => String(t).replace(/[٠-٩]/g, (d) => String(ARD.indexOf(d)));
