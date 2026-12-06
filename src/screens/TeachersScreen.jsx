@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { auth } from '../lib/api.js';
 import { toAr } from '../lib/constants.js';
 import { groupTeachers, stageName, UNSPECIFIED, filterTeachers, scopeOptions, SCOPE_ALL } from '../lib/teachers.js';
-import { Card, Button, Badge, Empty, Input, Notice, Modal, Select } from '../ui/index.jsx';
+import { Card, Button, Badge, Empty, Input, Notice, Modal, Select, PasswordInput } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
@@ -58,7 +58,7 @@ export default function TeachersScreen() {
   const reset = async () => {
     if (newPw.length < 8) return toast('كلمة المرور الجديدة ٨ خانات فأكثر', true);
     const r = await call({ action: 'resetPassword', email: pwFor, newPassword: newPw });
-    if (r?.ok) { toast('تم تغيير كلمة المرور وأُنهيت جلساته'); setPwFor(null); setNewPw(''); }
+    if (r?.ok) { toast('تم تغيير كلمة المرور وأُنهيت جلساته'); setPwFor(null); setNewPw(''); loadTeachers(); }
     else if (r) toast(r.error === 'weak_password' ? 'كلمة المرور ضعيفة' : 'تعذر التغيير', true);
   };
 
@@ -67,7 +67,8 @@ export default function TeachersScreen() {
   const searching = !!(q.trim() || activeScope);
   const shown = useMemo(() => filterTeachers(teachers || [], { query: q, scope: activeScope }), [teachers, q, activeScope]);
   const isFolded = (k) => !searching && fold.has(k);
-  const tabs = [['pending', `طلبات التسجيل${pending?.length ? ' (' + toAr(pending.length) + ')' : ''}`], ['teachers', 'المعلمون'], ['logs', 'السجل']];
+  const forgot = (teachers || []).filter((u) => u.resetRequested);
+  const tabs = [['pending', `طلبات التسجيل${pending?.length ? ' (' + toAr(pending.length) + ')' : ''}`], ['teachers', 'المعلمون'], ['forgot', `نسيان كلمة المرور${forgot.length ? ' (' + toAr(forgot.length) + ')' : ''}`], ['logs', 'السجل']];
   return (
     <Card>
       <div className="tabs" role="tablist">
@@ -89,6 +90,24 @@ export default function TeachersScreen() {
             </div>
             <Button size="sm" variant="primary" icon="check" onClick={() => act('approve', u.email, 'تمت الموافقة')}>موافقة</Button>
             <Button size="sm" variant="danger" icon="close" onClick={() => act('reject', u.email, 'تم الرفض')}>رفض</Button>
+          </div>
+        )))}
+
+      {tab === 'forgot' && (teachers && !forgot.length
+        ? <Empty icon="ok">لا توجد طلبات نسيان كلمة المرور</Empty>
+        : forgot.map((u) => (
+          <div key={u.email}>
+            <div className="list-row">
+              <div className="ic-chip"><Icon name="key" size={19} /></div>
+              <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+              <Button size="sm" variant="primary" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>تعيين كلمة مرور</Button>
+            </div>
+            {pwFor === u.email && (
+              <div className="row" style={{ margin: '4px 0 10px' }}>
+                <div className="grow"><PasswordInput dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
+                <Button variant="primary" onClick={reset}>حفظ</Button>
+              </div>
+            )}
           </div>
         )))}
 
@@ -138,7 +157,7 @@ export default function TeachersScreen() {
                             <div key={u.email} className="nest">
                               <div className="list-row teacher-row">
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>
-                                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+                                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">طلب نسيان كلمة المرور</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
                                 <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
                                 {(u.status === 'revoked' || u.status === 'rejected')
                                   ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
@@ -148,7 +167,7 @@ export default function TeachersScreen() {
                               </div>
                               {pwFor === u.email && (
                                 <div className="row" style={{ margin: '4px 0 10px' }}>
-                                  <Input dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" />
+                                  <div className="grow"><PasswordInput dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
                                   <Button variant="primary" onClick={reset}>حفظ</Button>
                                 </div>
                               )}
