@@ -119,7 +119,7 @@ test('lesson extras: defaults change nothing, choices add lines in both language
   const plain = buildPrompt(base, act);
   assert.equal(buildPrompt({ ...base, prep: 'balanced', move: 'moderate', part: 'flex', count: '', phases: {} }, act), plain);
   const on = buildPrompt({ ...base, prep: 'wow', move: 'active', part: 'pairs', count: '٢٥', phases: { open: ['curiosity', 'mystery'], refocus: ['debate'] }, phaseModes: { open: 'online' } }, act);
-  assert.ok(on.startsWith(plain) && on.includes('عدد الطلاب: 25') && on.includes('افتتاح بالمحفز (أونلاين): الفضول + الغموض') && on.includes('إعادة توجيه: رأيك ضد رأيي'));
+  assert.ok(on.startsWith(plain) && on.includes('عدد الطلاب: 25') && on.includes('شرارة البداية (أونلاين): الفضول + الغموض') && on.includes('إعادة التركيز: رأيك ضد رأيي'));
   const en = extrasPrompt('en', { prep: 'low', move: 'calm', part: 'group', count: '30' }, { rehook: ['mystery', 'chatrace'] });
   assert.ok(en.includes('Low prep') && en.includes('Number of students: 30') && en.includes('Re-Hook: Mystery File + Chat Race') && !/[؀-ۿ]/.test(en));
   assert.deepEqual(normExtras({ prep: 'x', move: 5, part: null, count: '0' }), { prep: 'balanced', move: 'moderate', part: 'flex', count: '' });

@@ -150,7 +150,7 @@ const EN = {
   'تضيف للخطة: خريطة الانتباه، فلاتر المحفزات، توقيت الفيديو والسؤال المرساة، دورات الانتباه، اللعبة متعددة المراحل، والكشف النهائي. أوقفها لتحصل على الخطة المعتادة كما كانت.': 'Adds to the plan: the Attention Map, trigger filters, hook video timing and Anchor Question, attention cycles, the multi-stage game and the final reveal. Turn it off to get the usual plan as before.',
   'تحضير خفيف': 'Low Prep', 'متوازن': 'Balanced', 'بصري مبهر': 'WOW Visual', 'حركة هادئة': 'Calm', 'حركة متوسطة': 'Moderate', 'حركة نشطة': 'Active',
   'مرنة': 'Flexible', 'فردي': 'Individual', 'ثنائي': 'Pairs', 'جماعي': 'Group',
-  'افتتاح بالمحفز': 'Opening Hook', 'إعادة شد': 'Re-Hook', 'إعادة توجيه': 'Refocus',
+  'شرارة البداية': 'Opening Hook', 'إعادة شد الإنتباه': 'Re-Hook', 'إعادة التركيز': 'Refocus',
   'مستوى التحضير': 'Prep level', 'مستوى الحركة': 'Movement level', 'نمط المشاركة': 'Participation mode', 'عدد الطلاب (اختياري)': 'Number of students (optional)', 'مثال: ٢٥': 'Example: 25',
   'محفز لكل مرحلة (اختياري)': 'A trigger for each phase (optional)', 'إن تركتها فارغة يختار الذكاء الاصطناعي': 'If left empty, the AI chooses',
   'نمط المرحلة': 'Phase mode', 'الاثنان معاً': 'Both',

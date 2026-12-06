@@ -1,5 +1,5 @@
 /* إعدادات إضافية للحصة (مثل أداة Attention Spark Lab المرجعية): مستوى التحضير، مستوى الحركة، نمط المشاركة،
-   عدد الطلاب، ومحفز لكل مرحلة (افتتاح / إعادة شد / إعادة توجيه). إضافة فقط: القيم الافتراضية لا تغيّر الخطة. */
+   عدد الطلاب، ومحفز لكل مرحلة (افتتاح / إعادة شد الإنتباه / إعادة التركيز). إضافة فقط: القيم الافتراضية لا تغيّر الخطة. */
 import { fromAr } from './constants.js';
 import { allTriggers } from './modes.js';
 import { trIn } from './i18n-core.js';
@@ -21,9 +21,9 @@ export const PART = [
   { id: 'group', label: 'جماعي', ar: 'نمط المشاركة: جماعي، يعمل الطلاب في مجموعات صغيرة', en: 'Participation: group, students work in small groups' },
 ];
 export const PHASES = [
-  { id: 'open', label: 'افتتاح بالمحفز', ar: 'افتتاح بالمحفز', en: 'Opening Hook' },
-  { id: 'rehook', label: 'إعادة شد', ar: 'إعادة شد', en: 'Re-Hook' },
-  { id: 'refocus', label: 'إعادة توجيه', ar: 'إعادة توجيه', en: 'Refocus' },
+  { id: 'open', label: 'شرارة البداية', ar: 'شرارة البداية', en: 'Opening Hook' },
+  { id: 'rehook', label: 'إعادة شد الإنتباه', ar: 'إعادة شد الإنتباه', en: 'Re-Hook' },
+  { id: 'refocus', label: 'إعادة التركيز', ar: 'إعادة التركيز', en: 'Refocus' },
 ];
 export const DEFAULT_EXTRAS = { prep: 'balanced', move: 'moderate', part: 'flex', count: '' };
 
