@@ -1,6 +1,6 @@
 import React from 'react';
 import Icon from '../ui/Icon.jsx';
-import { Logo, ThemeToggle, Glows } from '../ui/index.jsx';
+import { Logo, ThemeToggle, Glows, LogoutButton } from '../ui/index.jsx';
 import { useSession } from '../state/session.jsx';
 
 export const NAV = [
@@ -27,7 +27,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
         </nav>
         <div className="side-foot">
           <ThemeToggle className="side-tool" />
-          <button className="side-btn" onClick={() => logout()} aria-label="خروج" title="خروج"><Icon name="logout" size={22} /></button>
+          <LogoutButton className="side-btn side-logout" onConfirm={() => logout()} />
         </div>
       </aside>
 
@@ -42,6 +42,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
             {actions}
             <span className="pill"><Icon name={isAdmin ? 'crown' : 'user'} size={17} />{isAdmin ? 'المسؤول' : session?.name}</span>
             <ThemeToggle className="mobile-only" />
+            <LogoutButton className="btn icon mobile-only logout-top" onConfirm={() => logout()} />
           </div>
         </header>
         <main className="content">{children}</main>
