@@ -51,7 +51,7 @@ button.list-row.folder-row:hover { border-color: var(--gold-line); }
 .list-row .btn { flex: none; }
 
 @media (max-width: 1023px) {
-  .planner { grid-template-columns: 1fr; }
+  .planner { grid-template-columns: minmax(0, 1fr); }
   .planner-out { position: static; }
   .planner[data-view="form"] .planner-out { display: none; }
   .planner[data-view="plan"] .planner-form { display: none; }
@@ -120,7 +120,7 @@ html[dir="ltr"] button.list-row.folder-row { text-align: left; }
 .attn-tx b { font-size: 14px; color: var(--ink); }
 .attn-tx small { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
 
-.phases { border: 1px solid var(--input-border); border-radius: 14px; padding: 4px 12px; }
+.phases { display: flex; flex-direction: column; gap: 6px; }
 .phases > summary { cursor: pointer; padding: 10px 0; display: flex; flex-direction: column; gap: 3px; list-style: none; }
 .phases > summary::-webkit-details-marker { display: none; }
 .phases > summary b { font-size: 14px; color: var(--ink); }
@@ -149,3 +149,24 @@ html[dir="ltr"] button.list-row.folder-row { text-align: left; }
 .trig-ic[data-t="showme"] { --g1: #22d3ee; --g2: #0e7490; }
 .trig-ic[data-t="timerchallenge"] { --g1: #f87171; --g2: #b91c1c; }
 .trig-ic[data-t="scoreboard"] { --g1: #facc15; --g2: #d97706; }
+
+.phase { border: 1px solid var(--input-border); border-radius: 14px; padding: 10px 12px 12px; margin-bottom: 4px; }
+.phase-modes { margin-bottom: 10px; }
+.tpick { position: relative; }
+.tpick-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--ink); text-align: start; }
+.tpick-btn.open { border-color: var(--gold-line); }
+.tpick-val { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1; }
+.tpick-ph { color: var(--muted); font-size: 14px; }
+.tpick-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--gold-soft); font-size: 13px; color: var(--gold-ink); }
+html[dir="rtl"] .tpick-tag { padding: 3px 4px 3px 10px; }
+.trig-ic.mini { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, var(--g1, #888), var(--g2, #555)); }
+.tpick-list { margin-top: 6px; border: 1px solid var(--input-border); border-radius: 14px; background: var(--card-bg, var(--input-bg)); max-height: 340px; overflow-y: auto; padding: 4px; box-shadow: 0 10px 28px -12px rgba(0,0,0,.28); }
+.tpick-opt { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; min-height: 50px; border-radius: 10px; color: var(--ink); text-align: start; }
+.tpick-opt:hover, .tpick-opt:focus-visible { background: var(--gold-soft); }
+.tpick-opt.on { background: var(--gold-soft); }
+.tpick-opt .trig-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.tpick-name { flex: 1; font-size: 14px; font-weight: 600; }
+.tpick-check { color: var(--gold-ink); }
+.tpick-opt .trig-ic, .tpick-btn .trig-ic { color: #fff; background: linear-gradient(145deg, var(--g1, #888), var(--g2, #555)); }
+.plan-body { overflow-wrap: anywhere; min-width: 0; }
+.planner > * { min-width: 0; }

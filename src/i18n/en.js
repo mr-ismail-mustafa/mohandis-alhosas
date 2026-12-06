@@ -154,5 +154,7 @@ const EN = {
   'مستوى التحضير': 'Prep level', 'مستوى الحركة': 'Movement level', 'نمط المشاركة': 'Participation mode', 'عدد الطلاب (اختياري)': 'Number of students (optional)', 'مثال: ٢٥': 'Example: 25',
   'محفز لكل مرحلة (اختياري)': 'A trigger for each phase (optional)', 'إن تركتها فارغة يختار الذكاء الاصطناعي': 'If left empty, the AI chooses',
   'نمط المرحلة': 'Phase mode', 'الاثنان معاً': 'Both',
+  'اختر محفزاً (أو اتركها للذكاء الاصطناعي)': 'Choose a trigger (or leave it to the AI)',
+  'كل الأقسام': 'All sections',
 };
 export default EN;

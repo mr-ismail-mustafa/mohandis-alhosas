@@ -130,3 +130,21 @@ test('lesson extras: defaults change nothing, choices add lines in both language
   const r = parseProject(serializeProject({ form: { ...base, prep: 'wow', move: 'calm', part: 'solo', count: '20' }, mode: 'inperson', active: [], plan: '', lang: 'ar', phases: { open: ['mystery'] }, phaseModes: { open: 'both', rehook: 'zz' } }));
   assert.equal(r.project.form.prep, 'wow'); assert.equal(r.project.form.count, '20'); assert.deepEqual(r.project.phases, { open: ['mystery'] }); assert.deepEqual(r.project.phaseModes, { open: 'both' });
 });
+
+test('derived lesson mode: online only when all three phases are online', async () => {
+  const { deriveMode } = await import('../src/lib/lesson-extras.js');
+  assert.equal(deriveMode({ open: 'online', rehook: 'online', refocus: 'online' }), 'online');
+  assert.equal(deriveMode({ open: 'online', rehook: 'both', refocus: 'online' }), 'inperson');
+  assert.equal(deriveMode({}), 'inperson');
+  assert.equal(deriveMode(undefined), 'inperson');
+  // old project files (no phaseModes, mode online) still open
+  const r = parseProject(JSON.stringify({ app: 'mohandis-alhosas', version: 1, mode: 'online', form: {}, triggers: ['curiosity'] }));
+  assert.ok(r.ok); assert.equal(r.project.mode, 'online'); assert.deepEqual(r.project.phaseModes, {}); assert.deepEqual(r.project.phases, {});
+});
+
+test('teacher scope labels all translate', async () => {
+  const { scopeOptions } = await import('../src/lib/teachers.js');
+  const U = (school, section, stage) => ({ name: 'x', email: 'x@y.z', status: 'active', school, section, stage });
+  const o = scopeOptions([U('مدارس الرقي', 'بنين', 'ابتدائية'), U('', '', ''), U('مدارس الرقي', 'بنات', 'ثانوية')]);
+  for (const x of o) for (const p of x.label.split(' ← ')) assert.ok(p in EN || !/[؀-ۿ]/.test(p) || p.length === 0, 'untranslated: ' + p);
+});

@@ -84,3 +84,6 @@ export function extrasTemplate(lang, f, phases) {
   if (!L.length) return '';
   return `\n\n## ${lang === 'en' ? 'Lesson settings' : 'إعدادات الحصة'}\n${L.map((x) => '- ' + x).join('\n')}`;
 }
+
+/** نمط الحصة الكلي بعد حذف المحدد العلوي: أونلاين فقط إذا كانت المراحل الثلاث كلها أونلاين، وإلا حضوري */
+export const deriveMode = (modes) => (PHASES.every((p) => modes && modes[p.id] === 'online') ? 'online' : 'inperson');

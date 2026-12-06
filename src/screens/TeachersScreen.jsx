@@ -122,7 +122,7 @@ export default function TeachersScreen() {
             <div className="teacher-search" role="search">
               <Input type="search" aria-label={tr('بحث عن معلم')} placeholder={tr('ابحث بالاسم أو البريد…')} value={q} onChange={(e) => setQ(e.target.value)} />
               <Select aria-label={tr('نطاق البحث')} value={scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL} onChange={(e) => setScope(e.target.value)}>
-                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{(o.value === '' ? tr(o.label) : o.label.split(' ← ').map((p) => tr(p)).join(' ← ')) + ' (' + toAr(o.count) + ')'}</option>)}
+                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{(o.value === SCOPE_ALL ? tr(o.label) : o.label.split(' ← ').map((p) => tr(p)).join(' ← ')) + ' (' + toAr(o.count) + ')'}</option>)}
               </Select>
               {searching && <div className="muted tiny">{shown.length ? tr('النتائج: {n} من {total}', { n: toAr(shown.length), total: toAr(teachers.length) }) : ''} <button type="button" className="link-btn" onClick={() => { setQ(''); setScope(SCOPE_ALL); }}>{tr('مسح البحث')}</button></div>}
             </div>
