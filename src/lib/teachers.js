@@ -49,3 +49,65 @@ export function groupTeachers(users) {
   });
   return out;
 }
+
+/** تطبيع عربي للبحث: يزيل التشكيل والتطويل، يوحّد الألف والياء والتاء المربوطة والأرقام. */
+export function normalizeAr(t) {
+  return String(t == null ? '' : t)
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export const SCOPE_ALL = '';
+/** مفتاح مجلد: مدرسة، أو مدرسة/قسم، أو مدرسة/قسم/مرحلة (القيم كما في التجميع، «غير محدد» للقديم). */
+export const scopeKey = (...parts) => parts.join('\u241F');
+
+const fieldsOf = (u) => ({
+  school: u.school || UNSPECIFIED,
+  section: SECTIONS.includes(u.section) ? u.section : UNSPECIFIED,
+  stage: u.stage || UNSPECIFIED,
+});
+
+export function inScope(u, scope) {
+  if (!scope) return true;
+  const f = fieldsOf(u);
+  const p = scope.split('\u241F');
+  if (p[0] !== f.school) return false;
+  if (p.length > 1 && p[1] !== f.section) return false;
+  if (p.length > 2 && p[2] !== f.stage) return false;
+  return true;
+}
+
+/** كل كلمات البحث (أي ترتيب، جزء من الكلمة يكفي) في الاسم أو البريد. */
+export function matchesQuery(u, query) {
+  const tokens = normalizeAr(query).split(' ').filter(Boolean);
+  if (!tokens.length) return true;
+  const hay = normalizeAr((u.name || '') + ' ' + (u.email || ''));
+  return tokens.every((tk) => hay.includes(tk));
+}
+
+export function filterTeachers(users, { query = '', scope = SCOPE_ALL } = {}) {
+  return (users || []).filter((u) => inScope(u, scope) && matchesQuery(u, query));
+}
+
+/** خيارات قائمة النطاق: «كل الأقسام» ثم كل مجلد موجود فعلاً مع عدده. */
+export function scopeOptions(users) {
+  const opts = [{ value: SCOPE_ALL, label: 'كل الأقسام', count: (users || []).length }];
+  for (const sc of groupTeachers(users)) {
+    opts.push({ value: scopeKey(sc.school), label: sc.school, count: sc.count, depth: 0 });
+    for (const sec of sc.sections) {
+      opts.push({ value: scopeKey(sc.school, sec.section), label: `${sc.school} ← ${sec.section}`, count: sec.count, depth: 1 });
+      for (const st of sec.stages) {
+        opts.push({ value: scopeKey(sc.school, sec.section, st.stage), label: `${sc.school} ← ${sec.section} ← ${stageName(st.stage)}`, count: st.count, depth: 2 });
+      }
+    }
+  }
+  return opts;
+}
