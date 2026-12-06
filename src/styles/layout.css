@@ -30,3 +30,7 @@
   .tab-btn.on { color: var(--gold-ink); font-weight: 600; }
   .tab-btn.on .tab-ic { background: linear-gradient(135deg, #f5d78a, #e0a931); color: var(--on-gold); box-shadow: 0 6px 16px rgba(232, 184, 75, 0.4); }
 }
+.btn.icon.logout-top { display: inline-grid; place-items: center; color: var(--danger, #c0392b); }
+.side-btn.side-logout { color: #c0392b; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.25); }
+.side-btn.side-logout:hover { background: rgba(192, 57, 43, 0.2); color: #c0392b; }
+.btn.icon.logout-top { background: rgba(192, 57, 43, 0.1); border-color: rgba(192, 57, 43, 0.3); }
