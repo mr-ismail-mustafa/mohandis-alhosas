@@ -100,7 +100,9 @@ export default function TeachersScreen() {
             <div className="list-row">
               <div className="ic-chip"><Icon name="key" size={19} /></div>
               <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
-              <Button size="sm" variant="primary" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>تعيين كلمة مرور</Button>
+              {u.resetApproved ? <Badge icon="hourglass">تمت الموافقة، بانتظار المعلم</Badge> : <Button size="sm" variant="primary" icon="check" onClick={() => act('approveReset', u.email, 'تمت الموافقة، المعلم سيختار كلمة مروره')}>موافقة: المعلم يختار كلمته</Button>}
+              <Button size="sm" icon="key" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }}>أحدد له كلمة مرور</Button>
+              <Button size="sm" variant="danger" icon="close" onClick={() => act('denyReset', u.email, 'رُفض الطلب')}>رفض</Button>
             </div>
             {pwFor === u.email && (
               <div className="row" style={{ margin: '4px 0 10px' }}>
