@@ -18,6 +18,11 @@
 .dropzone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px; border: 1.5px dashed var(--gold-line); border-radius: 18px; background: var(--gold-soft); color: var(--gold-ink); }
 .dropzone:hover { border-style: solid; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* مجلدات لوحة المسؤول: صف قابل للطي بشكل زر كامل العرض */
+button.list-row.folder-row { width: 100%; text-align: right; cursor: pointer; font: inherit; color: inherit; background: none; }
+button.list-row.folder-row:hover { border-color: var(--gold-line); }
+.flip { transform: rotate(180deg); }
 .chip.static { cursor: default; }
 .files { display: flex; flex-wrap: wrap; gap: 8px; }
 .file-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--input-border); font-size: 13px; }

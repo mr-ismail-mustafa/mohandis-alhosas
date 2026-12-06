@@ -14,3 +14,12 @@ const ARD = '٠١٢٣٤٥٦٧٨٩';
 export const toAr = (t) => String(t).replace(/[0-9]/g, (d) => ARD[+d]);
 export const fromAr = (t) => String(t).replace(/[٠-٩]/g, (d) => String(ARD.indexOf(d)));
 export const OWNER_NAME = 'اسماعيل مصطفى عامر';
+/* تسجيل المعلم: المدارس الثابتة (الرقي أولاً) وخيار «أخرى» يكتب المعلم اسمه؛ القيم تُخزن كما هي */
+export const SCHOOLS = ['مدارس الرقي'];
+export const OTHER_SCHOOL = 'أخرى';
+export const STAGES = [
+  { id: 'ابتدائية', name: 'الابتدائية' },
+  { id: 'متوسطة', name: 'المتوسطة' },
+  { id: 'ثانوية', name: 'الثانوية' },
+];
+export const SECTIONS = ['بنين', 'بنات'];

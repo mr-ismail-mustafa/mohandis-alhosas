@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { auth, health } from '../lib/api.js';
-import { Glows, Logo, Field, Input, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import { Glows, Logo, Field, Input, Select, Button, ThemeToggle, Notice } from '../ui/index.jsx';
+import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../lib/constants.js';
 import Icon from '../ui/Icon.jsx';
 import { useSession } from '../state/session.jsx';
 
@@ -23,6 +24,10 @@ export default function AuthScreen() {
   const { login, notice } = useSession();
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
+  const [school, setSchool] = useState(SCHOOLS[0]);
+  const [otherSchool, setOtherSchool] = useState('');
+  const [stage, setStage] = useState('');
+  const [section, setSection] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
@@ -49,11 +54,15 @@ export default function AuthScreen() {
   };
   const doRegister = async () => {
     if (name.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(email.trim())) return fail('اكتب اسمك وبريداً صحيحاً');
+    const schoolName = school === OTHER_SCHOOL ? otherSchool.trim() : school;
+    if (!schoolName) return fail('اكتب اسم مدرستك');
+    if (!stage) return fail('اختر المرحلة التي تدرّسها');
+    if (!section) return fail('اختر القسم: بنين أو بنات');
     if (pw.length < 8) return fail('كلمة المرور ٨ خانات فأكثر');
     if (pw !== pw2) return fail('كلمتا المرور غير متطابقتين');
     setBusy(true); setErr('');
     try {
-      const r = await auth({ action: 'register', name: name.trim(), email: email.trim(), password: pw });
+      const r = await auth({ action: 'register', name: name.trim(), school: schoolName, stage, section, email: email.trim(), password: pw });
       if (r.ok) { setMode('pending'); setPw(''); setPw2(''); } else fail(REG_ERR[r.error] || 'تعذر التسجيل، حاول مرة أخرى');
     } catch { fail(OFFLINE); }
     setBusy(false);
@@ -80,7 +89,32 @@ export default function AuthScreen() {
               <h2>{mode === 'register' ? 'حساب معلم جديد' : 'مهندس الحصص'}</h2>
               <p className="muted">{mode === 'register' ? 'سجّل بياناتك وسيراجع المسؤول طلبك قبل تفعيل الدخول' : 'سجّل دخولك لفتح مهندس الحصص'}</p>
             </div>
-            {mode === 'register' && <Field label="الاسم"><Input value={name} maxLength={60} autoComplete="name" onChange={(e) => setName(e.target.value)} /></Field>}
+            {mode === 'register' && <Field label="الاسم الرباعي"><Input value={name} maxLength={60} autoComplete="name" placeholder="مثال: محمد أحمد علي الغامدي" onChange={(e) => setName(e.target.value)} /></Field>}
+            {mode === 'register' && (
+              <Field label="المدرسة">
+                <Select value={school} onChange={(e) => setSchool(e.target.value)}>
+                  {SCHOOLS.map((sc) => <option key={sc} value={sc}>{sc}</option>)}
+                  <option value={OTHER_SCHOOL}>{OTHER_SCHOOL}</option>
+                </Select>
+              </Field>
+            )}
+            {mode === 'register' && school === OTHER_SCHOOL && (
+              <Field label="اسم مدرستك"><Input value={otherSchool} maxLength={120} placeholder="اكتب اسم المدرسة" onChange={(e) => setOtherSchool(e.target.value)} /></Field>
+            )}
+            {mode === 'register' && (
+              <Field label="المرحلة">
+                <div className="chips">
+                  {STAGES.map((st) => <button key={st.id} type="button" aria-pressed={stage === st.id} className={'chip' + (stage === st.id ? ' on' : '')} onClick={() => setStage(st.id)}>{st.name}</button>)}
+                </div>
+              </Field>
+            )}
+            {mode === 'register' && (
+              <Field label="القسم">
+                <div className="chips">
+                  {SECTIONS.map((sc) => <button key={sc} type="button" aria-pressed={section === sc} className={'chip' + (section === sc ? ' on' : '')} onClick={() => setSection(sc)}>{sc}</button>)}
+                </div>
+              </Field>
+            )}
             <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" maxLength={120} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
             <Field label="كلمة المرور"><Input type="password" maxLength={128} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
             {mode === 'register' && <Field label="تأكيد كلمة المرور"><Input type="password" maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>}

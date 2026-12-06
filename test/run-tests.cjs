@@ -18,6 +18,7 @@ function memStore() {
     async insertUser(u) { if (users.some(x => x.email === u.email)) return false; users.push({ ...u }); return true; },
     async updateUser(email, fields) { const u = users.find(x => x.email === String(email)); if (!u) return false; Object.assign(u, fields); return true; },
     async listUsers(filter) { return users.filter(u => (!filter || Object.keys(filter).every(k => u[k] === filter[k]))).map(u => ({ ...u })); },
+    async deleteUser(email) { const i = users.findIndex(x => x.email === String(email)); if (i < 0) return false; users.splice(i, 1); return true; },
     async setAllTeachersStatus(st) { const from = st === 'revoked' ? 'active' : 'revoked'; let n = 0; users.forEach(u => { if (u.role === 'teacher' && u.status === from) { u.status = st; n++; } }); return n; },
     async createSession(tokenHash, email, role, expiresAt) { sessions.push({ tokenHash, email, role, createdAt: new Date(), expiresAt }); },
     async findSession(tokenHash) { return sessions.find(s => s.tokenHash === tokenHash) || null; },
@@ -70,13 +71,22 @@ var suiteA = (async () => {
   check('seeding idempotent', s._users.length, 1);
 
   // تسجيل
-  check('register ok', await A({ action: 'register', name: 'أ. سارة', email: 'Sara@School.sa', password: 'pass12345' }), { ok: true });
-  check('register dup -> email_exists', await A({ action: 'register', name: 'أخرى', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'email_exists' });
-  check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345' }), { ok: false, error: 'invalid_input' });
-  check('register no name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345' }), { ok: false, error: 'invalid_input' });
-  check('register short password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '1234567' }), { ok: false, error: 'weak_password' });
-  check('register letters-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'onlyletters' }), { ok: false, error: 'weak_password' });
-  check('register digits-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '12345678' }), { ok: false, error: 'weak_password' });
+  check('register ok', await A({ action: 'register', name: 'أ. سارة', email: 'Sara@School.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' }), { ok: true });
+  check('register dup -> email_exists', await A({ action: 'register', name: 'أخرى', email: 'sara@school.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' }), { ok: false, error: 'email_exists' });
+  check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register no name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register short password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '1234567', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
+  check('register letters-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'onlyletters', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
+  check('register digits-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '12345678', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
+
+  // بيانات المعلم الجديدة إلزامية وتُتحقق (تصفير حد التسجيل: تجاوزنا ١٠ محاولات على نفس الـ IP)
+  limiter.reset('reg:1.1.1.1');
+  check('register no school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register blank other-school', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: '   ', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register bad stage', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'رياض أطفال', section: 'بنين' }), { ok: false, error: 'invalid_input' });
+  check('register bad section', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'مختلط' }), { ok: false, error: 'invalid_input' });
+  check('register school trimmed + stored', await A({ action: 'register', name: 'أ. خالد', email: 'k@s.sa', password: 'pass12345', school: '  مدارس النور الأهلية  ', stage: 'ثانوية', section: 'بنين' }), { ok: true });
+  check('stored school trimmed', (await s.findUserByEmail('k@s.sa')).school, 'مدارس النور الأهلية');
 
   // دخول قبل القبول
   check('login pending', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'pending' });
@@ -98,7 +108,8 @@ var suiteA = (async () => {
   // صلاحيات المسؤول
   check('pending without token -> unauthorized', await A({ action: 'pending' }), { ok: false, error: 'unauthorized' });
   const pend = await A({ action: 'pending', token: AT });
-  check('pending lists sara', { ok: pend.ok, count: pend.users.length, email: pend.users[0].email, hasHash: 'passwordHash' in pend.users[0] }, { ok: true, count: 1, email: 'sara@school.sa', hasHash: false });
+  check('pending lists sara', { ok: pend.ok, count: pend.users.length, email: pend.users[0].email, hasHash: 'passwordHash' in pend.users[0] }, { ok: true, count: 2, email: 'sara@school.sa', hasHash: false });
+  check('pending carries school/stage/section', { school: pend.users[0].school, stage: pend.users[0].stage, section: pend.users[0].section }, { school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' });
   check('approve', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: true });
   check('approve again -> not_found', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: false, error: 'not_found' });
 
@@ -112,10 +123,10 @@ var suiteA = (async () => {
   check('teacher token cannot pending', await A({ action: 'pending', token: t1.token }), { ok: false, error: 'unauthorized' });
 
   // رفض ثم إعادة تسجيل
-  await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'pass12345' });
+  await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'pass12345', school: 'مدارس التعليم الأهلية', stage: 'متوسطة', section: 'بنين' });
   check('reject', await A({ action: 'reject', token: AT, email: 'm@s.sa' }), { ok: true });
   check('login rejected', await A({ action: 'login', email: 'm@s.sa', password: 'pass12345' }), { ok: false, error: 'rejected' });
-  check('re-register after rejection allowed', await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'newpass123' }), { ok: true });
+  check('re-register after rejection allowed', await A({ action: 'register', name: 'أ. محمد', email: 'm@s.sa', password: 'newpass123', school: 'مدارس التعليم الأهلية', stage: 'متوسطة', section: 'بنين' }), { ok: true });
 
   // إيقاف حساب يلغي جلسته فوراً
   check('revoke teacher', await A({ action: 'revoke', token: AT, email: 'sara@school.sa' }), { ok: true });
@@ -127,7 +138,9 @@ var suiteA = (async () => {
 
   // قائمة المعلمين + إيقاف/تفعيل الكل
   const tl = await A({ action: 'teachers', token: AT });
-  check('teachers list shape', { ok: tl.ok, count: tl.users.length, hasHash: tl.users.some(u => 'passwordHash' in u), allRevoked: tl.allRevoked }, { ok: true, count: 2, hasHash: false, allRevoked: false });
+  check('teachers list shape', { ok: tl.ok, count: tl.users.length, hasHash: tl.users.some(u => 'passwordHash' in u), allRevoked: tl.allRevoked }, { ok: true, count: 3, hasHash: false, allRevoked: false });
+  const kt = tl.users.find(u => u.email === 'k@s.sa');
+  check('teachers carry school/stage/section', { school: kt.school, stage: kt.stage, section: kt.section }, { school: 'مدارس النور الأهلية', stage: 'ثانوية', section: 'بنين' });
   check('revokeAll', await A({ action: 'revokeAll', token: AT }), { ok: true, count: 1 });
   check('teachers allRevoked true after revokeAll', (await A({ action: 'teachers', token: AT })).allRevoked, true);
   check('login after revokeAll', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'revoked' });
@@ -153,14 +166,30 @@ var suiteA = (async () => {
   check('generate with admin token', { ok: okG.ok, model: okG.model }, { ok: true, model: 'gemini-3.5-flash-lite' });
   check('generate with bad token', await gen2.handle(s, mockFetch([]), 'KEY', { token: 'bad', parts: [{ text: 'x' }] }, auth.tokenAuth), { ok: false, error: 'unauthorized' });
 
+  // الحذف النهائي: مسؤول فقط، يحذف الحساب وجلساته، لا يطال حساب المسؤول
+  check('approve khalid', await A({ action: 'approve', token: AT, email: 'k@s.sa' }), { ok: true });
+  const t4 = await A({ action: 'login', email: 'k@s.sa', password: 'pass12345' });
+  check('khalid login before delete', t4.ok, true);
+  check('delete without token -> unauthorized', await A({ action: 'delete', email: 'k@s.sa' }), { ok: false, error: 'unauthorized' });
+  check('teacher token cannot delete', await A({ action: 'delete', token: t4.token, email: 'k@s.sa' }), { ok: false, error: 'unauthorized' });
+  check('delete unknown -> not_found', await A({ action: 'delete', token: AT, email: 'ghost@s.sa' }), { ok: false, error: 'not_found' });
+  check('delete admin refused', await A({ action: 'delete', token: AT, email: 'ismail.moustafa.teacher@gmail.com' }), { ok: false, error: 'not_found' });
+  check('delete teacher ok', await A({ action: 'delete', token: AT, email: 'k@s.sa' }), { ok: true });
+  check('deleted user gone', await s.findUserByEmail('k@s.sa'), null);
+  check('delete kills sessions', await A({ action: 'me', token: t4.token }), { ok: false, error: 'unauthorized' });
+  check('login after delete -> invalid_credentials', await A({ action: 'login', email: 'k@s.sa', password: 'pass12345' }), { ok: false, error: 'invalid_credentials' });
+  check('delete logged', (await A({ action: 'logs', token: AT })).logs.some(l => l.note === 'حذف نهائي لحساب: أ. خالد'), true);
+  check('re-register after delete allowed', await A({ action: 'register', name: 'أ. خالد', email: 'k@s.sa', password: 'pass12345', school: 'مدارس النور الأهلية', stage: 'ثانوية', section: 'بنين' }), { ok: true });
+  check('deleted-then-registered back in pending', (await A({ action: 'pending', token: AT })).users.some(u => u.email === 'k@s.sa'), true);
+
   // سجل الدخول عبر المسؤول
   const lg = await A({ action: 'logs', token: AT });
   check('logs via admin token', lg.ok && lg.logs.some(l => l.note === 'دخول') && lg.logs.some(l => l.note === 'تسجيل جديد بانتظار الموافقة'), true);
 
   // حد التسجيل بالـ IP
   const ctx2 = { ip: '9.9.9.9', limiter };
-  for (let i = 0; i < 10; i++) await auth.handle(s, { action: 'register', name: 'س', email: 'u' + i + '@s.sa', password: 'pass12345' }, ctx2);
-  check('register rate limited at 10/hour per IP', await auth.handle(s, { action: 'register', name: 'س', email: 'extra@s.sa', password: 'pass12345' }, ctx2), { ok: false, error: 'rate_limited' });
+  for (let i = 0; i < 10; i++) await auth.handle(s, { action: 'register', name: 'س', email: 'u' + i + '@s.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ثانوية', section: 'بنين' }, ctx2);
+  check('register rate limited at 10/hour per IP', await auth.handle(s, { action: 'register', name: 'س', email: 'extra@s.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ثانوية', section: 'بنين' }, ctx2), { ok: false, error: 'rate_limited' });
 
 })().catch(e => { console.error('CRASH', e); process.exit(1); });
 
@@ -173,7 +202,7 @@ suiteA.then(async () => {
   auth._resetSeedForTests();
   await auth.ensureAdmin(s);
   const ctx = { ip: '2.2.2.2', limiter: auth.makeLimiter() };
-  await auth.handle(s, { action: 'register', name: 'أ. نورة', email: 'n@s.sa', password: 'pass12345' }, ctx);
+  await auth.handle(s, { action: 'register', name: 'أ. نورة', email: 'n@s.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'متوسطة', section: 'بنات' }, ctx);
   const AT = (await auth.handle(s, { action: 'login', email: 'admin@s.sa', password: 'admin-secret-123' }, ctx)).token;
   await auth.handle(s, { action: 'approve', token: AT, email: 'n@s.sa' }, ctx);
   const TT = (await auth.handle(s, { action: 'login', email: 'n@s.sa', password: 'pass12345' }, ctx)).token;

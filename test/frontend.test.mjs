@@ -80,3 +80,52 @@ test('chosen() falls back to the mode list and ignores other modes ids', () => {
   assert.equal(chosen(new Set(['chatrace']), 'inperson').length, 7);
   assert.deepEqual(chosen(new Set(['chatrace']), 'online').map((t) => t.id), ['chatrace']);
 });
+
+import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../src/lib/constants.js';
+import { groupTeachers, stageName, UNSPECIFIED } from '../src/lib/teachers.js';
+
+test('registration constants: AlRoqi first, three stages, two sections', () => {
+  assert.equal(SCHOOLS[0], 'مدارس الرقي');
+  assert.equal(OTHER_SCHOOL, 'أخرى');
+  assert.deepEqual(STAGES.map((x) => x.id), ['ابتدائية', 'متوسطة', 'ثانوية']);
+  assert.deepEqual(SECTIONS, ['بنين', 'بنات']);
+});
+
+const T = (name, school, section, stage) => ({ name, email: name + '@s.sa', status: 'active', school, section, stage });
+
+test('groupTeachers nests school -> section -> stage with counts', () => {
+  const g = groupTeachers([
+    T('أ', 'مدارس الرقي', 'بنين', 'ابتدائية'),
+    T('ب', 'مدارس الرقي', 'بنين', 'ابتدائية'),
+    T('ج', 'مدارس الرقي', 'بنات', 'ثانوية'),
+    T('د', 'مدارس النور', 'بنين', 'متوسطة'),
+  ]);
+  assert.equal(g.length, 2);
+  assert.equal(g[0].school, 'مدارس الرقي', 'AlRoqi first');
+  assert.equal(g[0].count, 3);
+  assert.deepEqual(g[0].sections.map((x) => x.section), ['بنين', 'بنات'], 'boys before girls');
+  assert.equal(g[0].sections[0].stages[0].count, 2);
+  assert.equal(g[1].school, 'مدارس النور');
+  assert.equal(g[1].sections[0].stages[0].stage, 'متوسطة');
+});
+
+test('groupTeachers: legacy users without fields fall under UNSPECIFIED last', () => {
+  const g = groupTeachers([T('قديم', '', '', ''), T('أ', 'مدارس الرقي', 'بنين', 'ابتدائية')]);
+  assert.equal(g[0].school, 'مدارس الرقي');
+  assert.equal(g[1].school, UNSPECIFIED);
+  assert.equal(g[1].sections[0].section, UNSPECIFIED);
+  assert.equal(g[1].sections[0].stages[0].stage, UNSPECIFIED);
+  assert.equal(g[1].sections[0].stages[0].users[0].name, 'قديم');
+});
+
+test('groupTeachers: stages ordered primary -> middle -> high, unknown last', () => {
+  const g = groupTeachers([T('أ', 'مدارس الرقي', 'بنين', 'ثانوية'), T('ب', 'مدارس الرقي', 'بنين', 'ابتدائية'), T('ج', 'مدارس الرقي', 'بنين', 'متوسطة')]);
+  assert.deepEqual(g[0].sections[0].stages.map((x) => x.stage), ['ابتدائية', 'متوسطة', 'ثانوية']);
+});
+
+test('groupTeachers: empty input and stageName helper', () => {
+  assert.deepEqual(groupTeachers([]), []);
+  assert.deepEqual(groupTeachers(null), []);
+  assert.equal(stageName('ابتدائية'), 'الابتدائية');
+  assert.equal(stageName(''), UNSPECIFIED);
+});

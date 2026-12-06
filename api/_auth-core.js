@@ -9,6 +9,15 @@ const bcrypt = require('bcryptjs');
 
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const MIN_PW = 8;
+/* بيانات المعلم عند التسجيل: المرحلة والقسم قيم ثابتة، المدرسة نص حر (الرقي أول القائمة في الواجهة) */
+const STAGES = ['ابتدائية', 'متوسطة', 'ثانوية'];
+const SECTIONS = ['بنين', 'بنات'];
+const MAX_SCHOOL = 120;
+function normSchool(v) { return String(v || '').trim().slice(0, MAX_SCHOOL); }
+function validStage(v) { return STAGES.includes(v); }
+function validSection(v) { return SECTIONS.includes(v); }
+/* الحقول التعريفية تظهر للمسؤول فقط؛ المستخدمون القدامى بدونها يعرضون «غير محدد» في الواجهة */
+function pubInfo(u) { return { school: u.school || '', stage: u.stage || '', section: u.section || '' }; }
 
 function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest('hex'); }
 function normEmail(e) { return String(e || '').toLowerCase().trim(); }
@@ -87,12 +96,14 @@ async function handle(store, d, ctx) {
     const name = String(d.name || '').trim();
     const email = normEmail(d.email);
     const pw = String(d.password || '');
+    const school = normSchool(d.school);
     if (!name || !validEmail(email)) return { ok: false, error: 'invalid_input' };
+    if (!school || !validStage(d.stage) || !validSection(d.section)) return { ok: false, error: 'invalid_input' };
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     const existing = await store.findUserByEmail(email);
     if (existing && existing.status !== 'rejected') return { ok: false, error: 'email_exists' };
-    const doc = { email, name, passwordHash: hashPw(pw), role: 'teacher', status: 'pending', createdAt: new Date() };
-    if (existing) { await store.updateUser(email, { name: doc.name, passwordHash: doc.passwordHash, status: 'pending', createdAt: doc.createdAt }); }
+    const doc = { email, name, school, stage: d.stage, section: d.section, passwordHash: hashPw(pw), role: 'teacher', status: 'pending', createdAt: new Date() };
+    if (existing) { await store.updateUser(email, { name: doc.name, school: doc.school, stage: doc.stage, section: doc.section, passwordHash: doc.passwordHash, status: 'pending', createdAt: doc.createdAt }); }
     else if (!(await store.insertUser(doc))) return { ok: false, error: 'email_exists' };
     await store.addLog(name, '', 'تسجيل جديد بانتظار الموافقة');
     return { ok: true };
@@ -141,7 +152,7 @@ async function handle(store, d, ctx) {
 
   if (a === 'pending') {
     const users = await store.listUsers({ status: 'pending' });
-    return { ok: true, users: users.map(u => ({ name: u.name, email: u.email, createdAt: String(u.createdAt) })) };
+    return { ok: true, users: users.map(u => ({ name: u.name, email: u.email, ...pubInfo(u), createdAt: String(u.createdAt) })) };
   }
   if (a === 'approve' || a === 'reject') {
     const email = normEmail(d.email);
@@ -153,7 +164,7 @@ async function handle(store, d, ctx) {
   }
   if (a === 'teachers') {
     const users = await store.listUsers({ role: 'teacher' });
-    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, createdAt: String(u.createdAt) })) };
+    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), createdAt: String(u.createdAt) })) };
   }
   if (a === 'revoke' || a === 'activate') {
     const email = normEmail(d.email);
@@ -185,6 +196,15 @@ async function handle(store, d, ctx) {
     await store.updateUser(email, { passwordHash: hashPw(pw) });
     await store.deleteUserSessions(email);
     await store.addLog('المسؤول', '', 'إعادة تعيين كلمة مرور: ' + u.name);
+    return { ok: true };
+  }
+  if (a === 'delete') {
+    const email = normEmail(d.email);
+    const u = await store.findUserByEmail(email);
+    if (!u || u.role !== 'teacher') return { ok: false, error: 'not_found' };
+    await store.deleteUser(email);
+    await store.deleteUserSessions(email);
+    await store.addLog('المسؤول', '', 'حذف نهائي لحساب: ' + u.name);
     return { ok: true };
   }
   if (a === 'logs') {

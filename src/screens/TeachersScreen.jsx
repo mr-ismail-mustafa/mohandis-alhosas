@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { auth } from '../lib/api.js';
 import { toAr } from '../lib/constants.js';
-import { Card, Button, Badge, Empty, Input, Notice } from '../ui/index.jsx';
+import { groupTeachers, stageName, UNSPECIFIED } from '../lib/teachers.js';
+import { Card, Button, Badge, Empty, Input, Notice, Modal } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
@@ -20,6 +21,9 @@ export default function TeachersScreen() {
   const [pwFor, setPwFor] = useState(null);
   const [newPw, setNewPw] = useState('');
   const [error, setError] = useState('');
+  const [delFor, setDelFor] = useState(null);
+  const [fold, setFold] = useState(() => new Set());
+  const toggleFold = (k) => setFold((f) => { const n = new Set(f); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
   const call = useCallback(async (body) => {
     try {
@@ -44,6 +48,11 @@ export default function TeachersScreen() {
     const r = await call({ action });
     if (r?.ok) { toast(okMsg); setAllRevoked(action === 'revokeAll'); loadTeachers(); } else if (r) toast('تعذر تنفيذ الإجراء', true);
   };
+  const del = async () => {
+    const r = await call({ action: 'delete', email: delFor.email });
+    if (r?.ok) { toast('حُذف حساب ' + delFor.name + ' نهائياً'); setDelFor(null); loadPending(); loadTeachers(); }
+    else if (r) toast('تعذر الحذف', true);
+  };
   const reset = async () => {
     if (newPw.length < 8) return toast('كلمة المرور الجديدة ٨ خانات فأكثر', true);
     const r = await call({ action: 'resetPassword', email: pwFor, newPassword: newPw });
@@ -64,7 +73,13 @@ export default function TeachersScreen() {
         : pending?.map((u) => (
           <div className="list-row" key={u.email}>
             <div className="ic-chip"><Icon name="user" size={19} /></div>
-            <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+            <div className="grow"><b>{u.name}</b><div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div>
+              <div className="chips" style={{ marginTop: 6, gap: 6 }}>
+                <Badge icon="school">{u.school || UNSPECIFIED}</Badge>
+                <Badge>{u.section || UNSPECIFIED}</Badge>
+                <Badge>{u.stage ? stageName(u.stage) : UNSPECIFIED}</Badge>
+              </div>
+            </div>
             <Button size="sm" variant="primary" icon="check" onClick={() => act('approve', u.email, 'تمت الموافقة')}>موافقة</Button>
             <Button size="sm" variant="danger" icon="close" onClick={() => act('reject', u.email, 'تم الرفض')}>رفض</Button>
           </div>
@@ -74,29 +89,77 @@ export default function TeachersScreen() {
         <>
           {allRevoked && <Notice icon="pause">الدخول موقوف للجميع حالياً</Notice>}
           {teachers && !teachers.length && <Empty icon="users">لا يوجد معلمون بعد</Empty>}
-          {teachers?.map((u) => (
-            <div key={u.email}>
-              <div className="list-row">
-                <div className="ic-chip"><Icon name="user" size={19} /></div>
-                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
-                <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
-                {(u.status === 'revoked' || u.status === 'rejected')
-                  ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
-                  : u.status === 'pending' ? null
-                  : <Button size="sm" icon="pause" onClick={() => act('revoke', u.email, 'أُوقف وأُنهيت جلساته')}>إيقاف</Button>}
-              </div>
-              {pwFor === u.email && (
-                <div className="row" style={{ margin: '4px 0 10px' }}>
-                  <Input dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" />
-                  <Button variant="primary" onClick={reset}>حفظ</Button>
-                </div>
-              )}
+          {teachers && groupTeachers(teachers).map((sc) => (
+            <div key={sc.school}>
+              <button type="button" className="list-row folder-row" aria-expanded={!fold.has(sc.school)} onClick={() => toggleFold(sc.school)}>
+                <div className="ic-chip"><Icon name="school" size={19} /></div>
+                <div className="grow"><b>{sc.school}</b></div>
+                <Badge>{toAr(sc.count)} {sc.count === 1 ? 'معلم' : sc.count === 2 ? 'معلمان' : sc.count <= 10 ? 'معلمين' : 'معلماً'}</Badge>
+                <Icon name="chevron" size={17} className={fold.has(sc.school) ? '' : 'flip'} />
+              </button>
+              {!fold.has(sc.school) && sc.sections.map((sec) => {
+                const secKey = sc.school + '/' + sec.section;
+                return (
+                  <div key={secKey} style={{ paddingRight: 18 }}>
+                    <button type="button" className="list-row folder-row" aria-expanded={!fold.has(secKey)} onClick={() => toggleFold(secKey)}>
+                      <div className="ic-chip"><Icon name="users" size={19} /></div>
+                      <div className="grow"><b>قسم {sec.section}</b></div>
+                      <Badge>{toAr(sec.count)}</Badge>
+                      <Icon name="chevron" size={17} className={fold.has(secKey) ? '' : 'flip'} />
+                    </button>
+                    {!fold.has(secKey) && sec.stages.map((st) => {
+                      const stKey = secKey + '/' + st.stage;
+                      return (
+                        <div key={stKey} style={{ paddingRight: 18 }}>
+                          <button type="button" className="list-row folder-row" aria-expanded={!fold.has(stKey)} onClick={() => toggleFold(stKey)}>
+                            <div className="ic-chip"><Icon name="grad" size={19} /></div>
+                            <div className="grow"><b>{stageName(st.stage)}</b></div>
+                            <Badge>{toAr(st.count)}</Badge>
+                            <Icon name="chevron" size={17} className={fold.has(stKey) ? '' : 'flip'} />
+                          </button>
+                          {!fold.has(stKey) && st.users.map((u) => (
+                            <div key={u.email} style={{ paddingRight: 18 }}>
+                              <div className="list-row">
+                                <div className="ic-chip"><Icon name="user" size={19} /></div>
+                                <div className="grow"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">موقوف</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">مرفوض</Badge>} {u.status === 'pending' && <Badge icon="hourglass">بانتظار الموافقة</Badge>}<div className="muted tiny" dir="ltr" style={{ textAlign: 'right' }}>{u.email}</div></div>
+                                <Button size="sm" icon="key" aria-label="تغيير كلمة المرور" onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
+                                {(u.status === 'revoked' || u.status === 'rejected')
+                                  ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, 'تم التفعيل')}>تفعيل</Button>
+                                  : u.status === 'pending' ? null
+                                  : <Button size="sm" icon="pause" onClick={() => act('revoke', u.email, 'أُوقف وأُنهيت جلساته')}>إيقاف</Button>}
+                                <Button size="sm" variant="danger" icon="trash" aria-label={'حذف نهائي: ' + u.name} onClick={() => setDelFor(u)}>حذف</Button>
+                              </div>
+                              {pwFor === u.email && (
+                                <div className="row" style={{ margin: '4px 0 10px' }}>
+                                  <Input dir="ltr" placeholder="كلمة مرور جديدة (٨+)" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" />
+                                  <Button variant="primary" onClick={reset}>حفظ</Button>
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
             </div>
           ))}
           {teachers && <div style={{ marginTop: 16 }}><Button variant={allRevoked ? 'primary' : 'danger'} icon={allRevoked ? 'play' : 'pause'} onClick={() => bulk(allRevoked ? 'enableAll' : 'revokeAll', allRevoked ? 'أُعيد تفعيل الدخول' : 'أُوقف جميع المعلمين')}>{allRevoked ? 'إعادة تفعيل الجميع' : 'إيقاف جميع المعلمين'}</Button></div>}
         </>
       )}
 
+      <Modal open={!!delFor} onClose={() => setDelFor(null)} title="حذف نهائي لحساب معلم">
+        {delFor && (
+          <div className="stack">
+            <Notice icon="warn">سيُحذف حساب <b>{delFor.name}</b> ({delFor.email}) نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.</Notice>
+            <div className="row">
+              <Button variant="danger" icon="trash" onClick={del}>حذف نهائي</Button>
+              <Button onClick={() => setDelFor(null)}>إلغاء</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
       {tab === 'logs' && (logs === null ? <p className="muted">جارٍ التحميل…</p>
         : logs.length ? logs.map((l, i) => <div className="list-row" key={i}><div className="ic-chip"><Icon name="log" size={19} /></div><div className="grow"><b>{l.name}</b> <span className="muted">{l.note}</span><div className="muted tiny">{fmt(l.time)}</div></div></div>)
         : <Empty icon="log">السجل فارغ</Empty>)}
