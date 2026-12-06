@@ -18,3 +18,4 @@ a { color: var(--accent); }
 @media (max-width: 1023px) { .glow { filter: blur(80px); } .glow.g1 { width: 380px; height: 380px; } .glow.g2 { width: 320px; height: 320px; right: -140px; } .glow.g3 { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html, body { overflow-x: clip; }
