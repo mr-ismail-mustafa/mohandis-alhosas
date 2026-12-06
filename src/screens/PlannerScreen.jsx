@@ -93,8 +93,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               </button>
             ))}
           </div>
-          <div className="grid-2 stack-sm">
-            <Field label="المادة"><Select value={f.subject} onChange={set('subject')}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</Select></Field>
+          <div className="stack-sm">
             <Field label="المرحلة">
               <div className="chips" role="radiogroup" aria-label="المرحلة">
                 {PLAN_STAGES.map((st) => <button key={st.id} type="button" role="radio" aria-checked={stage === st.id} className={'chip' + (stage === st.id ? ' on' : '')} onClick={() => pickStage(st.id)}>{st.name}</button>)}
@@ -102,6 +101,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             </Field>
           </div>
           <div className="grid-2 stack-sm">
+            <Field label="المادة"><Select value={f.subject} onChange={set('subject')}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</Select></Field>
             <Field label="الصف"><Select value={f.grade} onChange={set('grade')}>{stageGrades.map((s) => <option key={s}>{s}</option>)}</Select></Field>
           </div>
           <div className="grid-2 stack-sm">
