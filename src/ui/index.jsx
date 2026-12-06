@@ -12,6 +12,15 @@ export function SectionTitle({ n, icon, children }) {
 
 export function Field({ label, children, className }) { return <div className={cx('field', className)}>{label && <label>{label}</label>}{children}</div>; }
 export const Input = React.forwardRef((p, ref) => <input ref={ref} className="input" {...p} />);
+export function PasswordInput({ label = 'كلمة المرور', ...p }) {
+  const [show, setShow] = React.useState(false);
+  return (
+    <div className="pw-wrap">
+      <input className="input" {...p} type={show ? 'text' : 'password'} />
+      <button type="button" className="pw-eye" aria-label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} aria-pressed={show} title={show ? 'إخفاء' : 'إظهار'} onClick={() => setShow((v) => !v)}><Icon name={show ? 'eyeoff' : 'eye'} size={19} /></button>
+    </div>
+  );
+}
 export const Textarea = (p) => <textarea className="textarea" {...p} />;
 export function Select({ children, ...p }) { return <div className="select"><select {...p}>{children}</select><Icon name="chevron" size={17} /></div>; }
 
