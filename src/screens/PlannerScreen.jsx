@@ -105,15 +105,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const saveProject = async () => {
     const text = serializeProject({ form: f, mode, active, plan, lang, attn, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])) });
     const name = projectFileName(f.lesson);
+    const viaDownload = () => {
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    };
     try {
+      let done = false;
       if (typeof window.showSaveFilePicker === 'function') {
-        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Mohandis project', accept: { 'application/json': ['.json'] } }] });
-        const w = await h.createWritable(); await w.write(text); await w.close();
-      } else {
-        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-        const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        try {
+          const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Mohandis project', accept: { 'application/json': ['.json'] } }] });
+          const w = await h.createWritable(); await w.write(text); await w.close(); done = true;
+        } catch (e) { if (e && e.name === 'AbortError') return; /* منع أمني أو متصفح لا يدعم: ننزل الملف عادياً */ }
       }
+      if (!done) viaDownload();
       toast('تم حفظ المشروع في ملف');
     } catch (e) { if (e && e.name === 'AbortError') return; toast('تعذر حفظ الملف', true); }
   };
