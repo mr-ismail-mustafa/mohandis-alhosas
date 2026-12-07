@@ -21,3 +21,9 @@ test('download grant: default off, admin-only switch, shows in me and list, revo
   assert.equal((await run({ action: 'me', token: T })).canDownload, false);
   assert.equal((await run({ action: 'teachers', token: A })).users[0].canDownload, false);
 });
+test('mongo store maps canDownload on every user read (regression: grant was written but never read back)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'api', '_db.js'), 'utf8');
+  const lines = src.split('\n').filter((l) => l.includes('school: d.school'));
+  assert.ok(lines.length >= 2);
+  for (const l of lines) assert.match(l, /canDownload: d\.canDownload === true/);
+});
