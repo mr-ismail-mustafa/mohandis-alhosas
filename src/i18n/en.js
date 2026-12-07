@@ -167,6 +167,7 @@ const EN = {
   'رقم الشريحة': 'Slide number',
   'إنهاء ملء الشاشة': 'Exit full screen',
   'ملء الشاشة': 'Full screen',
+  'تدوير الشريحة': 'Rotate slide',
   'الشرائح للعرض داخل البرنامج فقط، ولا يمكن تنزيلها أو طباعتها.': 'Slides are view-only inside the app and cannot be downloaded or printed.',
   'الشرائح بالعربية.': 'The slides are in Arabic.',
   'لا تملك صلاحية التنزيل': 'You do not have download permission',

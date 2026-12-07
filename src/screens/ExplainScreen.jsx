@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Button, Card, Spinner } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { auth, fetchSlide, downloadDeckFile } from '../lib/api.js';
@@ -31,13 +32,18 @@ export default function ExplainScreen() {
   const d = DECKS.find((x) => x.id === deck);
   const n = pos[deck];
 
+  const draw = (bmp) => {
+    const c = canvas.current; if (!c || !bmp) return;
+    c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0);
+  };
   const load = useCallback(async (dk, k) => {
     const key = dk + ':' + k;
     if (!cache.current.has(key)) {
       const blob = await fetchSlide({ token: session.token, deck: dk, n: k });
       const bmp = await createImageBitmap(blob);
       cache.current.set(key, bmp);
-      if (cache.current.size > 12) { const first = cache.current.keys().next().value; cache.current.get(first)?.close?.(); cache.current.delete(first); }
+      if (cache.current.size > 6) { const first = cache.current.keys().next().value; cache.current.get(first)?.close?.(); cache.current.delete(first); }
     }
     return cache.current.get(key);
   }, [session.token]);
@@ -47,9 +53,7 @@ export default function ExplainScreen() {
     setState('loading');
     load(deck, n).then((bmp) => {
       if (id !== reqId.current) return;
-      const c = canvas.current; if (!c) return;
-      c.width = bmp.width; c.height = bmp.height;
-      c.getContext('2d').drawImage(bmp, 0, 0);
+      draw(bmp);
       setState('ok');
       const total = DECKS.find((x) => x.id === deck).total;
       for (const k of [n + 1, n + 2]) if (k <= total) load(deck, k).catch(() => {});
@@ -92,14 +96,77 @@ export default function ExplainScreen() {
     return () => window.removeEventListener('keydown', onKey);
   }, [go, n, rtl, d.total]);
 
+  /* ملء الشاشة: طبقة ثابتة تغطي الشاشة كلها (تعمل على آيفون بلا واجهة fullscreen)، ونطلب الشاشة الكاملة الأصلية إن وُجدت */
+  const [vh, setVh] = useState(0);
+  const [vw, setVw] = useState(0);
+  const [turnPref, setTurnPref] = useState(null);
+  const portrait = full && vw > 0 && vh > vw;
+  const turned = portrait && turnPref !== false;
+  const [idle, setIdle] = useState(false);
+  const idleT = useRef(0);
+  const touch = useRef(null);
+  const wake = useCallback(() => { setIdle(false); clearTimeout(idleT.current); idleT.current = setTimeout(() => setIdle(true), 3200); }, []);
+  const nativeFull = () => document.fullscreenElement || document.webkitFullscreenElement;
   useEffect(() => {
-    const f = () => setFull(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', f);
-    return () => document.removeEventListener('fullscreenchange', f);
-  }, []);
-  const toggleFull = () => { try { const p = document.fullscreenElement ? document.exitFullscreen() : wrap.current?.requestFullscreen?.(); if (p && p.catch) p.catch(() => {}); } catch { /* ignore */ } };
+    if (!full) { clearTimeout(idleT.current); setIdle(false); return undefined; }
+    const el = wrap.current;
+    try { const p = (el?.requestFullscreen || el?.webkitRequestFullscreen)?.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch { /* iOS: يبقى الغطاء بالـCSS */ }
+    const prevOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const size = () => { setVh(Math.round(window.visualViewport?.height || window.innerHeight)); setVw(Math.round(window.visualViewport?.width || window.innerWidth)); };
+    size(); wake();
+    window.addEventListener('resize', size); window.addEventListener('orientationchange', size); window.visualViewport?.addEventListener('resize', size);
+    const f = () => { if (!nativeFull()) setFull(false); };
+    document.addEventListener('fullscreenchange', f); document.addEventListener('webkitfullscreenchange', f);
+    return () => {
+      document.body.style.overflow = prevOv;
+      window.removeEventListener('resize', size); window.removeEventListener('orientationchange', size); window.visualViewport?.removeEventListener('resize', size);
+      document.removeEventListener('fullscreenchange', f); document.removeEventListener('webkitfullscreenchange', f);
+      try { if (nativeFull()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); } catch { /* ignore */ }
+    };
+  }, [full, wake]);
+  /* القماش يُعاد إنشاؤه عند التبديل، فنرسم الشريحة المخزنة مجدداً */
+  useEffect(() => { draw(cache.current.get(deck + ':' + n)); }, [full]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!full) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setFull(false); else if (e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(n + 1); } else if (e.key === 'PageUp') { e.preventDefault(); go(n - 1); } wake(); };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [full, go, n, wake]);
+  const toggleFull = () => setFull((f) => !f);
+  const onTouchStart = (e) => { const t = e.touches[0]; touch.current = t ? { x: t.clientX, y: t.clientY } : null; };
+  const onTouchEnd = (e) => {
+    const s0 = touch.current; touch.current = null; const t = e.changedTouches[0]; if (!s0 || !t) return;
+    const dx0 = t.clientX - s0.x, dy0 = t.clientY - s0.y;
+    const dx = turned ? dy0 : dx0, dy = turned ? -dx0 : dy0; /* الشريحة المدارة: محورها الأفقي هو رأسي على الشاشة */
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(n + ((rtl ? dx > 0 : dx < 0) ? 1 : -1)); wake(); }
+    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { if (idle) wake(); else { clearTimeout(idleT.current); setIdle(true); } }
+  };
   const block = (e) => e.preventDefault();
 
+  const stageEl = (
+  <div className={'explain explain-stage' + (full ? ' full' : '') + (full && idle ? ' idle' : '') + (turned ? ' turned' : '')} ref={wrap} dir={rtl ? 'rtl' : 'ltr'} style={full && vh ? { height: vh + 'px' } : undefined} onContextMenu={block} onMouseMove={full ? wake : undefined} onTouchStart={full ? onTouchStart : undefined} onTouchEnd={full ? onTouchEnd : undefined}>
+    <div className="explain-view">
+      <canvas ref={canvas} className="explain-canvas" style={turned && vw && vh ? { width: vh + 'px', height: vw + 'px' } : undefined} aria-label={tr(d.title)} onContextMenu={block} />
+      {state === 'loading' && <div className="explain-over"><Spinner /></div>}
+      {state === 'error' && (
+        <div className="explain-over err">
+          <div>{tr('تعذر تحميل الشريحة')}</div>
+          <button type="button" className="btn sm" onClick={() => setTick((t) => t + 1)}>{tr('إعادة المحاولة')}</button>
+        </div>
+      )}
+    </div>
+    <div className="explain-bar">
+      <button type="button" className="btn icon" onClick={prev} disabled={n <= 1} aria-label={tr('السابق')} title={tr('السابق')}><Icon name={rtl ? 'right' : 'left'} size={22} /></button>
+      <div className="explain-mid">
+        <input type="range" min="1" max={d.total} value={n} onChange={(e) => go(+e.target.value)} aria-label={tr('رقم الشريحة')} />
+        <div className="explain-count" dir="ltr">{toAr(n)} / {toAr(d.total)}</div>
+      </div>
+      <button type="button" className="btn icon" onClick={next} disabled={n >= d.total} aria-label={tr('التالي')} title={tr('التالي')}><Icon name={rtl ? 'left' : 'right'} size={22} /></button>
+      {portrait && <button type="button" className="btn icon" onClick={() => setTurnPref(turned ? false : true)} aria-pressed={turned} aria-label={tr('تدوير الشريحة')} title={tr('تدوير الشريحة')}><Icon name="rotate" size={20} /></button>}
+      <button type="button" className="btn icon" onClick={toggleFull} aria-label={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')} title={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')}><Icon name={full ? 'minimize' : 'maximize'} size={20} /></button>
+    </div>
+  </div>
+  );
   return (
     <div className="explain" onContextMenu={block} onDragStart={block} onCopy={block} onCut={block}>
       <Card>
@@ -110,27 +177,7 @@ export default function ExplainScreen() {
             </button>
           ))}
         </div>
-        <div className={'explain-stage' + (full ? ' full' : '')} ref={wrap}>
-          <div className="explain-view">
-            <canvas ref={canvas} className="explain-canvas" aria-label={tr(d.title)} onContextMenu={block} />
-            {state === 'loading' && <div className="explain-over"><Spinner /></div>}
-            {state === 'error' && (
-              <div className="explain-over err">
-                <div>{tr('تعذر تحميل الشريحة')}</div>
-                <button type="button" className="btn sm" onClick={() => setTick((t) => t + 1)}>{tr('إعادة المحاولة')}</button>
-              </div>
-            )}
-          </div>
-          <div className="explain-bar">
-            <button type="button" className="btn icon" onClick={prev} disabled={n <= 1} aria-label={tr('السابق')} title={tr('السابق')}><Icon name={rtl ? 'right' : 'left'} size={22} /></button>
-            <div className="explain-mid">
-              <input type="range" min="1" max={d.total} value={n} onChange={(e) => go(+e.target.value)} aria-label={tr('رقم الشريحة')} />
-              <div className="explain-count" dir="ltr">{toAr(n)} / {toAr(d.total)}</div>
-            </div>
-            <button type="button" className="btn icon" onClick={next} disabled={n >= d.total} aria-label={tr('التالي')} title={tr('التالي')}><Icon name={rtl ? 'left' : 'right'} size={22} /></button>
-            <button type="button" className="btn icon" onClick={toggleFull} aria-label={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')} title={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')}><Icon name={full ? 'minimize' : 'maximize'} size={20} /></button>
-          </div>
-        </div>
+        {full ? createPortal(stageEl, document.body) : stageEl}
         {canDl && (
           <div className="explain-dl">
             {['pdf', 'pptx'].map((k) => (

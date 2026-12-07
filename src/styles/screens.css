@@ -174,15 +174,21 @@ html[dir="rtl"] .tpick-tag { padding: 3px 4px 3px 10px; }
 /* الشرح: عرض الشرائح داخل البرنامج فقط */
 .explain, .explain * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .explain-decks { margin-bottom: 14px; }
-.explain-stage { display: flex; flex-direction: column; gap: 12px; }
-.explain-stage.full { background: #0d1117; padding: 16px; justify-content: center; }
+.explain-stage.full { position: fixed; inset: 0; z-index: 2147483000; width: 100vw; height: 100vh; height: 100dvh; max-width: none; background: #000; display: block; padding: 0; margin: 0; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+.explain-stage.full .explain-view { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; background: #000; }
+.explain-stage.full .explain-canvas { object-fit: contain; }
+.explain-stage.full.turned .explain-canvas { position: absolute; top: 50%; left: 50%; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
+.explain-stage.full .explain-bar { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: 28px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0)); color: #fff; transition: opacity .25s; }
+.explain-stage.full .explain-bar .btn { background: rgba(255,255,255,.16); color: #fff; border-color: transparent; }
+.explain-stage.full.idle .explain-bar { opacity: 0; pointer-events: none; }
+.explain-stage.full.idle { cursor: none; }
+@media (max-height: 480px) { .explain-stage.full .explain-bar { padding-top: 14px; } .explain-stage.full .explain-bar .btn { min-height: 36px; } }
+.explain-stage:not(.full) { display: flex; flex-direction: column; gap: 12px; }
 .explain-view { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--input-bg); border: 1px solid var(--input-border); }
-.explain-stage.full .explain-view { border: 0; max-height: calc(100vh - 110px); margin-inline: auto; width: min(100%, calc((100vh - 110px) * 16 / 9)); }
 .explain-canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
 .explain-over { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; background: rgba(255,255,255,.35); }
 .explain-over.err { background: var(--input-bg); }
 .explain-bar { display: flex; align-items: center; gap: 8px; }
-.explain-stage.full .explain-bar { color: #fff; }
 .explain-mid { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .explain-mid input[type=range] { width: 100%; }
 .explain-count { text-align: center; font-size: 13px; font-weight: 700; }
