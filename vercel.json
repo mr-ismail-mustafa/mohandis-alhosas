@@ -11,6 +11,10 @@
   "functions": {
     "api/generate.js": {
       "maxDuration": 60
+    },
+    "api/slide.js": {
+      "maxDuration": 15,
+      "includeFiles": "api/_slides/**"
     }
   }
 }

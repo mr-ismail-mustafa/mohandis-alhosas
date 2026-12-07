@@ -156,5 +156,18 @@ const EN = {
   'نمط المرحلة': 'Phase mode', 'الاثنان معاً': 'Both',
   'اختر محفزاً (أو اتركها للذكاء الاصطناعي)': 'Choose a trigger (or leave it to the AI)',
   'كل الأقسام': 'All sections',
+  'الشرح': 'Explanation',
+  'شرائح المحفزات وشرح الدورة، للعرض داخل البرنامج فقط': 'Trigger slides and the course explanation, view-only inside the app',
+  'محفزات الانتباه (حضوري وأونلاين)': 'Attention Triggers (In person and Online)',
+  'شرح دورة هندسة الانتباه': 'Attention Engineering Course',
+  'تعذر تحميل الشريحة': 'Could not load the slide',
+  'إعادة المحاولة': 'Try again',
+  'السابق': 'Previous',
+  'التالي': 'Next',
+  'رقم الشريحة': 'Slide number',
+  'إنهاء ملء الشاشة': 'Exit full screen',
+  'ملء الشاشة': 'Full screen',
+  'الشرائح للعرض داخل البرنامج فقط، ولا يمكن تنزيلها أو طباعتها.': 'Slides are view-only inside the app and cannot be downloaded or printed.',
+  'الشرائح بالعربية.': 'The slides are in Arabic.',
 };
 export default EN;

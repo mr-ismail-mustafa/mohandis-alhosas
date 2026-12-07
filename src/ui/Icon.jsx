@@ -4,7 +4,7 @@ import {
   Settings, Upload, Sparkles, Clock, Printer, Copy, Save, RefreshCw, Check, ChevronDown, LogOut,
   Crown, Sun, Moon, Play, Target, KeyRound, Lock, Trash2, FileText, ArrowRight, ShieldCheck,
   UserPlus, LogIn, Hourglass, X, Pause, CircleCheck, CircleX, ScrollText, Mail, User, Info,
-  TriangleAlert, Image as ImageIcon, School, Video, ChartColumn, MessageCircle, PenLine, Camera, Timer, Trophy, FileType, Cpu, Palette, GraduationCap, BookOpen, EyeOff, Globe, FolderOpen, Download,
+  TriangleAlert, Image as ImageIcon, School, Video, ChartColumn, MessageCircle, PenLine, Camera, Timer, Trophy, FileType, Cpu, Palette, GraduationCap, BookOpen, EyeOff, Globe, FolderOpen, Download, ChevronLeft, ChevronRight, Maximize, Minimize,
 } from 'lucide-react';
 
 /** Single icon registry: the whole app refers to icons by name, never by emoji. */
@@ -19,7 +19,7 @@ export const ICONS = {
   close: X, pause: Pause, ok: CircleCheck, fail: CircleX, log: ScrollText, mail: Mail, user: User,
   info: Info, warn: TriangleAlert, image: ImageIcon, pdf: FileType, cpu: Cpu, palette: Palette,
   school: School, video: Video, chart: ChartColumn, chat: MessageCircle, pen: PenLine, camera: Camera, timer: Timer, trophy: Trophy,
-  grad: GraduationCap, book: BookOpen, eye: Eye, eyeoff: EyeOff, globe: Globe, folderOpen: FolderOpen, download: Download,
+  grad: GraduationCap, book: BookOpen, eye: Eye, eyeoff: EyeOff, globe: Globe, folderOpen: FolderOpen, download: Download, left: ChevronLeft, right: ChevronRight, maximize: Maximize, minimize: Minimize,
 };
 
 export default function Icon({ name, size = 20, strokeWidth = 1.8, className = '', ...rest }) {

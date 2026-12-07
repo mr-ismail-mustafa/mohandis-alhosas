@@ -5,12 +5,14 @@ import AuthScreen from './screens/AuthScreen.jsx';
 import PlannerScreen from './screens/PlannerScreen.jsx';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import TeachersScreen from './screens/TeachersScreen.jsx';
+import ExplainScreen from './screens/ExplainScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import { Glows, Spinner } from './ui/index.jsx';
 import { tr, useLang } from './lib/i18n.jsx';
 
 const TITLES = {
   create: ['مهندس الحصص', 'اكتب الدرس واحصل على خطة حصة مهندَسة بالمحفزات السبعة'],
+  explain: ['الشرح', 'شرائح المحفزات وشرح الدورة، للعرض داخل البرنامج فقط'],
   history: ['المحفوظات', 'آخر ١٠ خطط حفظتها على هذا الجهاز'],
   users: ['المعلمون', 'الطلبات والحسابات وسجل النشاط'],
   settings: ['الإعدادات', 'الحساب والخيارات المتقدمة'],
@@ -28,6 +30,7 @@ function Inner() {
   return (
     <AppShell route={r} onNavigate={setRoute} title={title} subtitle={subtitle}>
       <div hidden={r !== 'create'}><PlannerScreen loadedPlan={loaded} /></div>
+      {r === 'explain' && <ExplainScreen />}
       {r === 'history' && <HistoryScreen onPick={(p) => { setLoaded({ plan: p, n: Date.now() }); setRoute('create'); }} />}
       {r === 'users' && <TeachersScreen />}
       {r === 'settings' && <SettingsScreen />}

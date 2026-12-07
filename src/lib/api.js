@@ -28,3 +28,11 @@ export async function generateRemote({ token, model, parts }) {
     return await r.json();
   } finally { clearTimeout(t); }
 }
+
+// Slides (login-protected, no public file URLs): POST /api/slide {token, deck, n} -> image/jpeg
+export async function fetchSlide({ token, deck, n, signal }) {
+  const r = await fetch(`${API_BASE}/api/slide`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, deck, n }), signal });
+  if (r.status === 401) { const e = new Error('unauthorized'); e.code = 'unauthorized'; throw e; }
+  if (!r.ok || !(r.headers.get('content-type') || '').startsWith('image/')) { const e = new Error('failed'); e.code = 'failed'; throw e; }
+  return r.blob();
+}

@@ -6,6 +6,7 @@ import { tr, useLang } from '../lib/i18n.jsx';
 
 export const NAV = [
   { id: 'create', icon: 'create', label: 'إنشاء' },
+  { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
   { id: 'settings', icon: 'settings', label: 'الإعدادات' },

@@ -12,3 +12,4 @@
   .plan-body tr { page-break-inside: avoid; }
   [hidden] { display: none !important; }
 }
+@media print { .explain { display: none !important; } }
