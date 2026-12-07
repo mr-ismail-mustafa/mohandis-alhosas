@@ -15,6 +15,10 @@
     "api/slide.js": {
       "maxDuration": 15,
       "includeFiles": "api/_slides/**"
+    },
+    "api/download.js": {
+      "maxDuration": 30,
+      "includeFiles": "api/_files/**"
     }
   }
 }

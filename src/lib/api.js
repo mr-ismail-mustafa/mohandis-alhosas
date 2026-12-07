@@ -36,3 +36,22 @@ export async function fetchSlide({ token, deck, n, signal }) {
   if (!r.ok || !(r.headers.get('content-type') || '').startsWith('image/')) { const e = new Error('failed'); e.code = 'failed'; throw e; }
   return r.blob();
 }
+
+// Downloads (server enforces the admin grant: 403 without it). Chunked to stay under the serverless response limit.
+export async function downloadDeckFile({ token, deck, kind, onProgress }) {
+  const call = (body) => fetch(`${API_BASE}/api/download`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, deck, kind, ...body }) });
+  const r = await call({});
+  if (r.status === 403) { const e = new Error('forbidden'); e.code = 'forbidden'; throw e; }
+  if (r.status === 401) { const e = new Error('unauthorized'); e.code = 'unauthorized'; throw e; }
+  const info = await r.json().catch(() => ({}));
+  if (!r.ok || !info.ok) { const e = new Error('failed'); e.code = 'failed'; throw e; }
+  const parts = [];
+  for (let p = 0; p < info.parts; p++) {
+    const c = await call({ part: p });
+    if (c.status === 403) { const e = new Error('forbidden'); e.code = 'forbidden'; throw e; }
+    if (!c.ok) { const e = new Error('failed'); e.code = 'failed'; throw e; }
+    parts.push(await c.arrayBuffer());
+    if (onProgress) onProgress((p + 1) / info.parts);
+  }
+  return { blob: new Blob(parts), name: info.name };
+}

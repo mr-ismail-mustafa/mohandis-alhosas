@@ -19,6 +19,8 @@ function normSchool(v) { return String(v || '').trim().slice(0, MAX_SCHOOL); }
 function validStage(v) { return STAGES.includes(v); }
 function validSection(v) { return SECTIONS.includes(v); }
 /* الحقول التعريفية تظهر للمسؤول فقط؛ المستخدمون القدامى بدونها يعرضون «غير محدد» في الواجهة */
+/* تنزيل ملفات الشرح: المسؤول دائماً، والمعلم فقط بمنحة صريحة من المسؤول */
+function canDl(u) { return !!u && (u.role === 'admin' || u.canDownload === true); }
 function pubInfo(u) { return { school: u.school || '', stage: u.stage || '', section: u.section || '' }; }
 
 function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest('hex'); }
@@ -138,7 +140,7 @@ async function handle(store, d, ctx) {
     limiter.reset('login:' + email);
     const s = await makeSession(store, u);
     await store.addLog(u.name, '', 'دخول');
-    return { ok: true, token: s.token, role: u.role, name: u.name, expiresAt: s.expiresAt };
+    return { ok: true, token: s.token, role: u.role, name: u.name, canDownload: canDl(u), expiresAt: s.expiresAt };
   }
 
   if (a === 'logout') {
@@ -149,7 +151,7 @@ async function handle(store, d, ctx) {
   if (a === 'me') {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
-    return { ok: true, role: u.role, name: u.name, email: u.email };
+    return { ok: true, role: u.role, name: u.name, email: u.email, canDownload: canDl(u) };
   }
 
   if (a === 'forgot') {
@@ -216,7 +218,7 @@ async function handle(store, d, ctx) {
   }
   if (a === 'teachers') {
     const users = await store.listUsers({ role: 'teacher' });
-    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), resetRequested: !!u.resetRequestedAt, resetApproved: !!u.resetApprovedAt, createdAt: String(u.createdAt) })) };
+    return { ok: true, allRevoked: users.length > 0 && !users.some(u => u.status === 'active'), users: users.map(u => ({ name: u.name, email: u.email, status: u.status, ...pubInfo(u), canDownload: u.canDownload === true, resetRequested: !!u.resetRequestedAt, resetApproved: !!u.resetApprovedAt, createdAt: String(u.createdAt) })) };
   }
   if (a === 'revoke' || a === 'activate') {
     const email = normEmail(d.email);
@@ -226,6 +228,14 @@ async function handle(store, d, ctx) {
     await store.updateUser(email, { status: st });
     if (st === 'revoked') await store.deleteUserSessions(email);
     await store.addLog('المسؤول', '', (st === 'revoked' ? 'إيقاف حساب: ' : 'تفعيل حساب: ') + u.name);
+    return { ok: true };
+  }
+  if (a === 'setDownload') {
+    const email = normEmail(d.email);
+    const u = await store.findUserByEmail(email);
+    if (!u || u.role !== 'teacher' || typeof d.allow !== 'boolean') return { ok: false, error: 'not_found' };
+    await store.updateUser(email, { canDownload: d.allow });
+    await store.addLog('المسؤول', '', (d.allow ? 'السماح بتنزيل ملفات الشرح: ' : 'منع تنزيل ملفات الشرح: ') + u.name);
     return { ok: true };
   }
   if (a === 'revokeAll') {
@@ -274,4 +284,4 @@ async function handle(store, d, ctx) {
   return { ok: false, error: 'unknown_action' };
 }
 
-module.exports = { handle, ensureAdmin, tokenAuth, userByToken, makeLimiter, _resetSeedForTests };
+module.exports = { canDl, handle, ensureAdmin, tokenAuth, userByToken, makeLimiter, _resetSeedForTests };

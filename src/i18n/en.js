@@ -169,5 +169,14 @@ const EN = {
   'ملء الشاشة': 'Full screen',
   'الشرائح للعرض داخل البرنامج فقط، ولا يمكن تنزيلها أو طباعتها.': 'Slides are view-only inside the app and cannot be downloaded or printed.',
   'الشرائح بالعربية.': 'The slides are in Arabic.',
+  'لا تملك صلاحية التنزيل': 'You do not have download permission',
+  'تعذر تنزيل الملف': 'Could not download the file',
+  'جارٍ التنزيل…': 'Downloading…',
+  'تنزيل': 'Download',
+  'التنزيل متاح لك بإذن من المسؤول.': 'Download is available to you with the admin permission.',
+  'مُنع تنزيل الشرح': 'Explanation download turned off',
+  'سُمح بتنزيل الشرح': 'Explanation download turned on',
+  'منع التنزيل': 'Block download',
+  'السماح بالتنزيل': 'Allow download',
 };
 export default EN;

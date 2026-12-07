@@ -189,3 +189,5 @@ html[dir="rtl"] .tpick-tag { padding: 3px 4px 3px 10px; }
 .explain-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; flex-wrap: wrap; }
 .explain-decks .chip.on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold-ink); }
 @media print { .explain { display: none !important; } }
+.explain-dl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.explain-err { color: var(--danger, #c0392b); margin: 8px 0 0; }

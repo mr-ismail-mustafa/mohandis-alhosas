@@ -44,8 +44,8 @@ export default function TeachersScreen() {
   useEffect(() => { loadPending(); loadTeachers(); }, [loadPending, loadTeachers]);
   useEffect(() => { if (tab === 'logs') loadLogs(); }, [tab, loadLogs]);
 
-  const act = async (action, email, okMsg) => {
-    const r = await call({ action, email });
+  const act = async (action, email, okMsg, extra) => {
+    const r = await call({ action, email, ...(extra || {}) });
     if (r?.ok) { toast(okMsg); loadPending(); loadTeachers(); } else if (r) toast(tr('تعذر تنفيذ الإجراء'), true);
   };
   const bulk = async (action, okMsg) => {
@@ -163,6 +163,9 @@ export default function TeachersScreen() {
                                 <div className="ic-chip"><Icon name="user" size={19} /></div>
                                 <div className="grow t-main"><b>{u.name}</b> {u.status === 'revoked' && <Badge tone="danger" icon="pause">{tr('موقوف')}</Badge>} {u.status === 'rejected' && <Badge tone="danger" icon="close">{tr('مرفوض')}</Badge>} {u.status === 'pending' && <Badge icon="hourglass">{tr('بانتظار الموافقة')}</Badge>} {u.resetRequested && <Badge tone="danger" icon="key">{tr('طلب نسيان كلمة المرور')}</Badge>}<div className="muted tiny t-email" dir="ltr">{u.email}</div></div>
                                 <Button size="sm" icon="key" className="btn-icon" aria-label={tr('تغيير كلمة المرور')} onClick={() => { setPwFor(pwFor === u.email ? null : u.email); setNewPw(''); }} />
+                                {u.status === 'active' && (u.canDownload
+                                  ? <Button size="sm" variant="primary" icon="download" onClick={() => act('setDownload', u.email, tr('مُنع تنزيل الشرح'), { allow: false })}>{tr('منع التنزيل')}</Button>
+                                  : <Button size="sm" icon="download" onClick={() => act('setDownload', u.email, tr('سُمح بتنزيل الشرح'), { allow: true })}>{tr('السماح بالتنزيل')}</Button>)}
                                 {(u.status === 'revoked' || u.status === 'rejected')
                                   ? <Button size="sm" variant="primary" icon="play" onClick={() => act('activate', u.email, tr('تم التفعيل'))}>{tr('تفعيل')}</Button>
                                   : u.status === 'pending' ? null

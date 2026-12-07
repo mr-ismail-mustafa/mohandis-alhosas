@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs",
-    "test": "node test/run-tests.cjs && node --test test/slide.test.cjs"
+    "test": "node test/run-tests.cjs && node --test test/slide.test.cjs test/download.test.cjs test/grant.test.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

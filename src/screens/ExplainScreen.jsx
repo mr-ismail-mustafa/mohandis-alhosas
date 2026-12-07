@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Card, Spinner } from '../ui/index.jsx';
+import { Button, Card, Spinner } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
-import { fetchSlide } from '../lib/api.js';
+import { auth, fetchSlide, downloadDeckFile } from '../lib/api.js';
 import { useSession } from '../state/session.jsx';
 import { toAr } from '../lib/constants.js';
 import { tr, useLang } from '../lib/i18n.jsx';
@@ -15,6 +15,9 @@ export const DECKS = [
 export default function ExplainScreen() {
   const { lang } = useLang();
   const { session, logout } = useSession();
+  const [canDl, setCanDl] = useState(!!session.canDownload);
+  const [dl, setDl] = useState(null);
+  const [dlErr, setDlErr] = useState('');
   const rtl = lang !== 'en';
   const [deck, setDeck] = useState(DECKS[0].id);
   const [pos, setPos] = useState({ triggers: 1, lecture: 1 });
@@ -52,6 +55,27 @@ export default function ExplainScreen() {
       for (const k of [n + 1, n + 2]) if (k <= total) load(deck, k).catch(() => {});
     }).catch((e) => { if (id !== reqId.current) return; if (e.code === 'unauthorized') { logout(); return; } setState('error'); });
   }, [deck, n, tick, load, logout]);
+
+  /* الزر يظهر فقط بمنحة المسؤول؛ نتحقق من الخادم عند فتح القسم، والخادم يرفض بـ ٤٠٣ بدونها */
+  useEffect(() => {
+    let off = false;
+    auth({ action: 'me', token: session.token }).then((r) => { if (!off && r?.ok) setCanDl(r.canDownload === true); }).catch(() => {});
+    return () => { off = true; };
+  }, [session.token]);
+  const download = async (kind) => {
+    if (dl) return;
+    setDl({ kind, p: 0 }); setDlErr('');
+    try {
+      const { blob, name } = await downloadDeckFile({ token: session.token, deck, kind, onProgress: (p) => setDl({ kind, p }) });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) {
+      if (e.code === 'unauthorized') { logout(); return; }
+      if (e.code === 'forbidden') setCanDl(false);
+      setDlErr(e.code === 'forbidden' ? tr('لا تملك صلاحية التنزيل') : tr('تعذر تنزيل الملف'));
+    } finally { setDl(null); }
+  };
 
   const go = useCallback((k) => setPos((p) => ({ ...p, [deck]: Math.max(1, Math.min(d.total, k)) })), [deck, d.total]);
   const next = () => go(n + 1); const prev = () => go(n - 1);
@@ -107,7 +131,17 @@ export default function ExplainScreen() {
             <button type="button" className="btn icon" onClick={toggleFull} aria-label={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')} title={full ? tr('إنهاء ملء الشاشة') : tr('ملء الشاشة')}><Icon name={full ? 'minimize' : 'maximize'} size={20} /></button>
           </div>
         </div>
-        <p className="muted tiny explain-note"><Icon name="lock" size={14} /> {tr('الشرائح للعرض داخل البرنامج فقط، ولا يمكن تنزيلها أو طباعتها.')} {lang === 'en' ? tr('الشرائح بالعربية.') : ''}</p>
+        {canDl && (
+          <div className="explain-dl">
+            {['pdf', 'pptx'].map((k) => (
+              <Button key={k} size="sm" icon="download" disabled={!!dl} onClick={() => download(k)}>
+                {dl?.kind === k ? tr('جارٍ التنزيل…') + ' ' + toAr(Math.round(dl.p * 100)) + '٪' : tr('تنزيل') + ' ' + (k === 'pdf' ? 'PDF' : 'PPTX')}
+              </Button>
+            ))}
+          </div>
+        )}
+        {dlErr && <p className="explain-err tiny" role="alert">{dlErr}</p>}
+        <p className="muted tiny explain-note"><Icon name="lock" size={14} /> {canDl ? tr('التنزيل متاح لك بإذن من المسؤول.') : tr('الشرائح للعرض داخل البرنامج فقط، ولا يمكن تنزيلها أو طباعتها.')} {lang === 'en' ? tr('الشرائح بالعربية.') : ''}</p>
       </Card>
     </div>
   );

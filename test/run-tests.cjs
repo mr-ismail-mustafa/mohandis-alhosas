@@ -120,7 +120,7 @@ var suiteA = (async () => {
   // دخول بعد القبول
   const t1 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
   check('teacher login after approval', { ok: t1.ok, role: t1.role, name: t1.name }, { ok: true, role: 'teacher', name: 'أ. سارة' });
-  check('me with token', await A({ action: 'me', token: t1.token }), { ok: true, role: 'teacher', name: 'أ. سارة', email: 'sara@school.sa' });
+  check('me with token', await A({ action: 'me', token: t1.token }), { ok: true, role: 'teacher', name: 'أ. سارة', email: 'sara@school.sa', canDownload: false });
   check('me bad token', await A({ action: 'me', token: 'nope' }), { ok: false, error: 'unauthorized' });
 
   // معلم ليس مسؤولاً لا يصل لوحة المسؤول
