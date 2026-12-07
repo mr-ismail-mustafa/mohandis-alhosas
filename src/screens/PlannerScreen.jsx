@@ -5,7 +5,7 @@ import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remote
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
-import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Notice, Empty } from '../ui/index.jsx';
+import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Empty } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
@@ -185,7 +185,6 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
-          <Notice icon="lock"><b>{tr('تنبيه الخصوصية:')}</b> {tr('التوليد عبر Gemini يرسل ما تدخله إلى خوادم Google. لا ترفع بيانات طلاب أو معلومات شخصية.')}</Notice>
           <Field label={tr('أو الصق نص الدرس أو أهدافه')}><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder={tr('الصق هنا نص الدرس من دليل المعلم…')} /></Field>
         </Card>
 
