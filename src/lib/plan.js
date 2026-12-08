@@ -119,7 +119,9 @@ export async function prepareFile(file) {
 export function remoteError(r) {
   const e = r && r.error;
   if (e === 'unauthorized' || e === 'forbidden' || e === 'revoked') return tr('انتهت صلاحية دخولك — أعد تسجيل الدخول');
-  if (e === 'rate_limited' || e === 'quota') return tr('وصلت الحد المؤقت لهذا النموذج — جرّب نموذجاً آخر من القائمة أو انتظر دقيقة');
+  if (e === 'rate_limited') return tr('النماذج المجانية وصلت حدّها المؤقت — انتظر دقيقة ثم أعد المحاولة');
+  if (e === 'quota') return tr('خدمة الذكاء الاصطناعي رفضت المفتاح — راجع المسؤول');
+  if (e === 'busy') return tr('النماذج مزدحمة الآن بسبب الضغط على الخدمة — انتظر دقيقة ثم أعد المحاولة');
   if (e === 'model_unavailable') return tr('النموذج غير متاح حالياً — اختر نموذجاً آخر');
   return tr('تعذر التوليد من الخدمة — حاول مرة أخرى أو استخدم القالب السريع');
 }

@@ -234,6 +234,15 @@ suiteA.then(async () => {
   check('chain exhausted 404 -> model_unavailable', await G({ token: TT, parts }, all404), { ok: false, error: 'model_unavailable' });
   const all403 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 403 })));
   check('chain exhausted 403 -> quota', await G({ token: TT, parts }, all403), { ok: false, error: 'quota' });
+  const all503 = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, status: 503 })));
+  check('chain exhausted 503 -> busy', await G({ token: TT, parts }, all503), { ok: false, error: 'busy' });
+  const allAbort = mockFetch(['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'].map(m => ({ model: m, throwAbort: true })));
+  check('chain all timeouts -> busy', await G({ token: TT, parts }, allAbort), { ok: false, error: 'busy' });
+  const mixed = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 429 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 429 }, { model: 'gemini-4-hydrogen', status: 503 }]);
+  check('majority 503 beats 429 -> busy', await G({ token: TT, parts }, mixed), { ok: false, error: 'busy' });
+  const oneOk = mockFetch([{ model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', throwAbort: true }, { model: 'gemini-3.8-flash', status: 200, text: 'نجح' }]);
+  const okBusy = await G({ token: TT, parts }, oneOk);
+  check('busy then success still returns plan', { ok: okBusy.ok, model: okBusy.model, text: okBusy.text }, { ok: true, model: 'gemini-3.8-flash', text: 'نجح' });
 
   // معلم موقوف لا يولّد (جلسته ميتة أصلاً)
   await auth.handle(s, { action: 'revoke', token: AT, email: 'n@s.sa' }, ctx);
