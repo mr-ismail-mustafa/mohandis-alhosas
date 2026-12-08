@@ -2,7 +2,7 @@
  * mohandis server-side Gemini generation — auth + model fallback chain.
  * Contract: POST /api/generate {code, model?, parts[]}
  *   → {ok:true, text, model, fellBack?:true}
- *   → {ok:false, error:'unauthorized'|'revoked'|'all_revoked'|'invalid_input'|'not_configured'|'rate_limited'|'quota'|'model_unavailable'}
+ *   → {ok:false, error:'unauthorized'|'revoked'|'all_revoked'|'invalid_input'|'not_configured'|'rate_limited'|'quota'|'busy'|'model_unavailable'}
  * The model chain defaults below are adjusted from the AI Studio free-tier report; GEMINI_MODELS (comma-separated) overrides without a redeploy.
  */
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
@@ -27,7 +27,9 @@ function classify(status, err) {
   if (status === 429) return 'rate_limited';
   if (status === 403) return 'quota';
   if (status === 404 || status === 400) return 'model_unavailable';
-  if (err && err.name === 'AbortError') return 'rate_limited';
+  /* ضغط Google المؤقت (503/502/500) أو تعليق الطلب حتى انتهاء المهلة: الخدمة مزدحمة، وليست حصة منتهية */
+  if (status === 500 || status === 502 || status === 503) return 'busy';
+  if (err && err.name === 'AbortError') return 'busy';
   return 'model_unavailable';
 }
 
@@ -72,7 +74,7 @@ async function handle(store, fetchImpl, key, d, resolveAuth) {
   const chain = models();
   const order = d.model && chain.includes(d.model) ? [d.model, ...chain.filter(m => m !== d.model)] : chain;
   const t0 = Date.now();
-  let saw429 = false, sawQuota = false, lastErr = 'model_unavailable';
+  const counts = {};
   for (const m of order) {
     if (Date.now() - t0 > DEADLINE_MS) break;
     try {
@@ -83,12 +85,14 @@ async function handle(store, fetchImpl, key, d, resolveAuth) {
       return res;
     } catch (e) {
       const c = classify(e.status, e);
-      if (c === 'rate_limited') saw429 = true;
-      if (c === 'quota') sawQuota = true;
-      lastErr = c;
+      counts[c] = (counts[c] || 0) + 1;
     }
   }
-  return { ok: false, error: saw429 ? 'rate_limited' : (sawQuota ? 'quota' : lastErr) };
+  /* نظهر للمعلم السبب الأكثر تكراراً، وعند التعادل نقدّم الأدق وصفاً: حد الحصة ثم رفض المفتاح ثم الازدحام */
+  const finalErr = ['rate_limited', 'quota', 'busy', 'model_unavailable']
+    .reduce((best, k) => ((counts[k] || 0) > (counts[best] || 0) ? k : best), 'model_unavailable');
+  try { await store.addLog(name, '', 'تعذر توليد الخطة — السبب: ' + finalErr); } catch (e) { /* فشل السجل لا يغيّر الرد */ }
+  return { ok: false, error: finalErr };
 }
 
 module.exports = { handle, modelsResponse, models };
