@@ -1,17 +1,85 @@
 /*
- * mohandis server-side Gemini generation — auth + model fallback chain.
+ * mohandis server-side AI generation — auth + multi-provider fallback chain.
  * Contract: POST /api/generate {code, model?, parts[]}
- *   → {ok:true, text, model, fellBack?:true}
+ *   → {ok:true, text, model, provider, fellBack?:true}
  *   → {ok:false, error:'unauthorized'|'revoked'|'all_revoked'|'invalid_input'|'not_configured'|'rate_limited'|'quota'|'busy'|'model_unavailable'}
- * The model chain defaults below are adjusted from the AI Studio free-tier report; GEMINI_MODELS (comma-separated) overrides without a redeploy.
+ *
+ * Provider order: PROVIDER_ORDER env (comma-separated) overrides the default
+ * ['groq','gemini','openrouter'] — Groq first (fastest, paid tier available),
+ * then Google AI Studio, then OpenRouter. A provider without its API key env
+ * is skipped; if none are configured → not_configured.
+ * Text vs photo lessons: parts with inlineData route to each provider's
+ * vision models (*_VISION_MODELS envs), everything else to its text models
+ * (GEMINI_MODELS / GROQ_MODELS / OPENROUTER_MODELS, comma-separated).
+ * A provider that fails twice in a row is skipped for BREAKER_MS (per warm
+ * instance) so a congested provider costs one fast attempt, not a long hang.
  */
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
 const PER_ATTEMPT_MS = 20000;
 const DEADLINE_MS = 45000; // stop starting new attempts before Vercel's 60s cap
+const BREAKER_MS = 60000;
+const BREAKER_TRIP = 2;
+
+const PROVIDERS = {
+  groq: {
+    kind: 'openai', base: 'https://api.groq.com/openai/v1',
+    keyEnv: 'GROQ_API_KEY', textEnv: 'GROQ_MODELS', textDefault: ['openai/gpt-oss-120b'],
+    visionEnv: 'GROQ_VISION_MODELS', visionDefault: ['qwen/qwen3.8-27b'],
+  },
+  gemini: { kind: 'gemini', keyEnv: null, textEnv: 'GEMINI_MODELS', textDefault: DEFAULT_MODELS, visionEnv: null, visionDefault: null },
+  openrouter: {
+    kind: 'openai', base: 'https://openrouter.ai/api/v1',
+    keyEnv: 'OPENROUTER_API_KEY', textEnv: 'OPENROUTER_MODELS', textDefault: ['google/gemma-4-31b-it:free'],
+    visionEnv: 'OPENROUTER_VISION_MODELS', visionDefault: ['google/gemma-4-31b-it:free'],
+  },
+};
+const DEFAULT_ORDER = ['groq', 'gemini', 'openrouter'];
+
+/* مفتّاح القاطع لكل مزود (ذاكرة النسخة الدافئة فقط): فشلان متتاليان = تخطٍّ لدقيقة */
+const breaker = {};
+
+function envList(name) {
+  return (process.env[name] || '').split(',').map(s => s.trim()).filter(Boolean);
+}
+
+function order() {
+  const env = envList('PROVIDER_ORDER').filter(p => PROVIDERS[p]);
+  return env.length ? env : DEFAULT_ORDER;
+}
 
 function models() {
-  const env = (process.env.GEMINI_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
+  const env = envList('GEMINI_MODELS');
   return env.length ? env : DEFAULT_MODELS;
+}
+
+function providerChain(hasImage, geminiKey) {
+  const chain = [];
+  for (const id of order()) {
+    const def = PROVIDERS[id];
+    const key = def.kind === 'gemini' ? geminiKey : (process.env[def.keyEnv] || '');
+    if (!key) continue;
+    let list;
+    if (def.kind === 'gemini') list = models();
+    else {
+      const env = envList(hasImage ? def.visionEnv : def.textEnv);
+      list = env.length ? env : (hasImage ? def.visionDefault : def.textDefault);
+    }
+    if (list.length) chain.push({ id, def, key, models: list });
+  }
+  return chain;
+}
+
+function breakerOpen(id) {
+  const b = breaker[id];
+  return !!(b && b.skipUntil && b.skipUntil > Date.now());
+}
+function breakerFail(id) {
+  const b = breaker[id] || (breaker[id] = { count: 0, skipUntil: 0 });
+  b.count += 1;
+  if (b.count >= BREAKER_TRIP) { b.skipUntil = Date.now() + BREAKER_MS; b.count = 0; }
+}
+function breakerOk(id) {
+  if (breaker[id]) { breaker[id].count = 0; breaker[id].skipUntil = 0; }
 }
 
 function label(id) {
@@ -27,7 +95,7 @@ function classify(status, err) {
   if (status === 429) return 'rate_limited';
   if (status === 403) return 'quota';
   if (status === 404 || status === 400) return 'model_unavailable';
-  /* ضغط Google المؤقت (503/502/500) أو تعليق الطلب حتى انتهاء المهلة: الخدمة مزدحمة، وليست حصة منتهية */
+  /* ضغط المزود المؤقت (503/502/500) أو تعليق الطلب حتى انتهاء المهلة: الخدمة مزدحمة، وليست حصة منتهية */
   if (status === 500 || status === 502 || status === 503) return 'busy';
   if (err && err.name === 'AbortError') return 'busy';
   return 'model_unavailable';
@@ -52,6 +120,27 @@ async function callGemini(fetchImpl, key, model, parts) {
   } finally { clearTimeout(t); }
 }
 
+async function callOpenAI(fetchImpl, base, key, model, parts) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), PER_ATTEMPT_MS);
+  try {
+    const content = parts.map(p => p.text
+      ? { type: 'text', text: p.text }
+      : { type: 'image_url', image_url: { url: 'data:' + p.inlineData.mimeType + ';base64,' + p.inlineData.data } });
+    const r = await fetchImpl(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content }], temperature: 0.75, max_completion_tokens: 8192 }),
+      signal: ctrl.signal,
+    });
+    if (!r.ok) { const e = new Error('http_' + r.status); e.status = r.status; throw e; }
+    const j = await r.json();
+    const out = ((((j.choices || [])[0] || {}).message) || {}).content || '';
+    if (!out.trim()) { const e = new Error('empty'); e.status = 0; throw e; }
+    return out;
+  } finally { clearTimeout(t); }
+}
+
 async function codeAuth(store, d) {
   /* نفس منطق الدخول: الرمز يُتحقق كما في enter */
   if (!d.code) return { ok: false, error: 'unauthorized' };
@@ -64,28 +153,45 @@ async function codeAuth(store, d) {
   return { name: f.name };
 }
 
-async function handle(store, fetchImpl, key, d, resolveAuth) {
+async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
   const auth = await (resolveAuth || codeAuth)(store, d);
   if (auth.ok === false) return auth;
   const name = auth.name;
   if (!Array.isArray(d.parts) || !d.parts.length) return { ok: false, error: 'invalid_input' };
-  if (!key) return { ok: false, error: 'not_configured' };
 
-  const chain = models();
-  const order = d.model && chain.includes(d.model) ? [d.model, ...chain.filter(m => m !== d.model)] : chain;
+  const hasImage = d.parts.some(p => p && p.inlineData && p.inlineData.data);
+  const chain = providerChain(hasImage, geminiKey);
+  if (!chain.length) return { ok: false, error: 'not_configured' };
+
+  /* تفضيل المعلم لنموذج Gemini معيّن يتقدم داخل سلسلة Gemini فقط */
+  for (const p of chain) {
+    if (p.def.kind === 'gemini' && d.model && p.models.includes(d.model)) {
+      p.models = [d.model, ...p.models.filter(m => m !== d.model)];
+    }
+  }
+
   const t0 = Date.now();
   const counts = {};
-  for (const m of order) {
-    if (Date.now() - t0 > DEADLINE_MS) break;
-    try {
-      const text = await callGemini(fetchImpl, key, m, d.parts);
-      await store.addLog(name, '', 'توليد خطة بالذكاء الاصطناعي — ' + m);
-      const res = { ok: true, text, model: m };
-      if (d.model && m !== d.model) res.fellBack = true;
-      return res;
-    } catch (e) {
-      const c = classify(e.status, e);
-      counts[c] = (counts[c] || 0) + 1;
+  let served = null;
+  /* القاطع يعيد الترتيب فقط ولا يحجب الكل: إن كان كل المزودين متعثرين نحاولهم جميعاً */
+  const active = chain.filter(p => !breakerOpen(p.id));
+  for (const p of (active.length ? active : chain)) {
+    for (const m of p.models) {
+      if (Date.now() - t0 > DEADLINE_MS) break;
+      try {
+        const text = p.def.kind === 'gemini'
+          ? await callGemini(fetchImpl, p.key, m, d.parts)
+          : await callOpenAI(fetchImpl, p.def.base, p.key, m, d.parts);
+        breakerOk(p.id);
+        await store.addLog(name, '', 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m);
+        served = { ok: true, text, model: m, provider: p.id };
+        if (d.model && m !== d.model) served.fellBack = true;
+        return served;
+      } catch (e) {
+        breakerFail(p.id);
+        const c = classify(e.status, e);
+        counts[c] = (counts[c] || 0) + 1;
+      }
     }
   }
   /* نظهر للمعلم السبب الأكثر تكراراً، وعند التعادل نقدّم الأدق وصفاً: حد الحصة ثم رفض المفتاح ثم الازدحام */
@@ -95,4 +201,6 @@ async function handle(store, fetchImpl, key, d, resolveAuth) {
   return { ok: false, error: finalErr };
 }
 
-module.exports = { handle, modelsResponse, models };
+function _resetBreakerForTests() { for (const k of Object.keys(breaker)) delete breaker[k]; }
+
+module.exports = { handle, modelsResponse, models, _resetBreakerForTests };

@@ -44,10 +44,12 @@ function mockFetch(behavior) {
   const calls = [];
   const fn = async (url, opts) => {
     calls.push(url);
-    const m = behavior.find(b => url.includes(b.model));
+    const body = opts && opts.body ? String(opts.body) : '';
+    const m = behavior.find(b => url.includes(b.model) || body.includes('"' + b.model + '"'));
     if (!m) { const e = new Error('unexpected url'); e.status = 500; throw e; }
     if (m.throwAbort) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
     if (m.status !== 200) return { ok: false, status: m.status, json: async () => ({}) };
+    if (url.includes('chat/completions')) return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: m.text || '' } }] }) };
     return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: m.text || '' }] } }] }) };
   };
   fn.calls = calls;
@@ -265,6 +267,61 @@ suiteA.then(async () => {
   const r3 = mockRes();
   await health.makeHandler(Promise.resolve(s2))({ method: 'GET', headers: {} }, r3);
   check('health after admin: initialized true', { ok: r3.body.ok, initialized: r3.body.initialized }, { ok: true, initialized: true });
+
+  // ===== سلسلة المزودين المتعددين (Groq → Gemini → OpenRouter) =====
+  const gparts = [{ text: 'برومبت' }];
+  const imgparts = [{ text: 'برومبت' }, { inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } }];
+  const G2 = (d, f) => gen.handle(s, f, 'GEMKEY', d, auth.tokenAuth);
+  await auth.handle(s, { action: 'register', name: 'أ. سارة', email: 's2@s.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'متوسطة', section: 'بنات' }, ctx);
+  await auth.handle(s, { action: 'approve', token: AT, email: 's2@s.sa' }, ctx);
+  const TT2 = (await auth.handle(s, { action: 'login', email: 's2@s.sa', password: 'pass12345' }, ctx)).token;
+
+  process.env.GROQ_API_KEY = 'GROQKEY';
+  process.env.OPENROUTER_API_KEY = 'ORKEY';
+  try {
+    gen._resetBreakerForTests();
+    const p1 = await G2({ token: TT2, parts: gparts }, mockFetch([{ model: 'openai/gpt-oss-120b', status: 200, text: 'من Groq' }]));
+    check('groq primary success', { ok: p1.ok, text: p1.text, provider: p1.provider }, { ok: true, text: 'من Groq', provider: 'groq' });
+
+    gen._resetBreakerForTests();
+    const p2f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'من Gemini' }]);
+    const p2 = await G2({ token: TT2, parts: gparts }, p2f);
+    check('groq 503 -> gemini serves', { ok: p2.ok, provider: p2.provider, model: p2.model }, { ok: true, provider: 'gemini', model: 'gemini-3.5-flash-lite' });
+
+    gen._resetBreakerForTests();
+    const p3f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 429 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 200, text: 'من OpenRouter' }]);
+    const p3 = await G2({ token: TT2, parts: gparts }, p3f);
+    check('groq+gemini fail -> openrouter serves', { ok: p3.ok, provider: p3.provider }, { ok: true, provider: 'openrouter' });
+
+    gen._resetBreakerForTests();
+    const p4f = mockFetch([{ model: 'qwen/qwen3.8-27b', status: 200, text: 'خطة بصورة' }]);
+    const p4 = await G2({ token: TT2, parts: imgparts }, p4f);
+    check('photo lesson routes to groq vision model', { ok: p4.ok, model: p4.model }, { ok: true, model: 'qwen/qwen3.8-27b' });
+
+    gen._resetBreakerForTests();
+    const allBusy = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 503 }]);
+    check('all providers 503 -> busy', await G2({ token: TT2, parts: gparts }, allBusy), { ok: false, error: 'busy' });
+
+    // قاطع الفشل: بعد فشلين متتاليين يُتخطى المزود دقيقة
+    gen._resetBreakerForTests();
+    delete process.env.OPENROUTER_API_KEY;
+    const tripF = () => mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'gemini ok' }]);
+    await G2({ token: TT2, parts: gparts }, tripF());
+    await G2({ token: TT2, parts: gparts }, tripF());
+    const fTrip = tripF();
+    const pTrip = await G2({ token: TT2, parts: gparts }, fTrip);
+    check('breaker skips groq after 2 failures', { ok: pTrip.ok, provider: pTrip.provider, groqCalled: fTrip.calls.some(u => u.includes('groq')) }, { ok: true, provider: 'gemini', groqCalled: false });
+
+    // بدون مفاتيح Groq/OpenRouter يسلك كالسابق (سلسلة Gemini فقط)
+    gen._resetBreakerForTests();
+    delete process.env.GROQ_API_KEY;
+    const p5 = await G2({ token: TT2, parts: gparts }, mockFetch([{ model: 'gemini-3.5-flash-lite', status: 200, text: 'gemini only' }]));
+    check('gemini-only when other keys missing', { ok: p5.ok, provider: p5.provider }, { ok: true, provider: 'gemini' });
+  } finally {
+    delete process.env.GROQ_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+    delete process.env.PROVIDER_ORDER;
+  }
 
   console.log('\n' + (fails ? fails + ' FAILED of ' + n : 'ALL ' + n + ' PASSED'));
   process.exit(fails ? 1 : 0);
