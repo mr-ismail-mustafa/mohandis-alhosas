@@ -91,14 +91,15 @@ function modelsResponse() {
   return { ok: true, models: m.map(id => ({ id, label: label(id) })), default: m[0] };
 }
 
-function classify(status, err) {
-  if (status === 429) return 'rate_limited';
-  if (status === 403) return 'quota';
-  if (status === 404 || status === 400) return 'model_unavailable';
-  /* ضغط المزود المؤقت (503/502/500) أو تعليق الطلب حتى انتهاء المهلة: الخدمة مزدحمة، وليست حصة منتهية */
-  if (status === 500 || status === 502 || status === 503) return 'busy';
-  if (err && err.name === 'AbortError') return 'busy';
-  return 'model_unavailable';
+/* سبب مقروء للسجل + جهة الفشل: أخطاء HTTP من المزود، والمهلة/الاستجابة الفارغة من جهتنا */
+function failInfo(status, err) {
+  if (err && err.name === 'AbortError') return { code: 'busy', side: 'جهتنا', why: 'مهلة الطلب' };
+  if (status === 429) return { code: 'rate_limited', side: 'المزود', why: 'حد المعدل (429)' };
+  if (status === 403) return { code: 'quota', side: 'المزود', why: 'رفض المفتاح أو الحصة (403)' };
+  if (status === 401 || typeof status === 'string') return { code: 'auth', side: 'جهتنا', why: 'رفض المزود الطلب — تحقق من مفتاح API أو الإعدادات' };
+  if (status === 500 || status === 502 || status === 503) return { code: 'busy', side: 'المزود', why: 'ازدحام الخادم (' + status + ')' };
+  if (status === 404 || status === 400) return { code: 'model_unavailable', side: 'المزود', why: 'النموذج غير متاح (' + status + ')' };
+  return { code: 'model_unavailable', side: 'جهتنا', why: 'استجابة فارغة أو غير صالحة' };
 }
 
 async function callGemini(fetchImpl, key, model, parts) {
@@ -173,24 +174,38 @@ async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
   const t0 = Date.now();
   const counts = {};
   let served = null;
+  let attempts = 0;
   /* القاطع يعيد الترتيب فقط ولا يحجب الكل: إن كان كل المزودين متعثرين نحاولهم جميعاً */
   const active = chain.filter(p => !breakerOpen(p.id));
-  for (const p of (active.length ? active : chain)) {
+  const loopChain = active.length ? active : chain;
+  for (const p of chain) {
+    if (!active.includes(p)) {
+      try { await store.addLog(name, '', 'تخطي مزود مؤقتاً — ' + p.id + ' — قاطع الفشل (فشلان متتاليان آخر دقيقة)'); } catch (e) { /* تجاهل */ }
+    }
+  }
+  for (const p of loopChain) {
     for (const m of p.models) {
       if (Date.now() - t0 > DEADLINE_MS) break;
+      const a0 = Date.now();
       try {
         const text = p.def.kind === 'gemini'
           ? await callGemini(fetchImpl, p.key, m, d.parts)
           : await callOpenAI(fetchImpl, p.def.base, p.key, m, d.parts);
         breakerOk(p.id);
-        await store.addLog(name, '', 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m);
+        const note = 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m + ' — ' + (Date.now() - a0) + 'ms'
+          + (attempts ? ' — نجح بعد ' + attempts + ' محاولة فاشلة (تحويل تلقائي)' : '');
+        await store.addLog(name, '', note);
         served = { ok: true, text, model: m, provider: p.id };
         if (d.model && m !== d.model) served.fellBack = true;
         return served;
       } catch (e) {
         breakerFail(p.id);
-        const c = classify(e.status, e);
-        counts[c] = (counts[c] || 0) + 1;
+        attempts++;
+        const fi = failInfo(e.status, e);
+        counts[fi.code] = (counts[fi.code] || 0) + 1;
+        try {
+          await store.addLog(name, '', 'فشلت محاولة توليد — ' + p.id + ':' + m + ' — ' + fi.why + ' — ' + (Date.now() - a0) + 'ms — جهة الفشل: ' + fi.side);
+        } catch (e2) { /* فشل السجل لا يوقف السلسلة */ }
       }
     }
   }
