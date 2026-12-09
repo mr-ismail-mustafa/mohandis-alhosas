@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SUBJECTS, TRIGGERS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
-import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji } from '../lib/plan.js';
+import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
@@ -28,6 +28,8 @@ const PROJECT_ERR = {
 /* سطر الشرح تحت المحفز: نحذف بادئة «اسم المحفز:» المكررة للعرض فقط */
 const shortDesc = (d) => { const i = d.indexOf(': '); if (!(i > 0 && i < 32)) return d; const r = d.slice(i + 2); return r.charAt(0).toUpperCase() + r.slice(1); };
 const fileIcon = (k) => (k === 'image' ? 'image' : k === 'pdf' ? 'pdf' : 'file');
+
+const looksComplete = (t) => ((String(t || '').match(/^## /gm) || []).length >= 5);
 
 export default function PlannerScreen({ loadedPlan, onView }) {
   const { lang } = useLang();
@@ -75,7 +77,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
-  const show = (text) => { setPlan(toAr(stripEmoji(text))); setView('plan'); window.scrollTo?.({ top: 0 }); };
+  const show = (text) => { setPlan(toAr(stripEmoji(stripLeak(text)))); setView('plan'); window.scrollTo?.({ top: 0 }); };
   const html = useMemo(() => renderMarkdown(plan), [plan]);
   const used = allTriggers().filter((t) => plan.includes(t.name) || plan.includes(trIn('en', t.name)));
 
@@ -123,7 +125,17 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           toast(remoteError(r), true);
           if (isAiDown(r)) { setPromptText(readyPrompt()); }
           if (r.error === 'unauthorized') expired();
-        } else { setAi('ok'); show(r.text); }
+        } else {
+          setAi('ok');
+          let txt = r.text;
+          /* رد ناقص (مثلاً كلمة واحدة بسبب نص مضلل في الملاحظات): محاولة ثانية ثم رسالة واضحة بدل عرضه كخطة */
+          if (!looksComplete(txt)) {
+            const again = await generateWithRetry(() => generateRemote({ token: session.token, model, parts }), { onRetry: () => {} });
+            txt = again.result && again.result.ok ? again.result.text : '';
+          }
+          if (looksComplete(txt)) show(txt);
+          else { toast(tr('جاء الرد ناقصاً من الذكاء الاصطناعي، عدّل الملاحظات وأعد المحاولة أو استخدم البرومبت الجاهز'), true); setPromptText(readyPrompt()); }
+        }
       }
     } catch (e) { toast(e.name === 'AbortError' ? tr('استغرق التوليد وقتاً طويلاً، حاول مرة أخرى') : e.status ? friendlyError(e) : tr('لا يوجد اتصال بالخدمة، يمكنك استخدام القالب السريع'), true); }
     setBusy(false);

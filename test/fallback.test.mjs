@@ -70,7 +70,7 @@ test('binding source rule appears only with a lesson source, in both languages a
   assert.ok(!buildReadyPrompt(f, act, []).includes('قاعدة ملزمة'));
   const withFile = buildReadyPrompt(f, act, img);
   assert.ok(withFile.includes(verbatim) && withFile.includes('p144.jpg'));
-  assert.ok(buildReadyPrompt({ ...f, lessonText: 'نص' }, act, []).includes(verbatim));
+  assert.ok(buildReadyPrompt({ ...f, lessonText: 'نص' }, act, []).includes('نص الدرس المكتوب أعلاه هو المصدر الوحيد للدرس'));
   assert.ok(buildParts(f, act, img)[0].text.includes(verbatim) && buildParts(f, act, img)[1].inlineData);
   assert.ok(buildReadyPrompt({ ...f, lang: 'en' }, act, img, 'en').includes('Binding rule'));
   assert.equal(hasSource(f, []), false);
@@ -86,4 +86,11 @@ test('binding rule is subject-neutral outside maths and file footer lists each f
   const rp = buildReadyPrompt(f, act, pages);
   assert.ok(rp.includes(r) && !rp.includes(SOURCE_RULE_AR));
   assert.equal(rp.split('book.pdf').length - 1, 1);
+});
+
+import { stripLeak } from '../src/lib/plan.js';
+test('stripLeak cuts an appended copy of our own instructions', () => {
+  const plan = '## الأهداف\n' + 'س'.repeat(400);
+  assert.equal(stripLeak(plan + '\n\nأنت مصمم تعليمي خبير في التدريس ...'), plan);
+  assert.equal(stripLeak(plan), plan);
 });
