@@ -20,7 +20,7 @@ export const SCENARIOS = [
 export function buildReadyPrompt(f, active, files = [], lang = 'ar') {
   const parts = buildParts(f, active, files);
   let text = parts.map((p) => p.text || '').join('');
-  const att = files.filter((x) => x.kind !== 'text').map((x) => x.name);
+  const att = [...new Set(files.filter((x) => x.kind !== 'text').map((x) => x.name))];
   if (att.length) {
     text += lang === 'en'
       ? `\n\nAttached lesson files (attach them to this message): ${att.join(', ')}`

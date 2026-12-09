@@ -31,7 +31,7 @@ const EN = {
   'نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.': 'permanently with all his sessions. This cannot be undone.',
   'حذف نهائي': 'Delete permanently', 'جارٍ التحميل…': 'Loading…', 'السجل فارغ': 'The log is empty',
   // planner
-  'الحد الأقصى ٦ ملفات': 'Maximum 6 files', 'تعذر قراءة {name}': 'Could not read {name}', 'اكتب عنوان الدرس على الأقل': 'Enter at least the lesson title',
+  'الحد الأقصى ١٠ ملفات': 'Maximum 10 files', 'صفحة': 'page', 'جاء الرد ناقصاً من الذكاء الاصطناعي، عدّل الملاحظات وأعد المحاولة أو استخدم البرومبت الجاهز': 'The AI reply came back incomplete. Edit the notes and try again, or use the ready prompt.', 'تعذر قراءة {name}': 'Could not read {name}', 'اكتب عنوان الدرس على الأقل': 'Enter at least the lesson title',
   'تم التوليد بالنموذج البديل: {model}': 'Generated with the backup model: {model}', 'استغرق التوليد وقتاً طويلاً، حاول مرة أخرى': 'Generation took too long, please try again',
   'لا يوجد اتصال بالخدمة، يمكنك استخدام القالب السريع': 'No connection to the service. You can use the quick template.', 'درس': 'Lesson',
   'حُفظت الخطة في المحفوظات': 'Plan saved to History', 'تم نسخ الخطة': 'Plan copied', 'تعذر النسخ': 'Could not copy',
@@ -44,7 +44,7 @@ const EN = {
   'عنوان الدرس': 'Lesson title', 'مثال: الجمع مع إعادة التجميع': 'Example: Addition with regrouping', 'زمن الحصة (بالدقائق)': 'Lesson length (minutes)',
   'ملاحظات إضافية (اختياري)': 'Additional notes (optional)', 'أدوات متوفرة، عدد الطلاب، نقاط تركيز…': 'Available tools, number of students, focus points…',
   'محتوى الدرس (اختياري)': 'Lesson content (optional)', 'ارفع صور صفحات الكتاب أو PDF أو Word': 'Upload photos of textbook pages, a PDF or Word file',
-  'حتى ٦ ملفات، والصور تُضغط على جهازك': 'Up to 6 files. Images are compressed on your device.', 'إزالة': 'Remove',
+  'حتى ١٠ ملفات أو صفحات، والصور تُضغط على جهازك': 'Up to 10 files or pages. Images are compressed on your device.', 'إزالة': 'Remove',
   'أو الصق نص الدرس أو أهدافه': 'Or paste the lesson text or objectives', 'الصق هنا نص الدرس من دليل المعلم…': "Paste the lesson text from the teacher's guide here…",
   'المحفزات المطلوبة': 'Requested triggers', 'محفزات إضافية للأونلاين': 'Extra triggers for online',
   'المحفزات السبعة معدّلة لتناسب الحصة عن بعد. ': 'The seven triggers are adapted for remote lessons. ',
@@ -213,5 +213,7 @@ const EN = {
   'عندك الخطة الناتجة؟ الصقها هنا لعرضها وحفظها (اختياري)': 'Got the resulting plan? Paste it here to view and save it (optional)',
   'الصق الخطة هنا…': 'Paste the plan here…',
   'اعرض الخطة': 'Show plan',
+  'الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز': 'The files are too large for the service. Use fewer pages or use the Ready prompt',
+  'ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه': 'The plan is built on this file alone: its examples, exercises and page numbers, with nothing added from outside',
 };
 export default EN;

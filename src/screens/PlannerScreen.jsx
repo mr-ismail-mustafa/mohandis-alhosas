@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SUBJECTS, TRIGGERS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
-import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji } from '../lib/plan.js';
+import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
@@ -28,6 +28,8 @@ const PROJECT_ERR = {
 /* سطر الشرح تحت المحفز: نحذف بادئة «اسم المحفز:» المكررة للعرض فقط */
 const shortDesc = (d) => { const i = d.indexOf(': '); if (!(i > 0 && i < 32)) return d; const r = d.slice(i + 2); return r.charAt(0).toUpperCase() + r.slice(1); };
 const fileIcon = (k) => (k === 'image' ? 'image' : k === 'pdf' ? 'pdf' : 'file');
+
+const looksComplete = (t) => ((String(t || '').match(/^## /gm) || []).length >= 5);
 
 export default function PlannerScreen({ loadedPlan, onView }) {
   const { lang } = useLang();
@@ -75,15 +77,15 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
-  const show = (text) => { setPlan(toAr(stripEmoji(text))); setView('plan'); window.scrollTo?.({ top: 0 }); };
+  const show = (text) => { setPlan(toAr(stripEmoji(stripLeak(text)))); setView('plan'); window.scrollTo?.({ top: 0 }); };
   const html = useMemo(() => renderMarkdown(plan), [plan]);
   const used = allTriggers().filter((t) => plan.includes(t.name) || plan.includes(trIn('en', t.name)));
 
   const onFiles = async (e) => {
     const next = [...files];
     for (const file of [...e.target.files]) {
-      if (next.length >= 6) { toast(tr('الحد الأقصى ٦ ملفات'), true); break; }
-      try { next.push(await prepareFile(file)); } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
+      if (next.length >= 10) { toast(tr('الحد الأقصى ١٠ ملفات'), true); break; }
+      try { const r = await prepareFile(file); next.push(...(Array.isArray(r) ? r : [r])); } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
     }
     setFiles(next); e.target.value = '';
   };
@@ -105,6 +107,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const go = async () => {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
+    /* حد جسم الطلب في الخادم نحو ٤٫٥ ميجابايت: نكتشف الملفات الكبيرة قبل الإرسال بدل خطأ غامض */
+    if (!localStorage.getItem('sab3a_key') && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
     setBusy(true);
     const parts = buildParts({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
@@ -121,7 +125,17 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           toast(remoteError(r), true);
           if (isAiDown(r)) { setPromptText(readyPrompt()); }
           if (r.error === 'unauthorized') expired();
-        } else { setAi('ok'); show(r.text); }
+        } else {
+          setAi('ok');
+          let txt = r.text;
+          /* رد ناقص (مثلاً كلمة واحدة بسبب نص مضلل في الملاحظات): محاولة ثانية ثم رسالة واضحة بدل عرضه كخطة */
+          if (!looksComplete(txt)) {
+            const again = await generateWithRetry(() => generateRemote({ token: session.token, model, parts }), { onRetry: () => {} });
+            txt = again.result && again.result.ok ? again.result.text : '';
+          }
+          if (looksComplete(txt)) show(txt);
+          else { toast(tr('جاء الرد ناقصاً من الذكاء الاصطناعي، عدّل الملاحظات وأعد المحاولة أو استخدم البرومبت الجاهز'), true); setPromptText(readyPrompt()); }
+        }
       }
     } catch (e) { toast(e.name === 'AbortError' ? tr('استغرق التوليد وقتاً طويلاً، حاول مرة أخرى') : e.status ? friendlyError(e) : tr('لا يوجد اتصال بالخدمة، يمكنك استخدام القالب السريع'), true); }
     setBusy(false);
@@ -221,13 +235,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           <button type="button" className="dropzone" onClick={() => fileRef.current.click()}>
             <Icon name="upload" size={26} />
             <b>{tr('ارفع صور صفحات الكتاب أو PDF أو Word')}</b>
-            <span className="muted tiny">{tr('حتى ٦ ملفات، والصور تُضغط على جهازك')}</span>
+            <span className="muted tiny">{tr('حتى ١٠ ملفات أو صفحات، والصور تُضغط على جهازك')}</span>
           </button>
           <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt,.md" multiple hidden onChange={onFiles} />
           {files.length > 0 && <div className="files">{files.map((x, i) => (
-            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.name}</span>
+            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${tr("صفحة")} ${toAr(x.pg)} · ${x.name}` : x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
+          {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}
           <Field label={tr('أو الصق نص الدرس أو أهدافه')}><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder={tr('الصق هنا نص الدرس من دليل المعلم…')} /></Field>
         </Card>
 
