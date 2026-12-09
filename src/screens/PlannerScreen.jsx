@@ -235,11 +235,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           <button type="button" className="dropzone" onClick={() => fileRef.current.click()}>
             <Icon name="upload" size={26} />
             <b>{tr('ارفع صور صفحات الكتاب أو PDF أو Word')}</b>
-            <span className="muted tiny">{tr('حتى ٦ ملفات، والصور تُضغط على جهازك')}</span>
+            <span className="muted tiny">{tr('حتى ١٠ ملفات أو صفحات، والصور تُضغط على جهازك')}</span>
           </button>
           <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt,.md" multiple hidden onChange={onFiles} />
           {files.length > 0 && <div className="files">{files.map((x, i) => (
-            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${x.name} · ${tr('صفحة')} ${x.pg}` : x.name}</span>
+            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${tr("صفحة")} ${toAr(x.pg)} · ${x.name}` : x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
           {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}
