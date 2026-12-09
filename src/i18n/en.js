@@ -213,5 +213,7 @@ const EN = {
   'عندك الخطة الناتجة؟ الصقها هنا لعرضها وحفظها (اختياري)': 'Got the resulting plan? Paste it here to view and save it (optional)',
   'الصق الخطة هنا…': 'Paste the plan here…',
   'اعرض الخطة': 'Show plan',
+  'الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز': 'The files are too large for the service. Use fewer pages or use the Ready prompt',
+  'ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه': 'The plan is built on this file alone: its examples, exercises and page numbers, with nothing added from outside',
 };
 export default EN;

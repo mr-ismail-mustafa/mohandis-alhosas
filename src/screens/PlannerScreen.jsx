@@ -105,6 +105,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const go = async () => {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
+    /* حد جسم الطلب في الخادم نحو ٤٫٥ ميجابايت: نكتشف الملفات الكبيرة قبل الإرسال بدل خطأ غامض */
+    if (!localStorage.getItem('sab3a_key') && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
     setBusy(true);
     const parts = buildParts({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
@@ -228,6 +230,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
+          {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}
           <Field label={tr('أو الصق نص الدرس أو أهدافه')}><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder={tr('الصق هنا نص الدرس من دليل المعلم…')} /></Field>
         </Card>
 

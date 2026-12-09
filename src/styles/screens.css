@@ -236,3 +236,5 @@ body.modal-open { overflow: hidden; }
 .pp-paste label { font-size: 13px; color: var(--muted); }
 .pp-paste .textarea { min-height: 90px; }
 .gen-actions { display: flex; flex-direction: column; gap: 10px; }
+.src-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-ink); font-size: 12.5px; line-height: 1.6; }
+.src-note svg { flex: none; margin-top: 2px; }

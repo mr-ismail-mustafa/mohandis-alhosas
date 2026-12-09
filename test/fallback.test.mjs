@@ -60,3 +60,18 @@ test('retry: recovers on 2nd try, reports each retry, stops on non-retryable', a
   const e = await generateWithRetry(async () => { n++; throw new Error('offline'); }, { sleep: async () => {} });
   assert.equal(n, 3); assert.ok(e.err);
 });
+
+import { SOURCE_RULE_AR, hasSource } from '../src/lib/plan.js';
+test('binding source rule appears only with a lesson source, in both languages and in the ready prompt', () => {
+  const f = { subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: 'الطرح', duration: '٤٥', notes: '', lessonText: '', prep: 'balanced', move: 'moderate', part: 'flex', count: '', mode: 'inperson', lang: 'ar', attn: false, phases: {}, phaseModes: {} };
+  const img = [{ kind: 'image', name: 'p144.jpg', mime: 'image/jpeg', data: 'AA==' }];
+  const verbatim = 'قاعدة ملزمة: ملف الدرس المرفق (صفحات كتاب الرياضيات للدرس) هو المصدر الوحيد للدرس. ابنِ الخطة على أمثله ومداه ومفرداته كما هي، والتزم بحدوده في الأعداد والخطوات، ولا تضف أي محتوى من خارج الملف.';
+  assert.ok(SOURCE_RULE_AR.startsWith(verbatim));
+  assert.ok(!buildReadyPrompt(f, act, []).includes('قاعدة ملزمة'));
+  const withFile = buildReadyPrompt(f, act, img);
+  assert.ok(withFile.includes(verbatim) && withFile.includes('p144.jpg'));
+  assert.ok(buildReadyPrompt({ ...f, lessonText: 'نص' }, act, []).includes(verbatim));
+  assert.ok(buildParts(f, act, img)[0].text.includes(verbatim) && buildParts(f, act, img)[1].inlineData);
+  assert.ok(buildReadyPrompt({ ...f, lang: 'en' }, act, img, 'en').includes('Binding rule'));
+  assert.equal(hasSource(f, []), false);
+});
