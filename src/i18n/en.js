@@ -31,7 +31,7 @@ const EN = {
   'نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.': 'permanently with all his sessions. This cannot be undone.',
   'حذف نهائي': 'Delete permanently', 'جارٍ التحميل…': 'Loading…', 'السجل فارغ': 'The log is empty',
   // planner
-  'الحد الأقصى ٦ ملفات': 'Maximum 6 files', 'تعذر قراءة {name}': 'Could not read {name}', 'اكتب عنوان الدرس على الأقل': 'Enter at least the lesson title',
+  'الحد الأقصى ١٠ ملفات': 'Maximum 10 files', 'صفحة': 'page', 'تعذر قراءة {name}': 'Could not read {name}', 'اكتب عنوان الدرس على الأقل': 'Enter at least the lesson title',
   'تم التوليد بالنموذج البديل: {model}': 'Generated with the backup model: {model}', 'استغرق التوليد وقتاً طويلاً، حاول مرة أخرى': 'Generation took too long, please try again',
   'لا يوجد اتصال بالخدمة، يمكنك استخدام القالب السريع': 'No connection to the service. You can use the quick template.', 'درس': 'Lesson',
   'حُفظت الخطة في المحفوظات': 'Plan saved to History', 'تم نسخ الخطة': 'Plan copied', 'تعذر النسخ': 'Could not copy',

@@ -82,8 +82,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const onFiles = async (e) => {
     const next = [...files];
     for (const file of [...e.target.files]) {
-      if (next.length >= 6) { toast(tr('الحد الأقصى ٦ ملفات'), true); break; }
-      try { next.push(await prepareFile(file)); } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
+      if (next.length >= 10) { toast(tr('الحد الأقصى ١٠ ملفات'), true); break; }
+      try { const r = await prepareFile(file); next.push(...(Array.isArray(r) ? r : [r])); } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
     }
     setFiles(next); e.target.value = '';
   };
@@ -227,7 +227,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           </button>
           <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt,.md" multiple hidden onChange={onFiles} />
           {files.length > 0 && <div className="files">{files.map((x, i) => (
-            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.name}</span>
+            <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${x.name} · ${tr('صفحة')} ${x.pg}` : x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
           {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}

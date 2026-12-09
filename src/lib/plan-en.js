@@ -37,7 +37,7 @@ Task: write a complete, integrated, professional lesson plan for this lesson:
 - Lesson length: ${dur} minutes
 - ${modeLine(mode)}
 ${f.notes.trim() ? '- Teacher notes: ' + f.notes.trim() : ''}
-${f.lessonText.trim() ? '\nLesson text / objectives:\n' + f.lessonText.trim() : ''}${f.hasSource ? '\n\nBinding rule: the attached lesson file (the textbook pages for this lesson) is the only source for the lesson. Build the plan on its examples, scope and vocabulary exactly as they are, stay within its number ranges and steps, and add no content from outside the file. Cite page numbers and exercises as they appear in the file.' : ''}
+${f.lessonText.trim() ? '\nLesson text / objectives:\n' + f.lessonText.trim() : ''}${f.hasSource ? '\n\nBinding rule: the attached lesson file (the textbook pages for this lesson) is the only source for the lesson. Build the plan on its examples, scope and vocabulary exactly as they are, stay within its scope and steps, and add no content from outside the file. Cite page numbers, activities and exercises as they appear in the file.' : ''}
 
 Available attention triggers (the teacher's method${mode === 'online' ? ', with extra triggers made for online lessons' : ''}):
 ${trig}

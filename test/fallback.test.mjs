@@ -61,7 +61,7 @@ test('retry: recovers on 2nd try, reports each retry, stops on non-retryable', a
   assert.equal(n, 3); assert.ok(e.err);
 });
 
-import { SOURCE_RULE_AR, hasSource } from '../src/lib/plan.js';
+import { SOURCE_RULE_AR, sourceRuleAr, hasSource } from '../src/lib/plan.js';
 test('binding source rule appears only with a lesson source, in both languages and in the ready prompt', () => {
   const f = { subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: 'الطرح', duration: '٤٥', notes: '', lessonText: '', prep: 'balanced', move: 'moderate', part: 'flex', count: '', mode: 'inperson', lang: 'ar', attn: false, phases: {}, phaseModes: {} };
   const img = [{ kind: 'image', name: 'p144.jpg', mime: 'image/jpeg', data: 'AA==' }];
@@ -74,4 +74,16 @@ test('binding source rule appears only with a lesson source, in both languages a
   assert.ok(buildParts(f, act, img)[0].text.includes(verbatim) && buildParts(f, act, img)[1].inlineData);
   assert.ok(buildReadyPrompt({ ...f, lang: 'en' }, act, img, 'en').includes('Binding rule'));
   assert.equal(hasSource(f, []), false);
+});
+
+test('binding rule is subject-neutral outside maths and file footer lists each file once', () => {
+  const f = { subject: 'علوم', grade: 'الثالث الابتدائي', lesson: 'دورة الماء', duration: '٤٥', notes: '', lessonText: 'نص', prep: 'balanced', move: 'moderate', part: 'flex', mode: 'inperson' };
+  const r = sourceRuleAr('علوم');
+  assert.ok(!r.includes('الرياضيات') && !r.includes('الأعداد'));
+  assert.ok(r.includes('هو المصدر الوحيد للدرس') && r.includes('ولا تضف أي محتوى من خارج الملف'));
+  assert.equal(sourceRuleAr('رياضيات'), SOURCE_RULE_AR);
+  const pages = [1, 2].map((i) => ({ kind: 'image', name: 'book.pdf', pg: i, mime: 'image/jpeg', data: 'AA==' }));
+  const rp = buildReadyPrompt(f, act, pages);
+  assert.ok(rp.includes(r) && !rp.includes(SOURCE_RULE_AR));
+  assert.equal(rp.split('book.pdf').length - 1, 1);
 });
