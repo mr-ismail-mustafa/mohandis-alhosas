@@ -23,14 +23,14 @@ const BREAKER_TRIP = 2;
 const PROVIDERS = {
   groq: {
     kind: 'openai', base: 'https://api.groq.com/openai/v1',
-    keyEnv: 'GROQ_API_KEY', textEnv: 'GROQ_MODELS', textDefault: ['openai/gpt-oss-120b'],
+    keyEnv: 'GROQ_API_KEY', textEnv: 'GROQ_MODELS', textDefault: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
     visionEnv: 'GROQ_VISION_MODELS', visionDefault: ['qwen/qwen3.8-27b'],
   },
   gemini: { kind: 'gemini', keyEnv: null, textEnv: 'GEMINI_MODELS', textDefault: DEFAULT_MODELS, visionEnv: null, visionDefault: null },
   openrouter: {
     kind: 'openai', base: 'https://openrouter.ai/api/v1',
-    keyEnv: 'OPENROUTER_API_KEY', textEnv: 'OPENROUTER_MODELS', textDefault: ['google/gemma-4-31b-it:free'],
-    visionEnv: 'OPENROUTER_VISION_MODELS', visionDefault: ['google/gemma-4-31b-it:free'],
+    keyEnv: 'OPENROUTER_API_KEY', textEnv: 'OPENROUTER_MODELS', textDefault: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'],
+    visionEnv: 'OPENROUTER_VISION_MODELS', visionDefault: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'],
   },
 };
 const DEFAULT_ORDER = ['groq', 'gemini', 'openrouter'];
