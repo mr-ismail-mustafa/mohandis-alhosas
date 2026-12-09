@@ -1,0 +1,21 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const gen = require('../api/_generate-core');
+const store = { logs: [], addLog: async function (a, b, c) { this.logs.push(c); }, getConf: async () => null };
+const authOk = async () => ({ name: 'اختبار' });
+const P = { parts: [{ text: 'x' }], model: 'gemini-3.5-flash-lite' };
+const mk = (byKey) => { const calls = []; const f = async (url, o) => { const k = o.headers['x-goog-api-key']; calls.push(k); const s = byKey[k]; if (s === 200) return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'خطة' }] } }] }) }; return { ok: false, status: s, json: async () => ({}) }; }; f.calls = calls; return f; };
+const run = (f, keys) => { gen._resetBreakerForTests(); store.logs.length = 0; return gen.handle(store, f, keys, P, authOk); };
+delete process.env.GROQ_API_KEY; delete process.env.OPENROUTER_API_KEY;
+
+test('primary works: secondary never used', async () => { const f = mk({ A: 200, B: 200 }); const r = await run(f, ['A', 'B']); assert.equal(r.ok, true); assert.deepEqual(f.calls, ['A']); assert.ok(!r.usedSecondKey); });
+test('primary rate limited: secondary finishes the plan', async () => { const f = mk({ A: 429, B: 200 }); const r = await run(f, ['A', 'B']); assert.equal(r.ok, true); assert.equal(r.usedSecondKey, true); assert.deepEqual(f.calls.slice(0, 2), ['A', 'B']); });
+test('primary quota (403): secondary finishes', async () => { const f = mk({ A: 403, B: 200 }); assert.equal((await run(f, ['A', 'B'])).ok, true); });
+test('primary busy (503): secondary finishes', async () => { const f = mk({ A: 503, B: 200 }); assert.equal((await run(f, ['A', 'B'])).ok, true); });
+test('both fail: honest error, not ok', async () => { const f = mk({ A: 429, B: 429 }); const r = await run(f, ['A', 'B']); assert.equal(r.ok, false); assert.equal(r.error, 'rate_limited'); });
+test('empty secondary is ignored', async () => { const f = mk({ A: 200 }); assert.equal((await run(f, ['A', ''])).ok, true); assert.deepEqual(f.calls, ['A']); });
+test('only secondary configured works', async () => { const f = mk({ B: 200 }); assert.equal((await run(f, ['', 'B'])).ok, true); });
+test('single string key still works (old contract)', async () => { const f = mk({ A: 200 }); assert.equal((await run(f, 'A')).ok, true); });
+test('no keys: not_configured', async () => { assert.equal((await run(mk({}), ['', ''])).error, 'not_configured'); });
+test('model-not-found still tries the other key then moves on', async () => { const f = mk({ A: 404, B: 404 }); const r = await run(f, ['A', 'B']); assert.equal(r.ok, false); });
+test('keys never appear in logs or response', async () => { const f = mk({ AKEYSECRET: 429, BKEYSECRET: 200 }); const r = await run(f, ['AKEYSECRET', 'BKEYSECRET']); const blob = JSON.stringify(r) + store.logs.join('|'); assert.ok(!/KEYSECRET/.test(blob)); assert.ok(store.logs.some((l) => l.includes('مفتاح 2/2'))); });

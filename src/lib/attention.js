@@ -15,7 +15,7 @@ export const ATTN_SECTIONS_EN = [
 ];
 
 export function attentionPrompt(lang, f) {
-  const dur = fromAr(f.duration) || 45;
+  const dur = (parseInt(fromAr(f.duration), 10) > 0 ? parseInt(fromAr(f.duration), 10) : 45);
   const online = f.mode === 'online';
   if (lang === 'en') {
     return `\n\nATTENTION ENGINEERING (additional method, from the Attention Spark Lab lecture). In addition to the sections above, add the following sections after them, in this order. They add to the required sections and do not replace them. Principles: attention is not constant, it rises and falls, and a dip is not misbehavior. There is no magic number such as 10 to 15 minutes, so plan a re-hook by the need to redirect, not by a fixed clock. Do not explain before something earns the students' attention. Every trigger must end with an action by the student, every re-hook must lead back to the lesson goal, and the lesson must return at the end to the same Anchor Question. Every choice offered to students must carry a reason, no random choices.\n`

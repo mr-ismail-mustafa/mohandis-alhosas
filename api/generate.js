@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
   try {
     const store = await getStore();
     await require('./_auth-core').ensureAdmin(store);
-    const out = await gen.handle(store, fetch, process.env.GEMINI_API_KEY || '', d, tokenAuth);
+    const out = await gen.handle(store, fetch, [process.env.GEMINI_API_KEY || '', process.env.GEMINI_API_KEY_2 || ''], d, tokenAuth);
     res.status(200).json(out);
   } catch (e) {
     res.status(200).json({ ok: false, error: 'server_error' });

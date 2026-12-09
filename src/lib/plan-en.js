@@ -22,7 +22,7 @@ const modeLine = (mode) => (mode === 'online'
 
 export function buildPromptEn(f, active) {
   const lesson = f.lesson.trim() || 'the lesson shown in the attached files';
-  const dur = fromAr(f.duration) || 45;
+  const dur = (parseInt(fromAr(f.duration), 10) > 0 ? parseInt(fromAr(f.duration), 10) : 45);
   const mode = f.mode || DEFAULT_MODE;
   const st = STAGE_EN[stageKey(f.grade)];
   const subject = en(f.subject);
