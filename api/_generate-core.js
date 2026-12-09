@@ -56,15 +56,17 @@ function providerChain(hasImage, geminiKey) {
   const chain = [];
   for (const id of order()) {
     const def = PROVIDERS[id];
-    const key = def.kind === 'gemini' ? geminiKey : (process.env[def.keyEnv] || '');
-    if (!key) continue;
+    /* Gemini: مفتاح أساسي ثم ثانوي (من الإعدادات فقط). غيره: مفتاح واحد */
+    const keys = def.kind === 'gemini' ? [].concat(geminiKey || []).map(k => String(k || '').trim()).filter(Boolean) : [process.env[def.keyEnv] || ''].filter(Boolean);
+    if (!keys.length) continue;
+    const key = keys[0];
     let list;
     if (def.kind === 'gemini') list = models();
     else {
       const env = envList(hasImage ? def.visionEnv : def.textEnv);
       list = env.length ? env : (hasImage ? def.visionDefault : def.textDefault);
     }
-    if (list.length) chain.push({ id, def, key, models: list });
+    if (list.length) chain.push({ id, def, key, keys, models: list });
   }
   return chain;
 }
@@ -187,26 +189,36 @@ async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
     for (const m of p.models) {
       if (Date.now() - t0 > DEADLINE_MS) break;
       const a0 = Date.now();
-      try {
-        const text = p.def.kind === 'gemini'
-          ? await callGemini(fetchImpl, p.key, m, d.parts)
-          : await callOpenAI(fetchImpl, p.def.base, p.key, m, d.parts);
-        breakerOk(p.id);
-        const note = 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m + ' — ' + (Date.now() - a0) + 'ms'
-          + (attempts ? ' — نجح بعد ' + attempts + ' محاولة فاشلة (تحويل تلقائي)' : '');
-        await store.addLog(name, '', note);
-        served = { ok: true, text, model: m, provider: p.id };
-        if (d.model && m !== d.model) served.fellBack = true;
-        return served;
-      } catch (e) {
-        breakerFail(p.id);
-        attempts++;
-        const fi = failInfo(e.status, e);
-        counts[fi.code] = (counts[fi.code] || 0) + 1;
+      /* المفاتيح بالترتيب: الأساسي أولاً، وعند حد المعدل أو الحصة أو الازدحام ننتقل للثانوي لنفس النموذج */
+      const keyList = p.keys && p.keys.length ? p.keys : [p.key];
+      let keyFailedOnce = false;
+      for (let ki = 0; ki < keyList.length; ki++) {
+        const kTag = keyList.length > 1 ? ' [مفتاح ' + (ki + 1) + '/' + keyList.length + ']' : '';
+        const a1 = Date.now();
         try {
-          await store.addLog(name, '', 'فشلت محاولة توليد — ' + p.id + ':' + m + ' — ' + fi.why + ' — ' + (Date.now() - a0) + 'ms — جهة الفشل: ' + fi.side);
-        } catch (e2) { /* فشل السجل لا يوقف السلسلة */ }
+          const text = p.def.kind === 'gemini'
+            ? await callGemini(fetchImpl, keyList[ki], m, d.parts)
+            : await callOpenAI(fetchImpl, p.def.base, keyList[ki], m, d.parts);
+          breakerOk(p.id);
+          const note = 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m + kTag + ' — ' + (Date.now() - a1) + 'ms'
+            + (attempts ? ' — نجح بعد ' + attempts + ' محاولة فاشلة (تحويل تلقائي)' : '');
+          await store.addLog(name, '', note);
+          served = { ok: true, text, model: m, provider: p.id };
+          if (d.model && m !== d.model) served.fellBack = true;
+          if (ki > 0) served.usedSecondKey = true;
+          return served;
+        } catch (e) {
+          attempts++;
+          const fi = failInfo(e.status, e);
+          counts[fi.code] = (counts[fi.code] || 0) + 1;
+          try {
+            await store.addLog(name, '', 'فشلت محاولة توليد — ' + p.id + ':' + m + kTag + ' — ' + fi.why + ' — ' + (Date.now() - a1) + 'ms — جهة الفشل: ' + fi.side);
+          } catch (e2) { /* فشل السجل لا يوقف السلسلة */ }
+          keyFailedOnce = true;
+          /* أي فشل نجرّب معه المفتاح التالي (مفتاح غير صالح يعطي 400 أيضاً) */
+        }
       }
+      if (keyFailedOnce) breakerFail(p.id);
     }
   }
   /* نظهر للمعلم السبب الأكثر تكراراً، وعند التعادل نقدّم الأدق وصفاً: حد الحصة ثم رفض المفتاح ثم الازدحام */

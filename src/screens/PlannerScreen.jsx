@@ -13,6 +13,8 @@ import { addHistory } from './HistoryScreen.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { trIn } from '../lib/i18n-core.js';
 import { DEFAULT_EXTRAS, deriveMode, PREP, MOVE, PART, PHASES, normCount, normPhases } from '../lib/lesson-extras.js';
+import PromptPanel from '../ui/PromptPanel.jsx';
+import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
@@ -51,6 +53,10 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [plan, setPlan] = useState('');
   const [view, setView] = useState('form'); // mobile: form | plan
   const [busy, setBusy] = useState(false);
+  const [ai, setAi] = useState('ok'); // ok | retry | down
+  const [retryN, setRetryN] = useState(0);
+  const [panel, setPanel] = useState(false);
+  const [scn, setScn] = useState('');
   const [tick, setTick] = useState(0);
   const fileRef = useRef();
   const stage = stageOfGrade(f.grade);
@@ -63,7 +69,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       const list = (r.models || []).map((m) => (typeof m === 'string' ? { id: m, label: m } : { id: m.id, label: m.label || m.id }));
       setModels(list);
       setModel((cur) => (list.some((m) => m.id === cur) ? cur : r.default || list[0]?.id || ''));
-    }).catch(() => {});
+    }).catch(() => setAi('down'));
   }, []);
   useEffect(() => { if (loadedPlan) show(loadedPlan.plan); }, [loadedPlan]); // eslint-disable-line
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
@@ -82,6 +88,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setFiles(next); e.target.value = '';
   };
 
+  const applyScenario = (sc) => {
+    const x = sc.s;
+    setF((p) => ({ ...p, prep: x.prep, move: x.move, part: x.part }));
+    setBaseMode(x.base); setPhaseModes({}); setPhases(x.phases); setScn(sc.id);
+  };
+  const needLesson = () => !f.lesson.trim() && !files.length && !f.lessonText.trim();
+  const readyPrompt = () => buildReadyPrompt({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files, lang);
+  const [promptText, setPromptText] = useState('');
+  const openPrompt = () => {
+    if (needLesson()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
+    setPromptText(readyPrompt()); setPanel(true);
+  };
+  const usePlan = (text) => { setPanel(false); show(text); toast(tr('تم عرض الخطة، احفظها من الزر أسفلها')); };
+
   const go = async () => {
     if (busy) return;
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
@@ -91,9 +111,17 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
       else {
-        const r = await generateRemote({ token: session.token, model, parts });
-        if (!r.ok) { toast(remoteError(r), true); if (r.error === 'unauthorized') expired(); }
-        else { if (r.fellBack && r.model) toast(tr('تم التوليد بالنموذج البديل: {model}', { model: r.model })); show(r.text); }
+        const { result: r, err, attempts } = await generateWithRetry(
+          () => generateRemote({ token: session.token, model, parts }),
+          { onRetry: (n) => { setAi('retry'); setRetryN(n); } },
+        );
+        if (err) { setAi(isAiDown(null, err) ? 'down' : 'ok'); throw err; }
+        if (!r.ok) {
+          setAi(isAiDown(r) ? 'down' : 'ok');
+          toast(remoteError(r), true);
+          if (isAiDown(r)) { setPromptText(readyPrompt()); }
+          if (r.error === 'unauthorized') expired();
+        } else { setAi('ok'); show(r.text); }
       }
     } catch (e) { toast(e.name === 'AbortError' ? tr('استغرق التوليد وقتاً طويلاً، حاول مرة أخرى') : e.status ? friendlyError(e) : tr('لا يوجد اتصال بالخدمة، يمكنك استخدام القالب السريع'), true); }
     setBusy(false);
@@ -140,6 +168,21 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   return (
     <div className="planner" data-view={view}>
       <div className="planner-form stack">
+        <div className={'ai-status ' + ai} role="status" aria-live="polite">
+          <span className="ai-dot" aria-hidden="true" />
+          <span>{ai === 'retry' ? tr('الخدمة مشغولة، نعيد المحاولة تلقائياً ({n}/{t})', { n: retryN, t: 3 }) : ai === 'down' ? tr('المهندس مشغول الآن، استخدم البرومبت الجاهز وستحصل على نفس الخطة') : tr('المهندس يعمل')}</span>
+        </div>
+        <Card className="stack scn-card">
+          <SectionTitle icon="sparkles">{tr('اختر نوع حصتك')}</SectionTitle>
+          <div className="scn-grid" role="radiogroup" aria-label={tr('اختر نوع حصتك')}>
+            {SCENARIOS.map((sc) => (
+              <button key={sc.id} type="button" role="radio" aria-checked={scn === sc.id} className={'scn' + (scn === sc.id ? ' on' : '')} onClick={() => applyScenario(sc)}>
+                <span className="scn-ic"><Icon name={sc.icon} size={21} /></span>
+                <span className="scn-tx"><b>{tr(sc.name)}</b><small>{tr(sc.hint)}</small></span>
+              </button>
+            ))}
+          </div>
+        </Card>
         <Card className="stack">
           <div className="project-bar no-print">
             <Button icon="folderOpen" onClick={() => projRef.current.click()}>{tr('فتح مشروع')}</Button>
@@ -206,8 +249,12 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="attn-tx"><b>{tr('هندسة الانتباه (منهجية المحاضرة)')}</b><small>{tr('تضيف للخطة: خريطة الانتباه، فلاتر المحفزات، توقيت الفيديو والسؤال المرساة، دورات الانتباه، اللعبة متعددة المراحل، والكشف النهائي. أوقفها لتحصل على الخطة المعتادة كما كانت.')}</small></span>
           </button>
           {models.length > 0 && <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}><Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
-          <Button variant="primary lg" icon="sparkles" disabled={busy} onClick={go}>{busy ? tr(PROG_TXT[tick % PROG_TXT.length]) + '…' : tr('ولّد الخطة الكاملة')}</Button>
+          <div className="gen-actions">
+          <Button variant={ai === 'down' ? 'lg' : 'primary lg'} icon="sparkles" disabled={busy} onClick={go}>{busy ? (ai === 'retry' ? tr('نعيد المحاولة…') : tr(PROG_TXT[tick % PROG_TXT.length]) + '…') : tr('ولّد الخطة الكاملة')}</Button>
+          <Button variant={'lg prompt-btn' + (ai === 'down' ? ' ai-glow primary' : '')} icon="prompt" onClick={openPrompt}>{tr('برومبت جاهز')}</Button>
           <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
+          <PromptPanel open={panel} onClose={() => setPanel(false)} prompt={promptText} hasFiles={files.length > 0} onUsePlan={usePlan} toast={toast} />
+          </div>
         </Card>
       </div>
 
