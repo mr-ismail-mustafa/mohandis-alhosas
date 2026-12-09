@@ -286,7 +286,7 @@ suiteA.then(async () => {
     check('success log has provider:model + latency', { has: p1log.note.includes('groq:openai/gpt-oss-120b'), ms: p1log.note.includes('ms') }, { has: true, ms: true });
 
     gen._resetBreakerForTests();
-    const p2f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'من Gemini' }]);
+    const p2f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'openai/gpt-oss-20b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'من Gemini' }]);
     const p2 = await G2({ token: TT2, parts: gparts }, p2f);
     check('groq 503 -> gemini serves', { ok: p2.ok, provider: p2.provider, model: p2.model }, { ok: true, provider: 'gemini', model: 'gemini-3.5-flash-lite' });
     const p2fail = s._logs.filter(l => l.note.includes('فشلت محاولة توليد')).pop() || { note: '' };
@@ -295,7 +295,7 @@ suiteA.then(async () => {
     check('success after fallback noted', p2ok.note.includes('بعد 1 محاولة فاشلة'), true);
 
     gen._resetBreakerForTests();
-    const p3f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 429 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 200, text: 'من OpenRouter' }]);
+    const p3f = mockFetch([{ model: 'openai/gpt-oss-120b', status: 429 }, { model: 'openai/gpt-oss-20b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 200, text: 'من OpenRouter' }]);
     const p3 = await G2({ token: TT2, parts: gparts }, p3f);
     check('groq+gemini fail -> openrouter serves', { ok: p3.ok, provider: p3.provider }, { ok: true, provider: 'openrouter' });
 
@@ -305,7 +305,15 @@ suiteA.then(async () => {
     check('photo lesson routes to groq vision model', { ok: p4.ok, model: p4.model }, { ok: true, model: 'qwen/qwen3.8-27b' });
 
     gen._resetBreakerForTests();
-    const allBusy = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 503 }]);
+    const p2b = await G2({ token: TT2, parts: gparts }, mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'openai/gpt-oss-20b', status: 200, text: 'من النموذج الأصغر' }]));
+    check('intra-provider fallback: groq 120b -> 20b', { ok: p2b.ok, provider: p2b.provider, model: p2b.model }, { ok: true, provider: 'groq', model: 'openai/gpt-oss-20b' });
+
+    gen._resetBreakerForTests();
+    const p4b = await G2({ token: TT2, parts: imgparts }, mockFetch([{ model: 'qwen/qwen3.8-27b', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 200, text: 'خطة بصورة من OpenRouter' }]));
+    check('photo fallback: groq vision 503 -> openrouter vision', { ok: p4b.ok, provider: p4b.provider, model: p4b.model }, { ok: true, provider: 'openrouter', model: 'google/gemma-4-31b-it:free' });
+
+    gen._resetBreakerForTests();
+    const allBusy = mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'openai/gpt-oss-20b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 503 }, { model: 'gemini-3.1-flash-lite', status: 503 }, { model: 'gemini-3.8-flash', status: 503 }, { model: 'gemini-3.6-flash', status: 503 }, { model: 'gemini-3-flash-preview', status: 503 }, { model: 'gemini-4-hydrogen', status: 503 }, { model: 'google/gemma-4-31b-it:free', status: 503 }, { model: 'google/gemma-4-26b-a4b-it:free', status: 503 }, { model: 'nvidia/nemotron-3-ultra-550b-a55b:free', status: 503 }]);
     check('all providers 503 -> busy', await G2({ token: TT2, parts: gparts }, allBusy), { ok: false, error: 'busy' });
     const pT = await G2({ token: TT2, parts: gparts }, mockFetch([{ model: 'openai/gpt-oss-120b', throwAbort: true }, { model: 'gemini-3.5-flash-lite', throwAbort: true }, { model: 'gemini-3.1-flash-lite', throwAbort: true }, { model: 'gemini-3.8-flash', throwAbort: true }, { model: 'gemini-3.6-flash', throwAbort: true }, { model: 'gemini-3-flash-preview', throwAbort: true }, { model: 'gemini-4-hydrogen', throwAbort: true }, { model: 'google/gemma-4-31b-it:free', throwAbort: true }]));
     const pTfail = s._logs.filter(l => l.note.includes('فشلت محاولة توليد')).pop() || { note: '' };
@@ -314,7 +322,7 @@ suiteA.then(async () => {
     // قاطع الفشل: بعد فشلين متتاليين يُتخطى المزود دقيقة
     gen._resetBreakerForTests();
     delete process.env.OPENROUTER_API_KEY;
-    const tripF = () => mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'gemini ok' }]);
+    const tripF = () => mockFetch([{ model: 'openai/gpt-oss-120b', status: 503 }, { model: 'openai/gpt-oss-20b', status: 503 }, { model: 'gemini-3.5-flash-lite', status: 200, text: 'gemini ok' }]);
     await G2({ token: TT2, parts: gparts }, tripF());
     await G2({ token: TT2, parts: gparts }, tripF());
     const fTrip = tripF();
