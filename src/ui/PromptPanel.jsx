@@ -28,9 +28,9 @@ export default function PromptPanel({ open, onClose, prompt, hasFiles, onUsePlan
           <button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button>
         </div>
         <ol className="pp-steps">
-          <li><span>١</span>{tr('انسخ البرومبت، مبني على اختياراتك بالضبط')}</li>
-          <li><span>٢</span>{tr('الصقه في Gemini أو ChatGPT')}{hasFiles ? ' ' + tr('وأرفق معه ملف الدرس') : ' ' + tr('وأرفق معه ملف الدرس إن وجد')}</li>
-          <li><span>٣</span>{tr('ستحصل على الخطة بنفس أسلوب المهندس، ويمكنك لصقها هنا لحفظها')}</li>
+          <li><span>{tr('١')}</span>{tr('انسخ البرومبت، مبني على اختياراتك بالضبط')}</li>
+          <li><span>{tr('٢')}</span>{tr('الصقه في Gemini أو ChatGPT')}{hasFiles ? ' ' + tr('وأرفق معه ملف الدرس') : ' ' + tr('وأرفق معه ملف الدرس إن وجد')}</li>
+          <li><span>{tr('٣')}</span>{tr('ستحصل على الخطة بنفس أسلوب المهندس، ويمكنك لصقها هنا لحفظها')}</li>
         </ol>
         <textarea ref={ref} className="textarea pp-text" readOnly value={prompt} aria-label={tr('نص البرومبت')} onFocus={(e) => e.target.select()} />
         <div className="pp-actions">
