@@ -15,7 +15,10 @@ module.exports = async function handler(req, res) {
   try {
     const store = await getStore();
     await require('./_auth-core').ensureAdmin(store);
-    const out = await gen.handle(store, fetch, [process.env.GEMINI_API_KEY || '', process.env.GEMINI_API_KEY_2 || ''], d, tokenAuth);
+    // Isolated projects for this app only (each project = its own daily free quota).
+    const own = [process.env.GEMINI_API_KEY_4, process.env.GEMINI_API_KEY_5].filter(Boolean);
+    const legacy = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
+    const out = await gen.handle(store, fetch, own.length ? own : legacy, d, tokenAuth);
     res.status(200).json(out);
   } catch (e) {
     res.status(200).json({ ok: false, error: 'server_error' });
