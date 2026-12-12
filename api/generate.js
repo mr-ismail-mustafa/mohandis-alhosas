@@ -4,6 +4,7 @@
  */
 const { getStore } = require('./_db');
 const gen = require('./_generate-core');
+const keys = require('./_gemini-keys');
 const { tokenAuth } = require('./_auth-core');
 
 module.exports = async function handler(req, res) {
@@ -16,8 +17,11 @@ module.exports = async function handler(req, res) {
     const store = await getStore();
     await require('./_auth-core').ensureAdmin(store);
     // Isolated projects for this app only (each project = its own daily free quota).
-    const own = [process.env.GEMINI_API_KEY_4, process.env.GEMINI_API_KEY_5].filter(Boolean);
-    const legacy = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
+    // The chain tries every key in turn: a key at its daily limit or refused is skipped and
+    // the request continues on the next project, so a teacher never sees a quota error while
+    // any project still has room. See api/_gemini-keys.js.
+    const own = keys.ownKeys();
+    const legacy = keys.legacyKeys();
     const out = await gen.handle(store, fetch, own.length ? own : legacy, d, tokenAuth);
     res.status(200).json(out);
   } catch (e) {
