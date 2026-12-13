@@ -8,10 +8,12 @@ const panel = fs.readFileSync('src/ui/HookPanel.jsx', 'utf8');
 const planner = fs.readFileSync('src/screens/PlannerScreen.jsx', 'utf8');
 
 /* البرومبت مرجع المعلم: يُعرض ويُنسخ حرفياً، وأي تعديل عليه عيب */
-test('the teacher prompt is stored verbatim', () => {
+test('the teacher prompt includes the scene-specific anchor question rule', () => {
   assert.ok(HOOK_PROMPT_AR.length > 10000, 'prompt too short: ' + HOOK_PROMPT_AR.length);
   assert.ok(HOOK_PROMPT_AR.startsWith('اعتمد على ملف خطة مهندس الحصص'));
   assert.ok(!HOOK_PROMPT_AR.includes('\r'));
+  assert.ok(HOOK_PROMPT_AR.includes('استبدال الفيديو بشاشة فارغة'));
+  assert.ok(HOOK_PROMPT_AR.includes('أيُّ الصينيّتين فيها سبعةُ مكعبات؟'));
   assert.ok(HOOK_PROMPT_AR.trimEnd().endsWith('CONNECTED TO THE NEXT ACTIVITY.'));
   const must = ['Attention Spark Plan', 'Google Flow', '8 ثوانٍ', 'HERO PRODUCT:', 'ANCHOR QUESTION:',
     'WHY THIS QUESTION WORKS:', 'FINAL GOOGLE FLOW PROMPT', '14 | الترابط مع الخطوة التالية',
