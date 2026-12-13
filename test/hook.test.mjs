@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { HOOK_PROMPT_AR } from '../src/lib/hook-prompt.js';
-import { buildHookMessage, lessonSourceLine, HOOK_SEP } from '../src/lib/hook-step.js';
+import { buildHookMessage, buildHookPlan, buildHookVideoParts, lessonSourceLine, HOOK_SEP } from '../src/lib/hook-step.js';
 
 const panel = fs.readFileSync('src/ui/HookPanel.jsx', 'utf8');
 const planner = fs.readFileSync('src/screens/PlannerScreen.jsx', 'utf8');
@@ -33,6 +33,11 @@ test('ready message carries the plan, the lesson file and the prompt untouched',
   assert.ok(msg.includes('page.jpg'));
   assert.ok(msg.endsWith(HOOK_PROMPT_AR), 'prompt must be the last block, verbatim');
   assert.ok(msg.indexOf(plan) < msg.indexOf(HOOK_PROMPT_AR));
+  assert.ok(buildHookPlan({ plan }).endsWith(plan));
+  const videoParts = buildHookVideoParts({ plan, files: [{ name: 'book.pdf', kind: 'text', text: 'lesson' }] });
+  assert.equal(videoParts.at(-1).text, HOOK_PROMPT_AR);
+  assert.ok(videoParts.some((x) => x.text?.includes('خطة الحصة')));
+  assert.ok(videoParts.some((x) => x.text?.includes('محتوى ملف الدرس')));
 });
 
 test('ready message with pasted lesson text and with nothing attached', () => {
@@ -51,7 +56,17 @@ test('ready message with pasted lesson text and with nothing attached', () => {
 test('step shows the ready message, copies it and links the video tools', () => {
   assert.match(panel, /buildHookMessage/);
   assert.match(panel, /نسخ البرومبت/);
-  assert.match(panel, /كيف تستخدمه/);
+  assert.match(panel, /ملفات وبرومبت منفصل/);
+  assert.match(panel, /رسالة كاملة مرة واحدة/);
+  assert.match(panel, /HOOK_PROMPT_AR/);
+  assert.match(panel, /تنزيل الخطة/);
+  assert.match(panel, /نسخ الرسالة كاملة/);
+  assert.match(panel, /ملفات وبرومبت منفصل/);
+  assert.match(panel, /رسالة كاملة مرة واحدة/);
+  assert.match(panel, /إنشاء البرومبت للفيديو/);
+  assert.match(panel, /buildHookVideoParts/);
+  assert.match(panel, /generateRemote/);
+  assert.match(panel, /فتح Flow/);
   const step = fs.readFileSync('src/lib/hook-step.js', 'utf8');
   assert.match(step, /Attention Spark Plan/);
   assert.match(panel, /gemini\.google\.com\/app/);
@@ -59,7 +74,9 @@ test('step shows the ready message, copies it and links the video tools', () => 
   assert.match(panel, /labs\.google\/fx\/tools\/flow/);
   assert.match(panel, /نسخ أمر الفيديو/);
   assert.match(panel, /فتح Veo داخل Gemini/);
-  assert.doesNotMatch(panel, /fetch\(|generateRemote|generateHook|\/api\//);
+  assert.match(panel, /نسخ أمر الفيديو/);
+  assert.match(panel, /generateRemote/);
+  assert.doesNotMatch(panel, /generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai\/api/);
 });
 
 test('the video step is the fourth step, wired next to the plan actions', () => {

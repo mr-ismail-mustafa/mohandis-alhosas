@@ -300,7 +300,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                 <Button icon="download" onClick={saveProject}>{tr('حفظ كملف')}</Button>
                 <Button icon="refresh" onClick={go}>{tr('نسخة أخرى')}</Button>
               </div>
-              <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} />
+              <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} />
             </>
           )}
         </Card>

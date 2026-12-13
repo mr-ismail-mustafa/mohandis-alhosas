@@ -271,3 +271,14 @@ body.modal-open { overflow: hidden; }
   .hook-sheet { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
   .hook-text { min-height: 170px; max-height: 30dvh; }
 }
+.hook-choice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hook-choice-card { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-width: 0; padding: 13px; text-align: right; color: var(--text); background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; cursor: pointer; font: inherit; }
+.hook-choice-card.selected { border-color: var(--gold-line); box-shadow: 0 0 0 2px var(--gold-soft); background: var(--gold-soft); }
+.hook-choice-card > span:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hook-choice-card b { font-size: 14px; }
+.hook-choice-card small { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.hook-choice-num { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 10px; color: var(--gold-ink); background: var(--gold-soft); font-weight: 800; }
+@media (max-width: 560px) { .hook-choice { grid-template-columns: 1fr; } }
+
+.hook-error { padding: 10px 12px; border: 1px solid var(--danger, #d44); border-radius: 12px; color: var(--danger, #b22); background: var(--input-bg); line-height: 1.7; }
+@media (max-width: 760px) { .hook-choice { grid-template-columns: 1fr; } }
