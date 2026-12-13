@@ -29,7 +29,7 @@ export function buildHookMessage({ plan, files, lessonText, prompt = HOOK_PROMPT
     const seen = new Set();
     for (const file of files || []) {
       const exercises = file?.extraction?.exercises || [];
-      if (exercises.length && !seen.has(JSON.stringify(exercises))) { seen.add(JSON.stringify(exercises)); out.push(HOOK_SEP, `قراءة التمارين من ملف الدرس «${file.name}»:\n` + exercises.map((ex) => `تمرين ${ex.number}: ${ex.task}${ex.printed_text ? `\nالنص: ${ex.printed_text}` : ''}${ex.quantities?.length ? `\nالكميات المطبوعة: ${ex.quantities.map((q) => `${q.value} (${q.role})`).join('، ')}` : ''}${ex.unclear ? `\n[غير واضح: ${ex.unclear}]` : ''}`).join('\n\n')); }
+      if (exercises.length && !seen.has(JSON.stringify(exercises))) { seen.add(JSON.stringify(exercises)); out.push(HOOK_SEP, `قراءة التمارين من ملف الدرس «${file.name}»:\n` + exercises.map((ex) => `تمرين ${ex.number}: ${ex.printed_text ? 'النص المطبوع: ' + ex.printed_text : (ex.picture_only ? 'تمرين يعتمد على صورة، تُرك دون قراءة.' : 'نص السؤال غير متاح')}${ex.unclear ? `\n[غير واضح: ${ex.unclear}]` : ''}`).join('\n\n')); }
       const extractedText = String(file?.extraction?.text || (file?.kind === 'text' ? file.text : '') || '').trim();
       if (extractedText && !seen.has(extractedText)) { seen.add(extractedText); out.push(HOOK_SEP, `محتوى الملف «${file.name}»:\n${extractedText}`); }
 

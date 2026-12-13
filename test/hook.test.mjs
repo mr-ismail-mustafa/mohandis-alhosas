@@ -94,10 +94,10 @@ test('extracted source text replaces attach-by-filename guidance and derived que
   const message = build({
     plan: '## خطة الحصة\n- الأهداف',
     files: [{ name: 'worksheet.pdf', kind: 'image', pg: 1, extraction: {
-      status: 'done', confidence: 'high', exercises: [{ number: '١', task: 'أكمل الجملة العددية', printed_text: '٤ + [ ] = ٧', quantities: [{ value: '٤', role: 'عدد مطبوع' }, { value: '٧', role: 'عدد مطبوع' }] }], questions: [{ exercise_number: '١', question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }], unclear: '',
+      status: 'done', confidence: 'high', exercises: [{ number: '١', printed_text: 'أكمل: ٤ + [ ] = ٧', picture_only: false }], questions: [{ exercise_number: '١', question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }], unclear: '',
     } }],
   });
   assert.ok(message.includes('قراءة التمارين من ملف الدرس «worksheet.pdf»'));
-  assert.ok(message.includes('تمرين ١: أكمل الجملة العددية'));
+  assert.ok(message.includes('تمرين ١: النص المطبوع: أكمل: ٤ + [ ] = ٧'));
   assert.ok(!message.includes('أرفق الملف الأصلي بنفسك'));
 });
