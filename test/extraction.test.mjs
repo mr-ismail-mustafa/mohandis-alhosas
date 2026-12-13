@@ -3,17 +3,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseExtraction, parseDerivedQuestions, buildOcrParts, buildQuestionParts, canSendOcrInline, pagesForPdf, sourceFilesForOcr } from '../src/lib/extraction.js';
 
-test('parses OCR JSON and marks absent/invalid confidence as low', () => {
-  assert.deepEqual(parseExtraction('{"text":"  نص عربي  ","unclear":"رقم واحد","confidence":"medium"}'), { ok: true, text: 'نص عربي', unclear: 'رقم واحد', confidence: 'medium' });
-  assert.equal(parseExtraction('{"text":"نص"}').confidence, 'low');
+test('parses structured exercise reads and preserves Arabic-Indic digits literally', () => {
+  const parsed = parseExtraction('{"confidence":"medium","exercises":[{"number":"١","printed_text":"٧ + ١ = …","task":"أكمل الجملة العددية","quantities":[{"value":"٧","role":"عدد مطبوع"},{"value":"1","role":"invalid western digit"}],"unclear":""}]}');
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.confidence, 'medium');
+  assert.deepEqual(parsed.exercises[0].quantities, [{ value: '٧', role: 'عدد مطبوع' }]);
+  assert.equal(parseExtraction('{"text":"old schema"}').ok, false);
   assert.equal(parseExtraction('not json').ok, false);
-  assert.equal(parseExtraction('{"text":"   "}').ok, false);
 });
 
-test('questions are only accepted with exact evidence found in extracted source', () => {
-  const source = 'أكمل: ٤ + [ ] = ٧';
-  const out = parseDerivedQuestions('{"questions":[{"question":"ما العدد الناقص؟","evidence":"٤ + [ ] = ٧"},{"question":"كم ٩+٩؟","evidence":"9+9"}]}', source);
-  assert.deepEqual(out.questions, [{ question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }]);
+test('questions must cite same exercise printed evidence and cannot cite task description', () => {
+  const extraction = { exercises: [
+    { number: '٥', printed_text: '٧ + ١ = …', task: 'احسب النتيجة', quantities: [{ value: '٧', role: 'first' }, { value: '١', role: 'second' }] },
+    { number: '١', printed_text: 'أكتب عدد الأشياء', task: 'عد الأشياء في الصورة', quantities: [] },
+  ] };
+  const out = parseDerivedQuestions('{"questions":[{"question":"ما العدد الأول؟","exercise_number":"٥","evidence":"٧"},{"question":"كم شيئاً؟","exercise_number":"١","evidence":"عد الأشياء في الصورة"},{"question":"سؤال من تمرين آخر","exercise_number":"١","evidence":"٧ + ١ = …"}]}', extraction);
+  assert.deepEqual(out.questions, [{ question: 'ما العدد الأول؟', exercise_number: '٥', evidence: '٧' }]);
 });
 
 test('PDF page cap, vision-only source selection, and request-size guard', () => {
@@ -24,7 +29,7 @@ test('PDF page cap, vision-only source selection, and request-size guard', () =>
   assert.equal(canSendOcrInline([files[0]]), true);
   assert.equal(canSendOcrInline([{ data: 'x'.repeat(6 * 1024 * 1024), mime: 'image/png' }]), false);
   assert.ok(buildOcrParts([{ data: 'YWJj', mime: 'image/png' }]).some((p) => p.inlineData?.mimeType === 'image/png'));
-  assert.ok(buildQuestionParts('صفحة: ٤ + ٣ = ٧').at(-1).text.includes('BEGIN_EXTRACTED_TEXT'));
+  assert.ok(buildQuestionParts({ exercises: [] }).at(-1).text.includes('BEGIN_EXERCISES'));
 });
 
 

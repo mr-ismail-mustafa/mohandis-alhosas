@@ -16,7 +16,7 @@ import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
-import { buildOcrParts, buildQuestionParts, parseExtraction, parseDerivedQuestions, extractionStatusLabel, canSendOcrInline } from '../lib/extraction.js';
+import { buildOcrParts, parseExtraction, extractionStatusLabel, canSendOcrInline } from '../lib/extraction.js';
 import { trIn } from '../lib/i18n-core.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
@@ -84,7 +84,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       setF({ ...DEFAULT_EXTRAS, subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '', ...loadedPlan.form });
       const restored = Array.isArray(loadedPlan.files) ? loadedPlan.files : [];
       setFiles(restored);
-      const needsExtraction = restored.some((file) => file.data && (/^image\//.test(file.mime || '') || file.kind === 'pdf') && (!file.extraction?.text || !file.extraction?.questions));
+      const needsExtraction = restored.some((file) => file.data && (/^image\//.test(file.mime || '') || file.kind === 'pdf') && (!file.extraction?.exercises || !file.extraction?.questions));
       if (needsExtraction) extractFiles(restored);
       setAttn(loadedPlan.attn !== false);
       setBaseMode(loadedPlan.mode === 'online' ? 'online' : 'inperson');
@@ -109,7 +109,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     const eligible = next.filter((file) => file.data && (/^image\//.test(file.mime || '') || file.kind === 'pdf'));
     const pending = next.map((file) => eligible.includes(file) ? { ...file, extraction: { ...(file.extraction || {}), status: 'pending' } } : file);
     setFiles(pending);
-    const targets = pending.filter((file) => eligible.some((item) => item === file) && (!file.extraction?.text || !file.extraction?.questions));
+    const targets = pending.filter((file) => eligible.some((item) => item === file) && (!file.extraction?.exercises || !file.extraction?.questions));
     if (!targets.length) return;
     if (!session?.token || !canSendOcrInline(targets)) {
       setFiles((current) => current.map((file) => targets.includes(file) ? { ...file, extraction: { ...(file.extraction || {}), status: 'error', confidence: 'low', unclear: 'تعذر إرسال الملف للخدمة الحالية. احتفظ بالنص الأصلي، ولم يُستبدل باسم الملف.' } } : file));
@@ -118,15 +118,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     for (const file of targets) {
       try {
         const ocrInput = file.kind === 'pdf' ? await renderPdfPages({ name: file.name }, Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0)).buffer, 6) : [file];
-        const r = await generateRemote({ token: session.token, model, parts: buildOcrParts(ocrInput) });
+        const ocrModel = 'gemini-3.6-flash';
+        const r = await generateRemote({ token: session.token, model: ocrModel, parts: buildOcrParts(ocrInput) });
         const extracted = r?.ok ? parseExtraction(r.text) : { ok: false };
         if (!extracted.ok) throw new Error('ocr_invalid');
-        let questions = [];
-        if (extracted.text.length >= 20) {
-          const q = await generateRemote({ token: session.token, model, parts: buildQuestionParts(extracted.text) });
-          if (q?.ok) questions = parseDerivedQuestions(q.text, extracted.text).questions;
-        }
-        const result = { ...extracted, questions, status: 'done' };
+        const result = { ...extracted, questions: [], status: 'done' };
         setFiles((current) => current.map((item) => item === file || (item.name === file.name && item.data === file.data) ? { ...item, extraction: result } : item));
       } catch {
         setFiles((current) => current.map((item) => item === file || (item.name === file.name && item.data === file.data) ? { ...item, extraction: { ...(item.extraction || {}), status: 'error', confidence: 'low', unclear: 'لم يكتمل استخراج النص. الملف الأصلي محفوظ، ولا يُعامل اسم الملف كنص مقروء.' } } : item));
@@ -314,7 +310,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${tr("صفحة")} ${toAr(x.pg)} · ${x.name}` : x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
-          {files.some((x) => x.data && x.extraction) && <div className="file-extractions"><p className="muted tiny">{tr('قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.')}</p>{files.filter((x) => x.data && x.extraction).map((x, i) => <details key={`${x.name}-${x.pg || i}`} className="file-extraction"><summary>{x.name}{x.pg ? ` · ${tr('صفحة')} ${toAr(x.pg)}` : ''} · {tr(extractionStatusLabel(x.extraction))}</summary><div className="file-extraction-grid"><div><b>{tr('المصدر')}</b><img src={`data:${x.mime};base64,${x.data}`} alt={tr('صفحة المصدر')} /></div><div><b>{tr('النص المستخرج')}</b><pre dir="auto">{x.extraction.text || x.extraction.unclear || tr('تعذر استخراج النص')}</pre><b>{tr('الأسئلة المستخرجة')}</b>{x.extraction.questions?.length ? <ol>{x.extraction.questions.map((q, qi) => <li key={qi}>{q.question}<small>{q.evidence}</small></li>)}</ol> : <small>{tr('لم تُستخرج أسئلة مدعومة من النص')}</small>}</div></div></details>)}</div>}
+          {files.some((x) => x.data && x.extraction) && <div className="file-extractions"><p className="muted tiny">{tr('قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.')}</p>{files.filter((x) => x.data && x.extraction).map((x, i) => <details key={`${x.name}-${x.pg || i}`} className="file-extraction"><summary>{x.name}{x.pg ? ` · ${tr('صفحة')} ${toAr(x.pg)}` : ''} · {tr(extractionStatusLabel(x.extraction))}</summary><div className="file-extraction-grid"><div><b>{tr('المصدر')}</b><img src={`data:${x.mime};base64,${x.data}`} alt={tr('صفحة المصدر')} /></div><div><b>{tr('النص المستخرج')}</b><pre dir="auto">{Array.isArray(x.extraction.exercises) ? x.extraction.exercises.map((ex) => `تمرين ${ex.number}: ${ex.task}${ex.printed_text ? `\nالنص: ${ex.printed_text}` : ''}${ex.quantities?.length ? `\nالأرقام المطبوعة: ${ex.quantities.map((q) => `${q.value} (${q.role})`).join('، ')}` : ''}${ex.unclear ? `\n[غير واضح: ${ex.unclear}]` : ''}`).join('\n\n') : (x.extraction.text || x.extraction.unclear || tr('تعذر استخراج النص'))}</pre><b>{tr('الأسئلة المستخرجة')}</b>{x.extraction.questions?.length ? <ol>{x.extraction.questions.map((q, qi) => <li key={qi}>تمرين {q.exercise_number}: {q.question}<small>{q.evidence}</small></li>)}</ol> : <small>{tr('الأسئلة الآلية غير مفعلة؛ راجع التمرين المصوّر مباشرةً.')}</small>}</div></div></details>)}</div>}
           {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}
           <Field label={tr('أو الصق نص الدرس أو أهدافه')}><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder={tr('الصق هنا نص الدرس من دليل المعلم…')} /></Field>
         </Card>
