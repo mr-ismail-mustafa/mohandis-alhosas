@@ -104,12 +104,12 @@ function buildTemplateBase(f, active) {
 }
 
 /** Big PDFs are turned into page images so the request stays under the server body limit. */
-async function renderPdfPages(file, buf) {
+export async function renderPdfPages(file, buf, maxPages = 8) {
   const pdfjs = await import('pdfjs-dist/build/pdf.mjs');
   const worker = (await import('pdfjs-dist/build/pdf.worker.mjs?url')).default;
   pdfjs.GlobalWorkerOptions.workerSrc = worker;
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
-  const n = Math.min(doc.numPages, 8);
+  const n = Math.min(doc.numPages, maxPages);
   const out = [];
   for (let i = 1; i <= n; i++) {
     const page = await doc.getPage(i);

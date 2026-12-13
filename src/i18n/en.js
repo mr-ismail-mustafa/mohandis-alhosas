@@ -8,6 +8,8 @@ const EN = {
   // history
   'أونلاين': 'Online', 'حضوري': 'In person', 'حذف': 'Delete',
   'لا خطط محفوظة بعد. احفظ خطة من شاشة الإنشاء لتظهر هنا (آخر ١٠).': 'No saved plans yet. Save a plan from the Create screen and it will appear here (last 10).',
+  'المصدر': 'Source', 'صفحة المصدر': 'Source page', 'النص المستخرج': 'Extracted text', 'تعذر استخراج النص': 'Could not extract text', 'الأسئلة المستخرجة': 'Extracted questions', 'لم تُستخرج أسئلة مدعومة من النص': 'No text-supported questions were extracted', 'قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.': 'Text in diagrams or handwriting may not be captured accurately. Compare the extraction with the source image before using it.',
+  'فتح للتعديل': 'Open to edit', 'جاهزة للتعديل': 'Editable', 'ملف مرفق': 'File attached', 'تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة': 'Could not save this plan on this device. Free up space and try again.', 'حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.': 'The plan was saved, but large lesson files were not. Keep the original files to attach when reopening the plan.',
   // teachers
   'لوحة التحكم تحتاج اتصالاً بالإنترنت': 'The dashboard needs an internet connection', 'تعذر الجلب': 'Could not load',
   'تعذر تنفيذ الإجراء': 'Could not complete the action', 'حُذف حساب {name} نهائياً': "{name}'s account was permanently deleted",
@@ -51,7 +53,7 @@ const EN = {
   'اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.': 'Tap any trigger to turn it off. If you keep them all on, the AI picks the best fit for the lesson.',
   'النموذج (غيّره إذا وصلت الحد المؤقت)': 'Model (change it if you hit the temporary limit)', 'ولّد الخطة الكاملة': 'Generate the full plan',
   'قالب سريع بدون إنترنت': 'Quick template, no internet', 'اكتب درسك واضغط توليد، وستظهر خطة الحصة هنا': 'Write your lesson and press Generate. The lesson plan will appear here.',
-  'رجوع': 'Back', 'خطة الحصة': 'Lesson plan', 'طباعة / PDF': 'Print / PDF', 'نسخ': 'Copy', 'نسخة أخرى': 'Another version',
+  'رجوع': 'Back', 'خطة الحصة': 'Lesson plan', 'طباعة / PDF': 'Print / PDF', 'نسخ': 'Copy', 'نسخة أخرى': 'Another version', 'تعديل الخطة': 'Edit plan', 'حفظ التعديل': 'Save changes', 'نص الخطة للتعديل': 'Plan text to edit',
   // auth
   'محاولات كثيرة، انتظر قليلاً': 'Too many attempts, please wait a moment', 'أدخل البريد وكلمة المرور': 'Enter your email and password',
   'محاولات كثيرة، انتظر ٣٠ ثانية': 'Too many attempts, wait 30 seconds', 'تعذر الدخول، حاول مرة أخرى': 'Could not log in, please try again',

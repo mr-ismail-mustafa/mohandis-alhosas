@@ -31,6 +31,7 @@ test('ready message carries the plan, the lesson file and the prompt untouched',
   assert.ok(msg.includes(plan));
   assert.ok(msg.includes('book.pdf (صفحة ١٢)'));
   assert.ok(msg.includes('page.jpg'));
+  assert.ok(msg.includes('مصدر الدرس: book.pdf (صفحة ١٢)'));
   assert.ok(msg.endsWith(HOOK_PROMPT_AR), 'prompt must be the last block, verbatim');
   assert.ok(msg.indexOf(plan) < msg.indexOf(HOOK_PROMPT_AR));
   assert.ok(buildHookPlan({ plan }).endsWith(plan));
@@ -86,4 +87,17 @@ test('the video step is the fourth step, wired next to the plan actions', () => 
   assert.match(planner, /icon="video" onClick=\{\(\) => setHookOpen\(true\)\}/);
   assert.match(planner, /٤ · فيديو الانتباه/);
   assert.match(planner, /<HookPanel open=\{hookOpen\}[\s\S]{0,240}?plan=\{plan\}[\s\S]{0,240}?files=\{files\}/);
+});
+
+test('extracted source text replaces attach-by-filename guidance and derived questions are included', async () => {
+  const { buildHookMessage: build } = await import('../src/lib/hook-step.js');
+  const message = build({
+    plan: '## خطة الحصة\n- الأهداف',
+    files: [{ name: 'worksheet.pdf', kind: 'image', pg: 1, extraction: {
+      status: 'done', confidence: 'high', text: 'أكمل: ٤ + [ ] = ٧', questions: [{ question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }], unclear: '',
+    } }],
+  });
+  assert.ok(message.includes('النص المستخرج من ملف الدرس «worksheet.pdf»:\nأكمل: ٤ + [ ] = ٧'));
+  assert.ok(message.includes('ما العدد الناقص؟'));
+  assert.ok(!message.includes('أرفق الملف الأصلي بنفسك'));
 });

@@ -4,6 +4,7 @@ import AppShell from './layout/AppShell.jsx';
 import AuthScreen from './screens/AuthScreen.jsx';
 import PlannerScreen from './screens/PlannerScreen.jsx';
 import HistoryScreen from './screens/HistoryScreen.jsx';
+import { loadHistoryEntry } from './lib/history-store.js';
 import TeachersScreen from './screens/TeachersScreen.jsx';
 import ExplainScreen from './screens/ExplainScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
@@ -31,7 +32,7 @@ function Inner() {
     <AppShell route={r} onNavigate={setRoute} title={title} subtitle={subtitle}>
       <div hidden={r !== 'create'}><PlannerScreen loadedPlan={loaded} /></div>
       {r === 'explain' && <ExplainScreen />}
-      {r === 'history' && <HistoryScreen onPick={(p) => { setLoaded({ plan: p, n: Date.now() }); setRoute('create'); }} />}
+      {r === 'history' && <HistoryScreen onPick={async (entry) => { const full = await loadHistoryEntry(entry.id); setLoaded({ ...(full || entry), editing: true, n: Date.now() }); setRoute('create'); }} />}
       {r === 'users' && <TeachersScreen />}
       {r === 'settings' && <SettingsScreen />}
     </AppShell>

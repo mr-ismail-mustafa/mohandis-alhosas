@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SUBJECTS, TRIGGERS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../lib/constants.js';
 import { renderMarkdown } from '../lib/markdown.js';
-import { buildParts, buildTemplate, generate, friendlyError, prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
+import { buildParts, buildTemplate, generate, friendlyError, prepareFile, renderPdfPages, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
@@ -9,14 +9,15 @@ import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Empty
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
-import { addHistory } from './HistoryScreen.jsx';
+import { addHistory } from '../lib/history-store.js';
 import { tr, useLang } from '../lib/i18n.jsx';
-import { trIn } from '../lib/i18n-core.js';
 import { DEFAULT_EXTRAS, deriveMode, PREP, MOVE, PART, PHASES, normCount, normPhases } from '../lib/lesson-extras.js';
 import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
+import { buildOcrParts, buildQuestionParts, parseExtraction, parseDerivedQuestions, extractionStatusLabel, canSendOcrInline } from '../lib/extraction.js';
+import { trIn } from '../lib/i18n-core.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
 const PROJECT_ERR = {
@@ -60,6 +61,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [retryN, setRetryN] = useState(0);
   const [panel, setPanel] = useState(false);
   const [hookOpen, setHookOpen] = useState(false);
+  const [editingPlan, setEditingPlan] = useState(false);
+  const [historyId, setHistoryId] = useState(null);
   const [scn, setScn] = useState('');
   const [tick, setTick] = useState(0);
   const fileRef = useRef();
@@ -75,7 +78,26 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       setModel((cur) => (list.some((m) => m.id === cur) ? cur : r.default || list[0]?.id || ''));
     }).catch(() => setAi('down'));
   }, []);
-  useEffect(() => { if (loadedPlan) show(loadedPlan.plan); }, [loadedPlan]); // eslint-disable-line
+  useEffect(() => {
+    if (!loadedPlan) return;
+    if (loadedPlan.form) {
+      setF({ ...DEFAULT_EXTRAS, subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '', ...loadedPlan.form });
+      const restored = Array.isArray(loadedPlan.files) ? loadedPlan.files : [];
+      setFiles(restored);
+      const needsExtraction = restored.some((file) => file.data && (/^image\//.test(file.mime || '') || file.kind === 'pdf') && (!file.extraction?.text || !file.extraction?.questions));
+      if (needsExtraction) extractFiles(restored);
+      setAttn(loadedPlan.attn !== false);
+      setBaseMode(loadedPlan.mode === 'online' ? 'online' : 'inperson');
+      setPhases(normPhases(loadedPlan.phases));
+      setPhaseModes(loadedPlan.phaseModes || {});
+    } else {
+      setF((current) => ({ ...current, lesson: loadedPlan.lesson || '', subject: loadedPlan.subj || current.subject }));
+      setFiles([]);
+    }
+    setHistoryId(loadedPlan.id || null);
+    setEditingPlan(Boolean(loadedPlan.editing));
+    if (loadedPlan.plan) show(loadedPlan.plan); else setView('form');
+  }, [loadedPlan]); // eslint-disable-line
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
@@ -83,13 +105,53 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const html = useMemo(() => renderMarkdown(plan), [plan]);
   const used = allTriggers().filter((t) => plan.includes(t.name) || plan.includes(trIn('en', t.name)));
 
+  const extractFiles = async (next) => {
+    const eligible = next.filter((file) => file.data && (/^image\//.test(file.mime || '') || file.kind === 'pdf'));
+    const pending = next.map((file) => eligible.includes(file) ? { ...file, extraction: { ...(file.extraction || {}), status: 'pending' } } : file);
+    setFiles(pending);
+    const targets = pending.filter((file) => eligible.some((item) => item === file) && (!file.extraction?.text || !file.extraction?.questions));
+    if (!targets.length) return;
+    if (!session?.token || !canSendOcrInline(targets)) {
+      setFiles((current) => current.map((file) => targets.includes(file) ? { ...file, extraction: { ...(file.extraction || {}), status: 'error', confidence: 'low', unclear: 'تعذر إرسال الملف للخدمة الحالية. احتفظ بالنص الأصلي، ولم يُستبدل باسم الملف.' } } : file));
+      return;
+    }
+    for (const file of targets) {
+      try {
+        const ocrInput = file.kind === 'pdf' ? await renderPdfPages({ name: file.name }, Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0)).buffer, 6) : [file];
+        const r = await generateRemote({ token: session.token, model, parts: buildOcrParts(ocrInput) });
+        const extracted = r?.ok ? parseExtraction(r.text) : { ok: false };
+        if (!extracted.ok) throw new Error('ocr_invalid');
+        let questions = [];
+        if (extracted.text.length >= 20) {
+          const q = await generateRemote({ token: session.token, model, parts: buildQuestionParts(extracted.text) });
+          if (q?.ok) questions = parseDerivedQuestions(q.text, extracted.text).questions;
+        }
+        const result = { ...extracted, questions, status: 'done' };
+        setFiles((current) => current.map((item) => item === file || (item.name === file.name && item.data === file.data) ? { ...item, extraction: result } : item));
+      } catch {
+        setFiles((current) => current.map((item) => item === file || (item.name === file.name && item.data === file.data) ? { ...item, extraction: { ...(item.extraction || {}), status: 'error', confidence: 'low', unclear: 'لم يكتمل استخراج النص. الملف الأصلي محفوظ، ولا يُعامل اسم الملف كنص مقروء.' } } : item));
+      }
+    }
+  };
+
   const onFiles = async (e) => {
     const next = [...files];
     for (const file of [...e.target.files]) {
       if (next.length >= 10) { toast(tr('الحد الأقصى ١٠ ملفات'), true); break; }
-      try { const r = await prepareFile(file); next.push(...(Array.isArray(r) ? r : [r])); } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
+      try {
+        const r = await prepareFile(file);
+        const prepared = Array.isArray(r) ? r : [r];
+        for (const item of prepared) {
+          if (item.kind === 'pdf' && item.data) {
+            const raw = Uint8Array.from(atob(item.data), (c) => c.charCodeAt(0)).buffer;
+            const pages = await renderPdfPages(file, raw, 6);
+            next.push(...pages.map((page) => ({ ...page, name: file.name })));
+          } else next.push(item);
+        }
+      } catch { toast(tr('تعذر قراءة {name}', { name: file.name }), true); }
     }
     setFiles(next); e.target.value = '';
+    await extractFiles(next);
   };
 
   const applyScenario = (sc) => {
@@ -108,6 +170,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
 
   const go = async () => {
     if (busy) return;
+    setHistoryId(null);
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
     /* حد جسم الطلب في الخادم نحو ٤٫٥ ميجابايت: نكتشف الملفات الكبيرة قبل الإرسال بدل خطأ غامض */
     if (!localStorage.getItem('sab3a_key') && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
@@ -143,7 +206,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setBusy(false);
   };
 
-  const saveHist = () => { if (!plan) return; addHistory({ mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan }); toast(tr('حُفظت الخطة في المحفوظات')); };
+  const saveHist = async (planValue = plan) => {
+    if (!planValue) return;
+    const saved = await addHistory({ id: historyId || undefined, mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan: planValue, form: { ...f }, files, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])), attn, lang });
+    setHistoryId(saved.id);
+    if (!saved.saved) toast(tr('تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة'), true);
+    else if (saved.filesOmitted) toast(tr('حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.'), true);
+    else toast(tr('حُفظت الخطة في المحفوظات'));
+  };
   const copy = async () => { try { await navigator.clipboard.writeText(plan); toast(tr('تم نسخ الخطة')); } catch { toast(tr('تعذر النسخ'), true); } };
   const projRef = useRef();
   const saveProject = async () => {
@@ -244,6 +314,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="file-chip" key={i}><Icon name={fileIcon(x.kind)} size={16} /><span className="nm">{x.pg ? `${tr("صفحة")} ${toAr(x.pg)} · ${x.name}` : x.name}</span>
               <button type="button" aria-label={tr('إزالة')} onClick={() => setFiles(files.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
           ))}</div>}
+          {files.some((x) => x.data && x.extraction) && <div className="file-extractions"><p className="muted tiny">{tr('قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.')}</p>{files.filter((x) => x.data && x.extraction).map((x, i) => <details key={`${x.name}-${x.pg || i}`} className="file-extraction"><summary>{x.name}{x.pg ? ` · ${tr('صفحة')} ${toAr(x.pg)}` : ''} · {tr(extractionStatusLabel(x.extraction))}</summary><div className="file-extraction-grid"><div><b>{tr('المصدر')}</b><img src={`data:${x.mime};base64,${x.data}`} alt={tr('صفحة المصدر')} /></div><div><b>{tr('النص المستخرج')}</b><pre dir="auto">{x.extraction.text || x.extraction.unclear || tr('تعذر استخراج النص')}</pre><b>{tr('الأسئلة المستخرجة')}</b>{x.extraction.questions?.length ? <ol>{x.extraction.questions.map((q, qi) => <li key={qi}>{q.question}<small>{q.evidence}</small></li>)}</ol> : <small>{tr('لم تُستخرج أسئلة مدعومة من النص')}</small>}</div></div></details>)}</div>}
           {(files.length > 0 || f.lessonText.trim()) && <div className="src-note"><Icon name="book" size={16} />{tr('ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه')}</div>}
           <Field label={tr('أو الصق نص الدرس أو أهدافه')}><Textarea maxLength={20000} value={f.lessonText} onChange={set('lessonText')} placeholder={tr('الصق هنا نص الدرس من دليل المعلم…')} /></Field>
         </Card>
@@ -269,7 +340,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           <div className="gen-actions">
           <Button variant={ai === 'down' ? 'lg' : 'primary lg'} icon="sparkles" disabled={busy} onClick={go}>{busy ? (ai === 'retry' ? tr('نعيد المحاولة…') : tr(PROG_TXT[tick % PROG_TXT.length]) + '…') : tr('ولّد الخطة الكاملة')}</Button>
           <Button variant={'lg prompt-btn' + (ai === 'down' ? ' ai-glow primary' : '')} icon="prompt" onClick={openPrompt}>{tr('برومبت جاهز')}</Button>
-          <Button icon="clock" onClick={() => show(buildTemplate({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active))}>{tr('قالب سريع بدون إنترنت')}</Button>
+          <Button icon="clock" onClick={() => { setHistoryId(null); show(buildTemplate({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active)); }}>{tr('قالب سريع بدون إنترنت')}</Button>
           <PromptPanel open={panel} onClose={() => setPanel(false)} prompt={promptText} hasFiles={files.length > 0} onUsePlan={usePlan} toast={toast} />
           </div>
         </Card>
@@ -289,9 +360,10 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               <div className="plan-head no-print">
                 <button type="button" className="btn sm back-btn" onClick={() => setView('form')}><Icon name="back" size={16} />{tr('رجوع')}</button>
                 <SectionTitle icon="file">{tr('خطة الحصة')}</SectionTitle>
+                <Button size="sm" icon={editingPlan ? 'check' : 'pen'} onClick={() => { if (editingPlan) { setEditingPlan(false); saveHist(plan); } else setEditingPlan(true); }}>{tr(editingPlan ? 'حفظ التعديل' : 'تعديل الخطة')}</Button>
               </div>
               {used.length > 0 && <div className="chips used no-print">{used.map((t) => <span key={t.id} className="chip on static"><Icon name={t.icon} size={15} />{tr(t.name)}</span>)}</div>}
-              <div id="planOut" className="plan-body" dangerouslySetInnerHTML={{ __html: html }} />
+              {editingPlan ? <Textarea className="textarea plan-edit" value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={tr('نص الخطة للتعديل')} /> : <div id="planOut" className="plan-body" dangerouslySetInnerHTML={{ __html: html }} />}
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
