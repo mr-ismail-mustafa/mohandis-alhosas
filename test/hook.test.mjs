@@ -52,7 +52,7 @@ test('ready message with pasted lesson text and with nothing attached', () => {
   assert.ok(buildHookMessage({}).includes('(لا توجد خطة بعد)'));
 });
 
-/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وVeo، بلا أي نداء نموذج */
+/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وGoogle Vids، بلا أي نداء نموذج */
 test('step shows the ready message, copies it and links the video tools', () => {
   assert.match(panel, /buildHookMessage/);
   assert.match(panel, /نسخ البرومبت/);
@@ -73,7 +73,10 @@ test('step shows the ready message, copies it and links the video tools', () => 
   assert.match(panel, /chatgpt\.com/);
   assert.match(panel, /labs\.google\/fx\/tools\/flow/);
   assert.match(panel, /نسخ أمر الفيديو/);
-  assert.match(panel, /فتح Veo داخل Gemini/);
+  assert.match(panel, /فتح Google Vids/);
+  assert.match(panel, /vids\.google\.com/);
+  assert.doesNotMatch(panel, /Veo داخل Gemini/);
+  assert.doesNotMatch(panel, /Veo أو Flow/);
   assert.match(panel, /نسخ أمر الفيديو/);
   assert.match(panel, /generateRemote/);
   assert.doesNotMatch(panel, /generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai\/api/);

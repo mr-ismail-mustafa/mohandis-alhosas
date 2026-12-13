@@ -11,10 +11,11 @@ import { HOOK_PROMPT_AR } from '../lib/hook-prompt.js';
 const GEMINI = 'https://gemini.google.com/app';
 const CHATGPT = 'https://chatgpt.com/';
 const FLOW = 'https://labs.google/fx/tools/flow';
+const VIDS = 'https://vids.google.com/';
 
 /* الخطوة الرابعة في سلسلة الحصة: فيديو الانتباه.
    تتيح مسارين: الخطة والملف والبرومبت كلٌ على حدة، أو رسالة واحدة تجمعها،
-   ثم يستلم أمر Veo أو Flow الذي يرجع من Gemini أو ChatGPT لنسخه وفتح الأداة.
+   ثم يستلم أمر الفيديو الذي يرجع من Gemini أو ChatGPT لنسخه وفتحه في Google Vids أو Flow.
    لا يوجد أي اتصال بالذكاء الاصطناعي هنا: النسخ واللصق على المعلم. */
 export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast }) {
   const promptRef = useRef();
@@ -117,7 +118,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               <ol className="pp-steps">
                 <li><span>{tr('١')}</span>{tr('ارفع ملف الدرس والخطة إلى Gemini بنفسك.')}</li>
                 <li><span>{tr('٢')}</span>{tr('انسخ البرومبت الأصلي وحده وأرسله في Gemini.')}</li>
-                <li><span>{tr('٣')}</span>{tr('خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Flow أو Veo.')}</li>
+                <li><span>{tr('٣')}</span>{tr('خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Google Vids أو Flow.')}</li>
               </ol>
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
             </div>
@@ -175,7 +176,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(videoPrompt, promptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ برومبت الفيديو')}</Button>
                 <a className="btn" href={FLOW} target="_blank" rel="noopener noreferrer"><Icon name="video" size={19} />{tr('فتح Flow')}</a>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="play" size={19} />{tr('فتح Veo داخل Gemini')}</a>
+                <a className="btn" href={VIDS} target="_blank" rel="noopener noreferrer"><Icon name="play" size={19} />{tr('فتح Google Vids')}</a>
               </div>
             </div>}
           </>
@@ -190,13 +191,13 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
         <div className="hook-box">
           <div className="hook-prompt-h">
             <b>{tr('بعد ما يرجع لك الأمر')}</b>
-            <small className="muted">{tr('الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Veo أو Flow')}</small>
+            <small className="muted">{tr('الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Google Vids أو Flow')}</small>
           </div>
           <textarea ref={outRef} className="textarea hook-out" dir="auto" value={result} onChange={(e) => setResult(e.target.value)} placeholder={tr('الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…')} aria-label={tr('أمر الفيديو')} />
           <div className="pp-actions">
             <Button icon="copy" disabled={!result.trim()} onClick={() => copy(result, outRef, tr('تم نسخ أمر الفيديو'))}>{tr('نسخ أمر الفيديو')}</Button>
             <a className="btn" href={FLOW} target="_blank" rel="noopener noreferrer"><Icon name="video" size={19} />{tr('فتح Flow')}</a>
-            <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="play" size={19} />{tr('فتح Veo داخل Gemini')}</a>
+            <a className="btn" href={VIDS} target="_blank" rel="noopener noreferrer"><Icon name="play" size={19} />{tr('فتح Google Vids')}</a>
           </div>
         </div>
       </div>
