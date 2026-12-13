@@ -215,5 +215,16 @@ const EN = {
   'اعرض الخطة': 'Show plan',
   'الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز': 'The files are too large for the service. Use fewer pages or use the Ready prompt',
   'ستُبنى الخطة على هذا الملف وحده: أمثلته وتمارينه وأرقام صفحاته، دون إضافة من خارجه': 'The plan is built on this file alone: its examples, exercises and page numbers, with nothing added from outside',
+  // attention hook (8-second video prompt)
+  'فيديو الانتباه': 'Attention video',
+  'فيديو الانتباه (٨ ثوانٍ)': 'Attention video (8 seconds)',
+  'كيف تستخدمه': 'How to use it',
+  'البرومبت لا يعمل وحده: خُذه إلى Gemini أو ChatGPT ومعه حاجتان.': 'The prompt does not work on its own: take it to Gemini or ChatGPT with two more things.',
+  'خطة الدرس من مهندس الحصص (Attention Spark Plan) التي بناها البرنامج.': 'The lesson plan the app built (Attention Spark Plan).',
+  'ملف الدرس الذي بُنيت عليه الخطة: صور صفحات الكتاب أو PDF.': 'The lesson file the plan was built on: book page photos or a PDF.',
+  'البرومبت أدناه، كما هو، في الرسالة نفسها.': 'The prompt below, unchanged, in the same message.',
+  'ستحصل على أمر Google Flow جاهز للنسخ: Hero Product واحد، وسؤال واحد، وتوقيت كامل من ٠ إلى ٨ ثوانٍ. البرنامج لا ينشئ الفيديو بنفسه.': 'You get a Google Flow prompt ready to copy: one hero product, one question, and a full 0-to-8-second timeline. The app does not create the video itself.',
+  'البرومبت كما أرسلته، بدون تغيير': 'The prompt, exactly as you sent it',
+  'هذا هو النص الذي يُنسخ ويُلصق مع الخطة وملف الدرس': 'This is the text to copy and paste with the plan and the lesson file',
 };
 export default EN;
