@@ -8,6 +8,8 @@ const EN = {
   // history
   'أونلاين': 'Online', 'حضوري': 'In person', 'حذف': 'Delete',
   'لا خطط محفوظة بعد. احفظ خطة من شاشة الإنشاء لتظهر هنا (آخر ١٠).': 'No saved plans yet. Save a plan from the Create screen and it will appear here (last 10).',
+  'المصدر': 'Source', 'صفحة المصدر': 'Source page', 'النص المستخرج': 'Extracted text', 'تعذر استخراج النص': 'Could not extract text', 'الأسئلة المستخرجة': 'Extracted questions', 'لم تُستخرج أسئلة مدعومة من النص': 'No text-supported questions were extracted', 'الأسئلة الآلية غير مفعلة؛ راجع التمرين المصوّر مباشرةً.': 'Automatic questions are off. Review the pictured exercise directly.', 'تُقرأ الأسئلة المطبوعة فقط حرفياً؛ التمارين المعتمدة على صور تُترك دون عدّ أو تخمين.': 'Only printed questions are read verbatim. Picture-based exercises are left without counting or guessing.', 'الأسئلة والنص المطبوع': 'Questions and printed text', 'قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.': 'Text in diagrams or handwriting may not be captured accurately. Compare the extraction with the source image before using it.',
+  'فتح للتعديل': 'Open to edit', 'جاهزة للتعديل': 'Editable', 'ملف مرفق': 'File attached', 'تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة': 'Could not save this plan on this device. Free up space and try again.', 'حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.': 'The plan was saved, but large lesson files were not. Keep the original files to attach when reopening the plan.',
   // teachers
   'لوحة التحكم تحتاج اتصالاً بالإنترنت': 'The dashboard needs an internet connection', 'تعذر الجلب': 'Could not load',
   'تعذر تنفيذ الإجراء': 'Could not complete the action', 'حُذف حساب {name} نهائياً': "{name}'s account was permanently deleted",
@@ -51,7 +53,7 @@ const EN = {
   'اضغط أي محفز لإيقافه. إذا أبقيتها كلها مفعّلة يختار الذكاء الاصطناعي أنسبها للدرس.': 'Tap any trigger to turn it off. If you keep them all on, the AI picks the best fit for the lesson.',
   'النموذج (غيّره إذا وصلت الحد المؤقت)': 'Model (change it if you hit the temporary limit)', 'ولّد الخطة الكاملة': 'Generate the full plan',
   'قالب سريع بدون إنترنت': 'Quick template, no internet', 'اكتب درسك واضغط توليد، وستظهر خطة الحصة هنا': 'Write your lesson and press Generate. The lesson plan will appear here.',
-  'رجوع': 'Back', 'خطة الحصة': 'Lesson plan', 'طباعة / PDF': 'Print / PDF', 'نسخ': 'Copy', 'نسخة أخرى': 'Another version',
+  'رجوع': 'Back', 'خطة الحصة': 'Lesson plan', 'طباعة / PDF': 'Print / PDF', 'نسخ': 'Copy', 'نسخة أخرى': 'Another version', 'تعديل الخطة': 'Edit plan', 'حفظ التعديل': 'Save changes', 'نص الخطة للتعديل': 'Plan text to edit',
   // auth
   'محاولات كثيرة، انتظر قليلاً': 'Too many attempts, please wait a moment', 'أدخل البريد وكلمة المرور': 'Enter your email and password',
   'محاولات كثيرة، انتظر ٣٠ ثانية': 'Too many attempts, wait 30 seconds', 'تعذر الدخول، حاول مرة أخرى': 'Could not log in, please try again',
@@ -238,7 +240,7 @@ const EN = {
   'المسار الأول: كل شيء منفصل': 'Path 1: keep everything separate',
   'ارفع ملف الدرس والخطة إلى Gemini بنفسك.': 'Upload the lesson file and plan to Gemini yourself.',
   'انسخ البرومبت الأصلي وحده وأرسله في Gemini.': 'Copy the original prompt by itself and send it in Gemini.',
-  'خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Flow أو Veo.': 'Take the video prompt it returns, paste it here, then open Flow or Veo.',
+  'خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Google Vids أو Flow.': 'Take the video prompt it returns, paste it here, then open Google Vids or Flow.',
   'البرومبت محفوظ كما أرسلته، دون أي تغيير.': 'The prompt is kept exactly as you sent it, unchanged.',
   'الخطة وحدها': 'Plan only',
   'نزّل الخطة وارفعها إلى Gemini مع ملف الدرس': 'Download the plan and upload it to Gemini with the lesson file',
@@ -279,7 +281,7 @@ const EN = {
   "الرسالة أدناه تجمع الثلاثة معاً، فلا تحتاج تجهيز شيء بنفسك.": "The message below brings all three together, so you do not prepare anything yourself.",
   "انسخ الرسالة، والصقها في Gemini أو ChatGPT، وأرفق معها صور صفحات الكتاب أو PDF.": "Copy the message, paste it into Gemini or ChatGPT, and attach the book page photos or PDF with it.",
   "سيخرج لك أمر فيديو واحد جاهز (FINAL GOOGLE FLOW PROMPT).": "You get one ready video prompt (FINAL GOOGLE FLOW PROMPT).",
-  "الصقه في الخانة الثانية هنا، ثم افتح Veo أو Flow والصقه هناك.": "Paste it into the second box here, then open Veo or Flow and paste it there.",
+  "الصقه في الخانة الثانية هنا، ثم افتح Google Vids أو Flow والصقه هناك.": "Paste it into the second box here, then open Google Vids or Flow and paste it there.",
   "البرنامج لا ينشئ الفيديو ولا يتصل بأي نموذج: هو يجهّز النص وأنت تنسخه.": "The app does not create the video and calls no model: it prepares the text and you copy it.",
   "خطة الدرس": "Lesson plan",
   "جاهزة من البرنامج، وتُنسخ كاملة داخل الرسالة": "Ready from the app, and copied in full inside the message",
@@ -292,12 +294,12 @@ const EN = {
   "برومبتك كامل + خطة الدرس كاملة + سطر ملف الدرس": "Your full prompt + the full lesson plan + the lesson file line",
   "نص الرسالة الجاهزة": "Ready message text",
   "بعد ما يرجع لك الأمر": "After the prompt comes back",
-  "الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Veo أو Flow": "Paste the video prompt here to copy it in one tap and open Veo or Flow",
+  "الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Google Vids أو Flow": "Paste the video prompt here to copy it in one tap and open Google Vids or Flow",
   "الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…": "Paste the video prompt Gemini or ChatGPT gave you here…",
   "أمر الفيديو": "Video prompt",
   "تم نسخ أمر الفيديو": "Video prompt copied",
   "نسخ أمر الفيديو": "Copy the video prompt",
   "فتح Flow": "Open Flow",
-  "فتح Veo داخل Gemini": "Open Veo inside Gemini",
+  "فتح Google Vids": "Open Google Vids",
 };
 export default EN;

@@ -33,6 +33,8 @@ button.list-row.folder-row:hover { border-color: var(--gold-line); }
 .plan-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .back-btn { display: none; }
 .plan-card { min-height: 320px; }
+.plan-edit { min-height: min(70vh, 900px); font-family: inherit; }
+.plan-head > .btn { margin-inline-start: auto; }
 .plan-body { line-height: 1.95; font-size: 15.5px; }
 .plan-body h2 { color: var(--gold); font-size: 19px; margin: 22px 0 8px; border-bottom: 1px solid var(--row-line); padding-bottom: 6px; }
 .plan-body h3 { color: var(--accent); font-size: 16.5px; margin: 16px 0 6px; }
@@ -282,3 +284,13 @@ body.modal-open { overflow: hidden; }
 
 .hook-error { padding: 10px 12px; border: 1px solid var(--danger, #d44); border-radius: 12px; color: var(--danger, #b22); background: var(--input-bg); line-height: 1.7; }
 @media (max-width: 760px) { .hook-choice { grid-template-columns: 1fr; } }
+.file-extractions { display: grid; gap: 8px; }
+.file-extraction { border: 1px solid var(--input-border); border-radius: 12px; padding: 10px 12px; background: var(--input-bg); }
+.file-extraction summary { cursor: pointer; font-weight: 600; color: var(--gold-ink); }
+.file-extraction-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 10px; min-width: 0; }
+.file-extraction-grid > div { min-width: 0; }
+.file-extraction-grid img { display: block; width: 100%; max-height: 480px; object-fit: contain; margin-top: 6px; border: 1px solid var(--input-border); border-radius: 8px; background: white; }
+.file-extraction-grid pre { max-height: 480px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; margin: 6px 0; background: var(--glass); border-radius: 8px; font: inherit; line-height: 1.7; }
+.file-extraction-grid ol { padding-inline-start: 24px; }
+.file-extraction-grid li small { display: block; color: var(--muted); }
+@media (max-width: 600px) { .file-extraction-grid { grid-template-columns: 1fr; } }

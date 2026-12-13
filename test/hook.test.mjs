@@ -31,6 +31,7 @@ test('ready message carries the plan, the lesson file and the prompt untouched',
   assert.ok(msg.includes(plan));
   assert.ok(msg.includes('book.pdf (صفحة ١٢)'));
   assert.ok(msg.includes('page.jpg'));
+  assert.ok(msg.includes('مصدر الدرس: book.pdf (صفحة ١٢)'));
   assert.ok(msg.endsWith(HOOK_PROMPT_AR), 'prompt must be the last block, verbatim');
   assert.ok(msg.indexOf(plan) < msg.indexOf(HOOK_PROMPT_AR));
   assert.ok(buildHookPlan({ plan }).endsWith(plan));
@@ -52,7 +53,7 @@ test('ready message with pasted lesson text and with nothing attached', () => {
   assert.ok(buildHookMessage({}).includes('(لا توجد خطة بعد)'));
 });
 
-/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وVeo، بلا أي نداء نموذج */
+/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وGoogle Vids، بلا أي نداء نموذج */
 test('step shows the ready message, copies it and links the video tools', () => {
   assert.match(panel, /buildHookMessage/);
   assert.match(panel, /نسخ البرومبت/);
@@ -73,7 +74,10 @@ test('step shows the ready message, copies it and links the video tools', () => 
   assert.match(panel, /chatgpt\.com/);
   assert.match(panel, /labs\.google\/fx\/tools\/flow/);
   assert.match(panel, /نسخ أمر الفيديو/);
-  assert.match(panel, /فتح Veo داخل Gemini/);
+  assert.match(panel, /فتح Google Vids/);
+  assert.match(panel, /vids\.google\.com/);
+  assert.doesNotMatch(panel, /Veo داخل Gemini/);
+  assert.doesNotMatch(panel, /Veo أو Flow/);
   assert.match(panel, /نسخ أمر الفيديو/);
   assert.match(panel, /generateRemote/);
   assert.doesNotMatch(panel, /generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai\/api/);
@@ -83,4 +87,17 @@ test('the video step is the fourth step, wired next to the plan actions', () => 
   assert.match(planner, /icon="video" onClick=\{\(\) => setHookOpen\(true\)\}/);
   assert.match(planner, /٤ · فيديو الانتباه/);
   assert.match(planner, /<HookPanel open=\{hookOpen\}[\s\S]{0,240}?plan=\{plan\}[\s\S]{0,240}?files=\{files\}/);
+});
+
+test('extracted source text replaces attach-by-filename guidance and derived questions are included', async () => {
+  const { buildHookMessage: build } = await import('../src/lib/hook-step.js');
+  const message = build({
+    plan: '## خطة الحصة\n- الأهداف',
+    files: [{ name: 'worksheet.pdf', kind: 'image', pg: 1, extraction: {
+      status: 'done', confidence: 'high', exercises: [{ number: '١', printed_text: 'أكمل: ٤ + [ ] = ٧', picture_only: false }], questions: [{ exercise_number: '١', question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }], unclear: '',
+    } }],
+  });
+  assert.ok(message.includes('قراءة التمارين من ملف الدرس «worksheet.pdf»'));
+  assert.ok(message.includes('تمرين ١: النص المطبوع: أكمل: ٤ + [ ] = ٧'));
+  assert.ok(!message.includes('أرفق الملف الأصلي بنفسك'));
 });
