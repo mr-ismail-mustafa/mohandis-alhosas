@@ -293,14 +293,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               {used.length > 0 && <div className="chips used no-print">{used.map((t) => <span key={t.id} className="chip on static"><Icon name={t.icon} size={15} />{tr(t.name)}</span>)}</div>}
               <div id="planOut" className="plan-body" dangerouslySetInnerHTML={{ __html: html }} />
               <div className="toolbar no-print">
-                <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('فيديو الانتباه')}</Button>
+                <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
                 <Button icon="save" onClick={saveHist}>{tr('حفظ')}</Button>
                 <Button icon="download" onClick={saveProject}>{tr('حفظ كملف')}</Button>
                 <Button icon="refresh" onClick={go}>{tr('نسخة أخرى')}</Button>
               </div>
-              <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} toast={toast} />
+              <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} />
             </>
           )}
         </Card>

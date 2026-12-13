@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { HOOK_PROMPT_AR } from '../src/lib/hook-prompt.js';
+import { buildHookMessage, lessonSourceLine, HOOK_SEP } from '../src/lib/hook-step.js';
 
 const panel = fs.readFileSync('src/ui/HookPanel.jsx', 'utf8');
 const planner = fs.readFileSync('src/screens/PlannerScreen.jsx', 'utf8');
@@ -22,15 +23,47 @@ test('prompt carries no unfilled placeholder', () => {
   assert.doesNotMatch(HOOK_PROMPT_AR, /\{\{|\}\}|\[\[|\]\]/);
 });
 
-test('panel shows the prompt and copies it, and never calls a model', () => {
-  assert.match(panel, /HOOK_PROMPT_AR/);
+/* الرسالة الجاهزة = الخطة الكاملة + سطر ملف الدرس + البرومبت كما هو في آخرها */
+test('ready message carries the plan, the lesson file and the prompt untouched', () => {
+  const plan = '## خطة الحصة\n- شرارة البداية: محفز الفضول';
+  const msg = buildHookMessage({ plan, files: [{ name: 'book.pdf', pg: 12 }, { name: 'page.jpg' }], lessonText: '' });
+  assert.ok(msg.startsWith('ملف الخطة الكامل'), msg.slice(0, 40));
+  assert.ok(msg.includes(plan));
+  assert.ok(msg.includes('book.pdf (صفحة ١٢)'));
+  assert.ok(msg.includes('page.jpg'));
+  assert.ok(msg.endsWith(HOOK_PROMPT_AR), 'prompt must be the last block, verbatim');
+  assert.ok(msg.indexOf(plan) < msg.indexOf(HOOK_PROMPT_AR));
+});
+
+test('ready message with pasted lesson text and with nothing attached', () => {
+  const withText = buildHookMessage({ plan: '## خطة', files: [], lessonText: 'نص الدرس' });
+  assert.ok(withText.includes('نص الدرس الملصق داخل الخطة'));
+  assert.ok(withText.endsWith(HOOK_PROMPT_AR));
+  const bare = buildHookMessage({ plan: '## خطة' });
+  assert.ok(!bare.includes('ملف الدرس:'));
+  assert.ok(bare.endsWith(HOOK_PROMPT_AR));
+  assert.equal(lessonSourceLine([], ''), '');
+  assert.equal(lessonSourceLine(null, null), '');
+  assert.ok(buildHookMessage({}).includes('(لا توجد خطة بعد)'));
+});
+
+/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وVeo، بلا أي نداء نموذج */
+test('step shows the ready message, copies it and links the video tools', () => {
+  assert.match(panel, /buildHookMessage/);
   assert.match(panel, /نسخ البرومبت/);
   assert.match(panel, /كيف تستخدمه/);
-  assert.match(panel, /Attention Spark Plan/);
+  const step = fs.readFileSync('src/lib/hook-step.js', 'utf8');
+  assert.match(step, /Attention Spark Plan/);
+  assert.match(panel, /gemini\.google\.com\/app/);
+  assert.match(panel, /chatgpt\.com/);
+  assert.match(panel, /labs\.google\/fx\/tools\/flow/);
+  assert.match(panel, /نسخ أمر الفيديو/);
+  assert.match(panel, /فتح Veo داخل Gemini/);
   assert.doesNotMatch(panel, /fetch\(|generateRemote|generateHook|\/api\//);
 });
 
-test('toolbar button opens the panel next to the plan actions', () => {
+test('the video step is the fourth step, wired next to the plan actions', () => {
   assert.match(planner, /icon="video" onClick=\{\(\) => setHookOpen\(true\)\}/);
-  assert.match(planner, /<HookPanel open=\{hookOpen\}/);
+  assert.match(planner, /٤ · فيديو الانتباه/);
+  assert.match(planner, /<HookPanel open=\{hookOpen\}[\s\S]{0,240}?plan=\{plan\}[\s\S]{0,240}?files=\{files\}/);
 });
