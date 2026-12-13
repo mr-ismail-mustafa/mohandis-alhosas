@@ -89,7 +89,7 @@ test('the video step is the fourth step, wired next to the plan actions', () => 
   assert.match(planner, /<HookPanel open=\{hookOpen\}[\s\S]{0,240}?plan=\{plan\}[\s\S]{0,240}?files=\{files\}/);
 });
 
-test('extracted source text replaces attach-by-filename guidance and derived questions are included', async () => {
+test('fallback keeps attachment-by-filename guidance, without depending on extracted text', async () => {
   const { buildHookMessage: build } = await import('../src/lib/hook-step.js');
   const message = build({
     plan: '## خطة الحصة\n- الأهداف',
@@ -97,7 +97,8 @@ test('extracted source text replaces attach-by-filename guidance and derived que
       status: 'done', confidence: 'high', exercises: [{ number: '١', printed_text: 'أكمل: ٤ + [ ] = ٧', picture_only: false }], questions: [{ exercise_number: '١', question: 'ما العدد الناقص؟', evidence: '٤ + [ ] = ٧' }], unclear: '',
     } }],
   });
-  assert.ok(message.includes('قراءة التمارين من ملف الدرس «worksheet.pdf»'));
-  assert.ok(message.includes('تمرين ١: النص المطبوع: أكمل: ٤ + [ ] = ٧'));
-  assert.ok(!message.includes('أرفق الملف الأصلي بنفسك'));
+  assert.ok(message.includes('مصدر الدرس: worksheet.pdf'));
+  assert.ok(message.includes('مرفق في المحادثة كصور أو PDF.'));
+  assert.ok(!message.includes('قراءة التمارين من ملف الدرس'));
+  assert.ok(!message.includes('أكمل: ٤ + [ ] = ٧'));
 });
