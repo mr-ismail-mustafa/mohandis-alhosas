@@ -9,6 +9,7 @@ export const NAV = [
   { id: 'create', icon: 'create', label: 'إنشاء' },
   { id: 'video', icon: 'video', label: 'فيديو الانتباه (٤)', panel: 'video', tab: 'فيديو' },
   { id: 'activity', icon: 'image', label: 'النشاط التابع للفيديو', panel: 'activity', tab: 'النشاط' },
+  { id: 'deck', icon: 'presentation', label: 'تصميم العرض التقديمي', panel: 'deck', tab: 'العرض' },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
@@ -20,7 +21,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
   const { session, isAdmin, logout } = useSession();
   const { open: step, requestStep } = useSteps();
   const items = NAV.filter((n) => !n.admin || isAdmin);
-  /* خطوتا الفيديو والنشاط تفتحان فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
+  /* خطوات الفيديو والنشاط وتصميم العرض تفتح فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
   const isOn = (n) => (n.panel ? step === n.panel : route === n.id && !step);
   const pick = (n) => { if (n.panel) { onNavigate('create'); requestStep(n.panel); } else onNavigate(n.id); };
   return (

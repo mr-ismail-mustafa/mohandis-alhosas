@@ -327,3 +327,8 @@ body.modal-open { overflow: hidden; }
 
 .sample-clip::-webkit-media-controls, .sample-clip::-webkit-media-controls-enclosure,
 .sample-clip::-webkit-media-controls-overlay-play-button, .sample-clip::-internal-media-controls-overlay-cast-button { display: none !important; }
+
+/* الخطوة السادسة: البرومبت يُعرض كاملاً كما أُرسل، بأسطر محفوظة واتجاه لكل فقرة */
+.deck-prompt { max-height: 420px; overflow: auto; margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--input-border); font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; font-family: inherit; }
+.deck-prompt:focus-visible { outline: 2px solid var(--gold-line); outline-offset: 2px; }
+@media (max-width: 719px) { .deck-prompt { max-height: 300px; font-size: 12.5px; padding: 12px; } }
