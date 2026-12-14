@@ -233,7 +233,7 @@ body.modal-open { overflow: hidden; }
 .pp-steps li span { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; font-size: 12px; }
 .pp-text { min-height: 150px; max-height: 32dvh; font-size: 12.5px; line-height: 1.7; }
 .pp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.pp-actions .btn { flex: 1 1 140px; text-decoration: none; }
+.pp-actions .btn { flex: 1 1 140px; text-decoration: none; white-space: nowrap; }
 .pp-paste { display: flex; flex-direction: column; gap: 8px; }
 .pp-paste label { font-size: 13px; color: var(--muted); }
 .pp-paste .textarea { min-height: 90px; }
@@ -294,3 +294,18 @@ body.modal-open { overflow: hidden; }
 .file-extraction-grid ol { padding-inline-start: 24px; }
 .file-extraction-grid li small { display: block; color: var(--muted); }
 @media (max-width: 600px) { .file-extraction-grid { grid-template-columns: 1fr; } }
+
+/* نموذج مرئي داخل خطوة الفيديو وخطوة النشاط: شكل النتيجة قبل أي عمل */
+.sample { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.sample-frame { display: block; width: 100%; max-width: 620px; border-radius: 16px; overflow: hidden; border: 1px solid var(--glass-border); background: var(--input-bg); }
+.sample-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sample-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); background: linear-gradient(135deg, #0d1a2e, #14233b 60%, #1b2d49); border-style: dashed; font-size: 12.5px; }
+.sample-ph .ic { color: var(--gold); }
+.sample figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.6; }
+.sample figcaption b { font-size: 13.5px; }
+@media (max-width: 560px) { .sample-frame { max-width: none; } }
+.sample-clips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sample-clip { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid var(--glass-border); background: #0d1a2e; }
+
+.sample-clip::-webkit-media-controls, .sample-clip::-webkit-media-controls-enclosure,
+.sample-clip::-webkit-media-controls-overlay-play-button, .sample-clip::-internal-media-controls-overlay-cast-button { display: none !important; }

@@ -3,9 +3,12 @@ import Icon from '../ui/Icon.jsx';
 import { Logo, ThemeToggle, LangToggle, Glows, LogoutButton } from '../ui/index.jsx';
 import { useSession } from '../state/session.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
+import { useSteps } from '../state/steps.jsx';
 
 export const NAV = [
   { id: 'create', icon: 'create', label: 'إنشاء' },
+  { id: 'video', icon: 'video', label: 'فيديو الانتباه (٤)', panel: 'video', tab: 'فيديو' },
+  { id: 'activity', icon: 'image', label: 'النشاط التابع للفيديو', panel: 'activity', tab: 'النشاط' },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
@@ -15,7 +18,11 @@ export const NAV = [
 export default function AppShell({ route, onNavigate, title, subtitle, actions, children }) {
   useLang();
   const { session, isAdmin, logout } = useSession();
+  const { open: step, requestStep } = useSteps();
   const items = NAV.filter((n) => !n.admin || isAdmin);
+  /* خطوتا الفيديو والنشاط تفتحان فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
+  const isOn = (n) => (n.panel ? step === n.panel : route === n.id && !step);
+  const pick = (n) => { if (n.panel) { onNavigate('create'); requestStep(n.panel); } else onNavigate(n.id); };
   return (
     <div className="shell">
       <Glows />
@@ -23,7 +30,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
         <Logo size={56} />
         <nav className="side-nav">
           {items.map((n) => (
-            <button key={n.id} className={'side-btn' + (route === n.id ? ' on' : '')} onClick={() => onNavigate(n.id)} aria-label={tr(n.label)} title={tr(n.label)} aria-current={route === n.id ? 'page' : undefined}>
+            <button key={n.id} className={'side-btn' + (isOn(n) ? ' on' : '')} onClick={() => pick(n)} aria-label={tr(n.label)} title={tr(n.label)} aria-current={isOn(n) ? 'page' : undefined}>
               <Icon name={n.icon} size={24} />
             </button>
           ))}
@@ -55,9 +62,9 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
 
       <nav className="tabbar glass" aria-label={tr('التنقل')}>
         {items.map((n) => (
-          <button key={n.id} className={'tab-btn' + (route === n.id ? ' on' : '')} onClick={() => onNavigate(n.id)} aria-current={route === n.id ? 'page' : undefined}>
+          <button key={n.id} className={'tab-btn' + (isOn(n) ? ' on' : '')} onClick={() => pick(n)} aria-current={isOn(n) ? 'page' : undefined}>
             <span className="tab-ic"><Icon name={n.icon} size={21} /></span>
-            <span>{tr(n.label)}</span>
+            <span>{tr(n.tab || n.label)}</span>
           </button>
         ))}
       </nav>

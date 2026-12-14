@@ -14,6 +14,8 @@ import { tr, useLang } from '../lib/i18n.jsx';
 import { DEFAULT_EXTRAS, deriveMode, PREP, MOVE, PART, PHASES, normCount, normPhases } from '../lib/lesson-extras.js';
 import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
+import ActivityPanel from '../ui/ActivityPanel.jsx';
+import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 import { trIn } from '../lib/i18n-core.js';
@@ -60,11 +62,13 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [retryN, setRetryN] = useState(0);
   const [panel, setPanel] = useState(false);
   const [hookOpen, setHookOpen] = useState(false);
+  const [actOpen, setActOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   const [scn, setScn] = useState('');
   const [tick, setTick] = useState(0);
   const fileRef = useRef();
+  const steps = useSteps();
   const stage = stageOfGrade(f.grade);
   const stageGrades = (PLAN_STAGES.find((x) => x.id === stage) || PLAN_STAGES[0]).grades;
   const pickStage = (id) => setF((s) => ({ ...s, grade: (PLAN_STAGES.find((x) => x.id === id) || PLAN_STAGES[0]).grades[0] }));
@@ -96,6 +100,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     if (loadedPlan.plan) show(loadedPlan.plan); else setView('form');
   }, [loadedPlan]); // eslint-disable-line
   useEffect(() => { if (!busy) return; const id = setInterval(() => setTick((t) => t + 1), 900); return () => clearInterval(id); }, [busy]);
+  /* الشريط يطلب فتح خطوة الفيديو أو النشاط، والشاشة تفتحها لأن الخطة وملف الدرس هنا */
+  useEffect(() => {
+    if (!steps?.request) return;
+    if (steps.request === 'video') { setActOpen(false); setHookOpen(true); }
+    else if (steps.request === 'activity') { setHookOpen(false); setActOpen(true); }
+    steps.clearRequest();
+  }, [steps?.request, steps?.clearRequest]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : null); }, [hookOpen, actOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
   const show = (text) => { setPlan(toAr(stripEmoji(stripLeak(text)))); setView('plan'); window.scrollTo?.({ top: 0 }); };
@@ -325,17 +337,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               {editingPlan ? <Textarea className="textarea plan-edit" value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={tr('نص الخطة للتعديل')} /> : <div id="planOut" className="plan-body" dangerouslySetInnerHTML={{ __html: html }} />}
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
+                <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
                 <Button icon="save" onClick={saveHist}>{tr('حفظ')}</Button>
                 <Button icon="download" onClick={saveProject}>{tr('حفظ كملف')}</Button>
                 <Button icon="refresh" onClick={go}>{tr('نسخة أخرى')}</Button>
               </div>
-              <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} />
             </>
           )}
         </Card>
       </div>
+
+      <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} />
+      <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} />
     </div>
   );
 }

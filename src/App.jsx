@@ -10,6 +10,7 @@ import ExplainScreen from './screens/ExplainScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import { Glows, Spinner } from './ui/index.jsx';
 import { tr, useLang } from './lib/i18n.jsx';
+import { StepsProvider } from './state/steps.jsx';
 
 const TITLES = {
   create: ['مهندس الحصص', 'اكتب الدرس واحصل على خطة حصة مهندَسة بالمحفزات السبعة'],
@@ -39,4 +40,4 @@ function Inner() {
   );
 }
 
-export default function App() { return <SessionProvider><Inner /></SessionProvider>; }
+export default function App() { return <SessionProvider><StepsProvider><Inner /></StepsProvider></SessionProvider>; }

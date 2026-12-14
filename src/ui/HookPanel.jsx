@@ -7,17 +7,21 @@ import { generateRemote } from '../lib/api.js';
 import { remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { buildHookVideoParts, buildHookMessage, buildHookPlan, lessonSourceLine } from '../lib/hook-step.js';
 import { HOOK_PROMPT_AR } from '../lib/hook-prompt.js';
+import VideoSamples from './VideoSamples.jsx';
+import { useSteps } from '../state/steps.jsx';
 
 const GEMINI = 'https://gemini.google.com/app';
 const CHATGPT = 'https://chatgpt.com/';
 const FLOW = 'https://labs.google/fx/tools/flow';
 const VIDS = 'https://vids.google.com/';
 
+
 /* الخطوة الرابعة في سلسلة الحصة: فيديو الانتباه.
    تتيح مسارين: الخطة والملف والبرومبت كلٌ على حدة، أو رسالة واحدة تجمعها،
    ثم يستلم أمر الفيديو الذي يرجع من Gemini أو ChatGPT لنسخه وفتحه في Google Vids أو Flow.
    لا يوجد أي اتصال بالذكاء الاصطناعي هنا: النسخ واللصق على المعلم. */
 export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast }) {
+  const steps = useSteps();
   const promptRef = useRef();
   const planRef = useRef();
   const originalPromptRef = useRef();
@@ -53,7 +57,9 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
       } else if (!String(r.text || '').trim()) {
         setVideoError(tr('لم يصل نص صالح. حاول مرة أخرى أو استخدم أحد المسارين الآخرين.'));
       } else {
-        setVideoPrompt(stripEmoji(stripLeak(r.text)).trim());
+        const clean = stripEmoji(stripLeak(r.text)).trim();
+        setVideoPrompt(clean);
+        steps?.setVideoPrompt?.(clean);
       }
     } catch (e) {
       setVideoError(e.name === 'AbortError' ? tr('انتهت مهلة التوليد. المساران الأول والثاني ما زالا متاحين.') : tr('تعذر الاتصال بخدمة التوليد. المساران الأول والثاني ما زالا متاحين.'));
@@ -98,6 +104,11 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
           <span className="on"><Icon name="check" size={14} />{tr('٣ المحفزات')}</span>
           <span className="now">{tr('٤ فيديو الانتباه')}</span>
         </div>
+
+        <VideoSamples
+          label={tr('شكل الفيديو (نموذج)')}
+          note={tr('مقطعان من فيديو الانتباه: ٨ ثوانٍ تنتهي بسؤال بلا إجابة. النماذج من فيديوهات تجريبية وليست فيديو درسك.')}
+        />
 
         <div className="hook-choice" role="group" aria-label={tr('اختر طريقة الإرسال')}>
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
@@ -193,7 +204,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
             <b>{tr('بعد ما يرجع لك الأمر')}</b>
             <small className="muted">{tr('الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Google Vids أو Flow')}</small>
           </div>
-          <textarea ref={outRef} className="textarea hook-out" dir="auto" value={result} onChange={(e) => setResult(e.target.value)} placeholder={tr('الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…')} aria-label={tr('أمر الفيديو')} />
+          <textarea ref={outRef} className="textarea hook-out" dir="auto" value={result} onChange={(e) => setResult(e.target.value)} onBlur={() => { if (result.trim()) steps?.setVideoPrompt?.(result); }} placeholder={tr('الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…')} aria-label={tr('أمر الفيديو')} />
           <div className="pp-actions">
             <Button icon="copy" disabled={!result.trim()} onClick={() => copy(result, outRef, tr('تم نسخ أمر الفيديو'))}>{tr('نسخ أمر الفيديو')}</Button>
             <a className="btn" href={FLOW} target="_blank" rel="noopener noreferrer"><Icon name="video" size={19} />{tr('فتح Flow')}</a>
