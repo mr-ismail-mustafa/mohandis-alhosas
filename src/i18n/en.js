@@ -345,6 +345,8 @@ const EN = {
   "تعليماتك الثابتة، وآخر فقرة تتغيّر تلقائياً على درسك": "Your fixed instructions; the last part changes with your lesson",
   "الدرس": "Lesson", "بدون عنوان": "Untitled",
   "مأخوذ تلقائياً من الخطة وملف الدرس": "taken automatically from the plan and the lesson file",  "ملخص الدرس الذي يُضاف تلقائياً": "The lesson brief added automatically",
-  "يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس": "Read from your lesson, your plan and the video prompt, and changes with every lesson",
+  "يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس": "Read from your lesson, your plan and the video prompt, and changes with every lesson",  "لغة المخرَج": "Output language", "الإنجليزية": "English", "من ملف الدرس": "from the lesson file", "تغيير يدوي": "changed by hand",
+  "البرومبت (أصلي + تقوية)": "The prompt (original + strengthening)",
+  "نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج": "Your text verbatim, preceded by the language and numerals lock and the output rules",
 };
 export default EN;

@@ -7,6 +7,7 @@ import { generateRemote } from '../lib/api.js';
 import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
 import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
+import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
 import { buildActivityMessage, buildActivityParts, buildActivityPlan, extractImagePrompt } from '../lib/activity-step.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
@@ -20,7 +21,7 @@ const CREATE_IMAGE = 'create image';
    أو رسالة واحدة تجمعها، أو أن ينشئ التطبيق FINAL IMAGE PROMPT عبر سلسلة التوليد الموجودة.
    الصورة نفسها تُنشأ عند المعلم في ChatGPT أو Gemini بكلمة create image. */
 export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form }) {
-  const { lang } = useLang();
+  const { lang: uiLang } = useLang();
   const promptRef = useRef();
   const planRef = useRef();
   const videoRef = useRef();
@@ -33,16 +34,20 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const [result, setResult] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const detected = useMemo(() => detectLessonLang({ lesson: form?.lesson, lessonText, files, plan, lang: uiLang }), [form, lessonText, files, plan, uiLang]);
+  const [lang, setLang] = useState(detected);
+  const guard = useMemo(() => guardBlocks({ kind: 'image', lang }), [lang]);
   const src = lessonSourceLine(files, lessonText);
   const planText = useMemo(() => buildActivityPlan({ plan }), [plan]);
-  const text = useMemo(() => buildActivityMessage({ plan, files, lessonText, videoPrompt: video, frame, form, lang }), [plan, files, lessonText, video, frame, form, lang]);
-  const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
+  const text = useMemo(() => buildActivityMessage({ plan, files, lessonText, videoPrompt: video, frame, form, lang, guard }), [plan, files, lessonText, video, frame, form, lang, guard]);
+  const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang, guard }), [form, plan, video, lang, guard]);
   const brief = useMemo(() => lessonBrief({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
   const imagePrompt = useMemo(() => extractImagePrompt(result), [result]);
 
   useEffect(() => {
     if (!open) return undefined;
     setVideo(videoPrompt || '');
+    setLang(detected);
     const k = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
     document.body.classList.add('modal-open');
@@ -56,7 +61,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
     if (!String(plan || '').trim()) { setError(tr('لا توجد خطة بعد: ولّد الخطة أو افتح خطة محفوظة، ثم أعد المحاولة.')); return; }
     setBusy(true); setError(''); setResult('');
     try {
-      const parts = buildActivityParts({ plan, files, lessonText, videoPrompt: video, frame, form, lang });
+      const parts = buildActivityParts({ plan, files, lessonText, videoPrompt: video, frame, form, lang, guard });
       const r = await generateRemote({ token: session.token, model, parts });
       if (!r?.ok) {
         if (r?.error === 'unauthorized') expired?.();
@@ -164,6 +169,15 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
           <div className="hook-prompt-h">
             <b>{tr('ملخص الدرس الذي يُضاف تلقائياً')}</b>
             <small className="muted">{tr('يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس')}</small>
+          </div>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <b style={{ fontSize: 13 }}>{tr('لغة المخرَج')}</b>
+            <div className="chips" role="radiogroup" aria-label={tr('لغة المخرَج')}>
+              {[['ar', 'العربية'], ['en', 'الإنجليزية']].map(([id, label]) => (
+                <button key={id} type="button" role="radio" aria-checked={lang === id} className={'chip' + (lang === id ? ' on' : '')} onClick={() => setLang(id)}>{tr(label)}</button>
+              ))}
+            </div>
+            <small className="muted tiny">{lang === detected ? tr('من ملف الدرس') : tr('تغيير يدوي')}</small>
           </div>
           <textarea className="textarea hook-text" dir="rtl" readOnly value={brief} aria-label={tr('ملخص الدرس الذي يُضاف تلقائياً')} onFocus={(e) => e.target.select()} />
         </div>
