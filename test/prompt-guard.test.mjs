@@ -90,3 +90,11 @@ test('the video guard keeps the Flow prompt English and the on-screen text in th
   assert.match(video, /يُكتب بلغة الدرس/);
   assert.doesNotMatch(guardBlocks({ kind: 'video', lang: 'en' }).join('\n'), /[؀-ۿ]/);
 });
+
+/* بأمره: أرقام الخطة تتبع لغتها */
+test('plan numerals follow the plan language, not the interface', async () => {
+  const { localizePlanText } = await import('../src/lib/prompt-guard.js');
+  assert.equal(localizePlanText('12 items and 8 seconds', 'en'), '12 items and 8 seconds');
+  assert.equal(localizePlanText('12 عنصراً', 'ar'), '١٢ عنصراً');
+  assert.equal(localizePlanText('١٢ item', 'en'), '١٢ item');
+});

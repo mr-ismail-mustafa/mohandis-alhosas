@@ -19,7 +19,7 @@ import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 import { trIn } from '../lib/i18n-core.js';
-import { detectLessonLang } from '../lib/prompt-guard.js';
+import { detectLessonLang, localizePlanText } from '../lib/prompt-guard.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
 const PROJECT_ERR = {
@@ -114,7 +114,13 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : null); }, [hookOpen, actOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
-  const show = (text) => { setPlan(toAr(stripEmoji(stripLeak(text)))); setView('plan'); window.scrollTo?.({ top: 0 }); };
+  const show = (text) => {
+    const raw = stripEmoji(stripLeak(text));
+    /* الأرقام تتبع لغة الخطة نفسها: خطة إنجليزية ما تتحولش لأرقام هندية */
+    setPlan(localizePlanText(raw, detectLessonLang({ lessonText: raw, lang: planLang })));
+    setView('plan');
+    window.scrollTo?.({ top: 0 });
+  };
   const html = useMemo(() => renderMarkdown(plan), [plan]);
   const used = allTriggers().filter((t) => plan.includes(t.name) || plan.includes(trIn('en', t.name)));
 

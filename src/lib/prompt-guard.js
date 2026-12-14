@@ -1,6 +1,8 @@
 /* حارس اللغة والتقوية: لغة المخرَج وأرقامه تتبع ملف الدرس، وقواعد إخراج ملزمة تُضاف قبل برومبت المعلم
    من غير أي تغيير في نصه. بأمر المعلم ١٤ ديسمبر ٢٠٢٦ ٤:٤٢ م: اللغة والأرقام تتبع الملف، والبرومبت يتقوّى. */
 
+import { toAr } from './constants.js';
+
 const AR = /[\u0600-\u06FF]/g;
 const EN = /[A-Za-z]/g;
 const count = (text, re) => (String(text || '').match(re) || []).length;
@@ -82,3 +84,9 @@ export const strengthenBlock = (kind, lang) => {
 
 /** الكتل التي تُوضع قبل برومبت المعلم: قفل اللغة ثم قواعد الإخراج. */
 export const guardBlocks = ({ kind, lang }) => [languageLock(lang), strengthenBlock(kind, lang)];
+
+/** أرقام الخطة تتبع لغتها: عربي بالأرقام الهندية، وإنجليزي بالأرقام اللاتينية كما هي. */
+export const localizePlanText = (text, lang) => {
+  const t = String(text || '');
+  return lang === 'ar' ? toAr(t) : t;
+};
