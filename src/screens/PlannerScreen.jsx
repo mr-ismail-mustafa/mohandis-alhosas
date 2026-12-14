@@ -19,6 +19,7 @@ import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 import { trIn } from '../lib/i18n-core.js';
+import { detectLessonLang } from '../lib/prompt-guard.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
 const PROJECT_ERR = {
@@ -70,6 +71,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const fileRef = useRef();
   const steps = useSteps();
   const stage = stageOfGrade(f.grade);
+  /* لغة الخطة تتبع الدرس نفسه (عنوانه أو نصه أو ملفه)، والواجهة لغة احتياطية فقط */
+  const planLang = useMemo(() => detectLessonLang({ lesson: f.lesson, lessonText: f.lessonText, files, lang }), [f.lesson, f.lessonText, files, lang]);
   const stageGrades = (PLAN_STAGES.find((x) => x.id === stage) || PLAN_STAGES[0]).grades;
   const pickStage = (id) => setF((s) => ({ ...s, grade: (PLAN_STAGES.find((x) => x.id === id) || PLAN_STAGES[0]).grades[0] }));
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -133,7 +136,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setBaseMode(x.base); setPhaseModes({}); setPhases(x.phases); setScn(sc.id);
   };
   const needLesson = () => !f.lesson.trim() && !files.length && !f.lessonText.trim();
-  const readyPrompt = () => buildReadyPrompt({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files, lang);
+  const readyPrompt = () => buildReadyPrompt({ ...f, mode, lang: planLang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files, lang);
   const [promptText, setPromptText] = useState('');
   const openPrompt = () => {
     if (needLesson()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
@@ -148,7 +151,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     /* حد جسم الطلب في الخادم نحو ٤٫٥ ميجابايت: نكتشف الملفات الكبيرة قبل الإرسال بدل خطأ غامض */
     if (!localStorage.getItem('sab3a_key') && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
     setBusy(true);
-    const parts = buildParts({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
+    const parts = buildParts({ ...f, mode, lang: planLang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
     const ownKey = localStorage.getItem('sab3a_key');
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
@@ -183,7 +186,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const saveHist = async (planValue) => {
     const text = typeof planValue === 'string' ? planValue : plan;
     if (!String(text || '').trim()) return;
-    const saved = await addHistory({ id: historyId || undefined, mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan: text, form: { ...f }, files, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])), attn, lang });
+    const saved = await addHistory({ id: historyId || undefined, mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan: text, form: { ...f }, files, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])), attn, lang: planLang });
     setHistoryId(saved.id);
     if (!saved.saved) toast(tr('تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة'), true);
     else if (saved.filesOmitted) toast(tr('حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.'), true);
@@ -192,7 +195,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const copy = async () => { try { await navigator.clipboard.writeText(plan); toast(tr('تم نسخ الخطة')); } catch { toast(tr('تعذر النسخ'), true); } };
   const projRef = useRef();
   const saveProject = async () => {
-    const text = serializeProject({ form: f, mode, active, plan, lang, attn, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])) });
+    const text = serializeProject({ form: f, mode, active, plan, lang: planLang, attn, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])) });
     const name = projectFileName(f.lesson);
     const viaDownload = () => {
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -314,7 +317,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
           <div className="gen-actions">
           <Button variant={ai === 'down' ? 'lg' : 'primary lg'} icon="sparkles" disabled={busy} onClick={go}>{busy ? (ai === 'retry' ? tr('نعيد المحاولة…') : tr(PROG_TXT[tick % PROG_TXT.length]) + '…') : tr('ولّد الخطة الكاملة')}</Button>
           <Button variant={'lg prompt-btn' + (ai === 'down' ? ' ai-glow primary' : '')} icon="prompt" onClick={openPrompt}>{tr('برومبت جاهز')}</Button>
-          <Button icon="clock" onClick={() => { setHistoryId(null); show(buildTemplate({ ...f, mode, lang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active)); }}>{tr('قالب سريع بدون إنترنت')}</Button>
+          <Button icon="clock" onClick={() => { setHistoryId(null); show(buildTemplate({ ...f, mode, lang: planLang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active)); }}>{tr('قالب سريع بدون إنترنت')}</Button>
           <PromptPanel open={panel} onClose={() => setPanel(false)} prompt={promptText} hasFiles={files.length > 0} onUsePlan={usePlan} toast={toast} />
           </div>
         </Card>

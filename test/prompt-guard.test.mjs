@@ -71,11 +71,22 @@ test('the guard locks on-screen and spoken text, not the Flow prompt body', () =
   assert.doesNotMatch(guardBlocks({ kind: 'video', lang: 'en' }).join('\n'), /[؀-ۿ]/);
 });
 
-test('the attention section asks for a lesson-language video prompt, not an English one', async () => {
+test('the attention section demands a lesson-language video description, with no English sentences', async () => {
   const { attentionPrompt } = await import('../src/lib/attention.js');
   const ar = attentionPrompt('ar', { duration: '٤٥', mode: 'inperson' });
-  assert.match(ar, /مكتوب بلغة الدرس نفسها/);
+  assert.match(ar, /اكتبه كله بلغة الدرس نفسها/);
+  assert.match(ar, /ممنوع فيه أي جملة إنجليزية/, 'the section itself forbids English');
+  assert.match(ar, /ومنها قسم «وصف الفيديو لأدوات الذكاء الاصطناعي» — ممنوع فيه جملة إنجليزية/, 'and the closing reminder repeats it');
   assert.doesNotMatch(ar, /مكتوب بالإنجليزية/);
   const en = attentionPrompt('en', { duration: '45', mode: 'inperson' });
-  assert.match(en, /in English/);
+  assert.match(en, /written entirely in the lesson language/);
+  assert.match(en, /no sentences in another language/);
+});
+
+/* بأمره ١٤ ديسمبر ٢٠٢٦: برومبت Flow يفضل إنجليزي، والنص الظاهر والمنطوق بلغة الدرس */
+test('the video guard keeps the Flow prompt English and the on-screen text in the lesson language', () => {
+  const video = guardBlocks({ kind: 'video', lang: 'ar' }).join('\n');
+  assert.match(video, /FINAL GOOGLE FLOW PROMPT نفسه يُكتب بالإنجليزية/);
+  assert.match(video, /يُكتب بلغة الدرس/);
+  assert.doesNotMatch(guardBlocks({ kind: 'video', lang: 'en' }).join('\n'), /[؀-ۿ]/);
 });
