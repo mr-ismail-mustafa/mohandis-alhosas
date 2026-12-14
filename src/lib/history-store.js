@@ -13,9 +13,12 @@ function localHistory() {
   try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]').map((item, i) => ({ ...item, id: idFor(item, i) })); } catch { return []; }
 }
 function saveLocal(items) {
-  const kept = sorted(items).slice(0, MAX_HISTORY);
-  while (kept.length && bytes(kept) > MAX_LOCAL_BYTES) kept.pop();
-  try { localStorage.setItem(HIST_KEY, JSON.stringify(kept)); return true; } catch { return false; }
+  try {
+    const kept = sorted(items).slice(0, MAX_HISTORY);
+    while (kept.length && bytes(kept) > MAX_LOCAL_BYTES) kept.pop();
+    localStorage.setItem(HIST_KEY, JSON.stringify(kept));
+    return true;
+  } catch { return false; }
 }
 function openDB() {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);

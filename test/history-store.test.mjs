@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { HIST_KEY, addHistory, deleteHistory, loadHistory } from '../src/lib/history-store.js';
 
 class MemoryStorage {
@@ -48,4 +49,23 @@ test('quota failure is reported instead of pretending the plan was saved', async
   globalThis.indexedDB = undefined;
   const saved = await addHistory({ id: 'quota', t: 30, lesson: 'درس', subj: 'رياضيات', plan: '## خطة' });
   assert.equal(saved.saved, false);
+});
+
+/* زر «حفظ» كان يمرّر حدث الضغط نفسه كخطة، فيفشل التخزين بلا رسالة (١٤ ديسمبر ٢٠٢٦) */
+test('a value that cannot be stored never throws and never pretends the plan was saved', async () => {
+  globalThis.localStorage = new MemoryStorage();
+  globalThis.indexedDB = undefined;
+  const circular = { button: {} };
+  circular.button.self = circular;
+  const saved = await addHistory({ id: 'bad', t: 40, lesson: 'درس', subj: 'رياضيات', plan: circular });
+  assert.equal(saved.saved, false);
+  assert.deepEqual(await loadHistory(), []);
+});
+
+test('the save button passes no event into saveHist, and saveHist only stores text', () => {
+  const planner = fs.readFileSync('src/screens/PlannerScreen.jsx', 'utf8');
+  assert.match(planner, /onClick=\{\(\) => saveHist\(\)\}/);
+  assert.doesNotMatch(planner, /onClick=\{saveHist\}/);
+  assert.match(planner, /const text = typeof planValue === 'string' \? planValue : plan;/);
+  assert.match(planner, /plan: text,/);
 });
