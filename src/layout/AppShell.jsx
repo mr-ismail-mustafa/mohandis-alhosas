@@ -53,7 +53,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
           </div>
           <div className="top-actions">
             {actions}
-            <span className="desk-only"><FullscreenButton /></span>
+            <FullscreenButton />
             <span className="pill"><Icon name={isAdmin ? 'crown' : 'user'} size={17} />{isAdmin ? tr('المسؤول') : session?.name}</span>
             <LangToggle className="mobile-only" />
             <ThemeToggle className="mobile-only" />

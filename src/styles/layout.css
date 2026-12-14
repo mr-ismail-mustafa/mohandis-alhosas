@@ -13,7 +13,6 @@
 .topbar p { font-size: 14px; margin-top: 4px; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .mobile-logo, .mobile-only, .tabbar { display: none; }
-.desk-only { display: inline-flex; }
 .content { flex: 1; min-width: 0; }
 
 /* Mobile and tablet: bottom tab bar replaces the sidebar */
@@ -28,7 +27,6 @@
   .topbar .mobile-logo { flex: none; }
   .top-actions { flex: none; gap: 6px; }
   .top-actions .pill { display: none; }
-  .desk-only { display: none; }
   .tabbar { display: flex; position: fixed; z-index: 50; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; right: 14px; height: var(--bar-h); align-items: center; justify-content: space-around; padding: 0 6px; background: var(--bar-bg); border-radius: 26px; }
   .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); min-width: 0; flex: 1 1 0; padding: 0 2px; white-space: nowrap; }
   .tab-ic { width: 40px; height: 32px; border-radius: 13px; display: grid; place-items: center; transition: all 0.2s; }
@@ -39,3 +37,10 @@
 .side-btn.side-logout { color: #c0392b; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.25); }
 .side-btn.side-logout:hover { background: rgba(192, 57, 43, 0.2); color: #c0392b; }
 .btn.icon.logout-top { background: rgba(192, 57, 43, 0.1); border-color: rgba(192, 57, 43, 0.3); }
+
+/* زر ملء الشاشة موجود في كل شاشة؛ على أضيق الجوال نضيّق أزرار الشريط قليلاً حتى يبقى العنوان مقروءاً */
+@media (max-width: 480px) {
+  .top-actions { gap: 4px; }
+  .top-actions .btn.icon { width: 38px; min-height: 38px; border-radius: 12px; }
+  .topbar h1 { font-size: 17px; }
+}

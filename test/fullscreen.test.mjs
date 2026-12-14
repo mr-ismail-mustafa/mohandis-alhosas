@@ -39,7 +39,7 @@ test('a browser without the API and a refused request are both reported, never s
 test('the toggle sits on the shell and inside the three lesson steps', () => {
   const shell = fs.readFileSync('src/layout/AppShell.jsx', 'utf8');
   assert.match(shell, /<FullscreenButton \/>/);
-  assert.match(shell, /desk-only/, 'the shell button is for wide screens');
+  assert.doesNotMatch(shell, /desk-only/, 'the shell button is not hidden on phones');
   assert.match(fs.readFileSync('src/screens/PlannerScreen.jsx', 'utf8'), /<FullscreenButton \/>/, 'plan screen');
   for (const f of ['src/ui/HookPanel.jsx', 'src/ui/ActivityPanel.jsx', 'src/ui/DeckPanel.jsx']) {
     const s = fs.readFileSync(f, 'utf8');
