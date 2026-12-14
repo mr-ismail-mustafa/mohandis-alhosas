@@ -12,7 +12,6 @@ import VideoSamples from './VideoSamples.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
 
-const GEMINI = 'https://gemini.google.com/app';
 const CHATGPT = 'https://chatgpt.com/';
 const FLOW = 'https://labs.google/fx/tools/flow';
 const VIDS = 'https://vids.google.com/';
@@ -20,7 +19,7 @@ const VIDS = 'https://vids.google.com/';
 
 /* الخطوة الرابعة في سلسلة الحصة: فيديو الانتباه.
    تتيح مسارين: الخطة والملف والبرومبت كلٌ على حدة، أو رسالة واحدة تجمعها،
-   ثم يستلم أمر الفيديو الذي يرجع من Gemini أو ChatGPT لنسخه وفتحه في Google Vids أو Flow.
+   ثم يستلم أمر الفيديو الذي يرجع من ChatGPT لنسخه وفتحه في Google Vids أو Flow.
    لا يوجد أي اتصال بالذكاء الاصطناعي هنا: النسخ واللصق على المعلم. */
 export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, form }) {
   const steps = useSteps();
@@ -125,7 +124,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
 
         <div className="hook-choice" role="group" aria-label={tr('اختر طريقة الإرسال')}>
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
-            <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
+            <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في ChatGPT، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
           </button>
           <button type="button" className={`hook-choice-card${path === 'app' ? ' selected' : ''}`} aria-pressed={path === 'app'} onClick={() => setPath('app')}>
             <span className="hook-choice-num">٢</span><span><b>{tr('إنشاء البرومبت للفيديو')}</b><small>{tr('يجهّز التطبيق برومبت الفيديو لك عبر خدمة التوليد الموجودة.')}</small></span>
@@ -137,14 +136,14 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
             <div className="hook-guide">
               <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الأول: كل شيء منفصل')}</div>
               <ol className="pp-steps">
-                <li><span>{tr('١')}</span>{tr('ارفع ملف الدرس والخطة إلى Gemini بنفسك.')}</li>
-                <li><span>{tr('٢')}</span>{tr('انسخ البرومبت الأصلي وحده وأرسله في Gemini.')}</li>
+                <li><span>{tr('١')}</span>{tr('ارفع ملف الدرس والخطة إلى ChatGPT بنفسك.')}</li>
+                <li><span>{tr('٢')}</span>{tr('انسخ البرومبت الأصلي وحده وأرسله في ChatGPT.')}</li>
                 <li><span>{tr('٣')}</span>{tr('خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Google Vids أو Flow.')}</li>
               </ol>
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى Gemini مع ملف الدرس')}</small></div>
+              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى ChatGPT مع ملف الدرس')}</small></div>
               <textarea ref={planRef} className="textarea hook-text" dir="rtl" readOnly value={planText} aria-label={tr('نص الخطة')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="download" onClick={downloadPlan}>{tr('تنزيل الخطة')}</Button>
@@ -156,7 +155,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               <textarea ref={originalPromptRef} className="textarea hook-text" dir="rtl" readOnly value={guardedPrompt} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(guardedPrompt, originalPromptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
+                <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح ChatGPT')}</a>
               </div>
             </div>
           </>
@@ -164,7 +163,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
           <>
             <div className="hook-guide">
               <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثاني: التطبيق ينشئ برومبت الفيديو')}</div>
-              <p>{tr('يرسل التطبيق خطتك وملف الدرس وبرومبتك الأصلي عبر سلسلة التوليد الحالية، ثم يعرض برومبت فيديو جاهزاً. لا يفتح Gemini أو ChatGPT.')}</p>
+              <p>{tr('يرسل التطبيق خطتك وملف الدرس وبرومبتك الأصلي عبر سلسلة التوليد الحالية، ثم يعرض برومبت فيديو جاهزاً. لا يفتح ChatGPT.')}</p>
               <p className="muted tiny">{tr('إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول.')}</p>
               <div className="pp-actions">
                 <Button variant="primary" icon="sparkles" disabled={videoBusy} onClick={createVideoPrompt}>{videoBusy ? tr('جارٍ إنشاء برومبت الفيديو…') : tr('إنشاء برومبت للفيديو')}</Button>
@@ -194,7 +193,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
             <b>{tr('بعد ما يرجع لك الأمر')}</b>
             <small className="muted">{tr('الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Google Vids أو Flow')}</small>
           </div>
-          <textarea ref={outRef} className="textarea hook-out" dir="auto" value={result} onChange={(e) => setResult(e.target.value)} onBlur={() => { if (result.trim()) steps?.setVideoPrompt?.(result); }} placeholder={tr('الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…')} aria-label={tr('أمر الفيديو')} />
+          <textarea ref={outRef} className="textarea hook-out" dir="auto" value={result} onChange={(e) => setResult(e.target.value)} onBlur={() => { if (result.trim()) steps?.setVideoPrompt?.(result); }} placeholder={tr('الصق هنا أمر الفيديو الذي أعطاك إياه ChatGPT…')} aria-label={tr('أمر الفيديو')} />
           <div className="pp-actions">
             <Button icon="copy" disabled={!result.trim()} onClick={() => copy(result, outRef, tr('تم نسخ أمر الفيديو'))}>{tr('نسخ أمر الفيديو')}</Button>
             <a className="btn" href={FLOW} target="_blank" rel="noopener noreferrer"><Icon name="video" size={19} />{tr('فتح Flow')}</a>

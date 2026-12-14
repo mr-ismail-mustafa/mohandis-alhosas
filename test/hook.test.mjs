@@ -70,7 +70,7 @@ test('the step offers two paths and links the video tools', () => {
   assert.match(panel, /فتح Flow/);
   const step = fs.readFileSync('src/lib/hook-step.js', 'utf8');
   assert.match(step, /Attention Spark Plan/);
-  assert.match(panel, /gemini\.google\.com\/app/);
+  assert.doesNotMatch(panel, /gemini/i); // Gemini is gone from this step; the external AI is ChatGPT
   assert.match(panel, /chatgpt\.com/);
   assert.match(panel, /labs\.google\/fx\/tools\/flow/);
   assert.match(panel, /نسخ أمر الفيديو/);

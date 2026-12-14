@@ -13,14 +13,13 @@ import { buildActivityParts, buildActivityPlan, extractImagePrompt } from '../li
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
 
-const GEMINI = 'https://gemini.google.com/app';
 const CHATGPT = 'https://chatgpt.com/';
 const CREATE_IMAGE = 'create image';
 
 /* الخطوة الخامسة في سلسلة الحصة: النشاط التابع للفيديو.
    نفس مسارات خطوة الفيديو: الخطة وملف الدرس وبرومبت الفيديو وبرومبت المعلم على حدة،
    أو رسالة واحدة تجمعها، أو أن ينشئ التطبيق FINAL IMAGE PROMPT عبر سلسلة التوليد الموجودة.
-   الصورة نفسها تُنشأ عند المعلم في ChatGPT أو Gemini بكلمة create image. */
+   الصورة نفسها تُنشأ عند المعلم في ChatGPT بكلمة create image. */
 export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form }) {
   const { lang: uiLang } = useLang();
   const promptRef = useRef();
@@ -180,7 +179,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
 
         <div className="hook-choice" role="group" aria-label={tr('اختر طريقة الإرسال')}>
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
-            <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
+            <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في ChatGPT، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
           </button>
           <button type="button" className={`hook-choice-card${path === 'app' ? ' selected' : ''}`} aria-pressed={path === 'app'} onClick={() => setPath('app')}>
             <span className="hook-choice-num">٢</span><span><b>{tr('إنشاء البرومبت للنشاط')}</b><small>{tr('يجهّز التطبيق FINAL IMAGE PROMPT لك عبر خدمة التوليد الموجودة.')}</small></span>
@@ -192,14 +191,14 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
             <div className="hook-guide">
               <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الأول: كل شيء منفصل')}</div>
               <ol className="pp-steps">
-                <li><span>{tr('١')}</span>{tr('ارفع ملف الدرس والخطة إلى Gemini أو ChatGPT بنفسك.')}</li>
+                <li><span>{tr('١')}</span>{tr('ارفع ملف الدرس والخطة إلى ChatGPT بنفسك.')}</li>
                 <li><span>{tr('٢')}</span>{tr('انسخ برومبت الفيديو وتخطيط الصورة، ثم البرومبت الأصلي وحده.')}</li>
                 <li><span>{tr('٣')}</span>{tr('خذ FINAL IMAGE PROMPT الناتج، وأرسله مع كلمة create image لتطلع الصورة.')}</li>
               </ol>
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى Gemini مع ملف الدرس')}</small></div>
+              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى ChatGPT مع ملف الدرس')}</small></div>
               <textarea ref={planRef} className="textarea hook-text" dir="rtl" readOnly value={planText} aria-label={tr('نص الخطة')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="download" onClick={downloadPlan}>{tr('تنزيل الخطة')}</Button>
@@ -220,11 +219,11 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
               <textarea ref={originalRef} className="textarea hook-text" dir="rtl" readOnly value={promptText} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(promptText, originalRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
+                <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح ChatGPT')}</a>
                 <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
               </div>
             </div>
-            <p className="muted tiny">{tr('في ChatGPT أو Gemini اكتب مع الرسالة: create image')}</p>
+            <p className="muted tiny">{tr('في ChatGPT اكتب مع الرسالة: create image')}</p>
           </>
         ) : (
           <>
@@ -245,9 +244,9 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
                 <Button icon="copy" onClick={() => copy(result, promptRef, tr('تم نسخ الرد كاملاً'))}>{tr('نسخ الرد')}</Button>
                 <Button icon="copy" onClick={() => copy(CREATE_IMAGE, null, tr('تم نسخ create image'))}>create image</Button>
                 <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
+                <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح ChatGPT')}</a>
               </div>
-              <p className="muted tiny">{tr('في ChatGPT أو Gemini اكتب مع الرسالة: create image')}</p>
+              <p className="muted tiny">{tr('في ChatGPT اكتب مع الرسالة: create image')}</p>
             </div>}
             {videoBox}
             {frameBox}

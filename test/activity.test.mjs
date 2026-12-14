@@ -144,7 +144,7 @@ test('the activity step offers the same two paths and copies what each one needs
   assert.doesNotMatch(panel, /'combined'/);
   assert.match(panel, /إنشاء البرومبت للنشاط/);
   assert.match(panel, /create image/);
-  assert.match(panel, /gemini\.google\.com\/app/);
+  assert.doesNotMatch(panel, /gemini/i); // Gemini is gone from this step; the external AI is ChatGPT
   assert.match(panel, /chatgpt\.com/);
   assert.doesNotMatch(panel, /generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai\/api/);
 });
