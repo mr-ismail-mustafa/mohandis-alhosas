@@ -16,6 +16,7 @@ import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
 import ActivityPanel from '../ui/ActivityPanel.jsx';
 import DeckPanel from '../ui/DeckPanel.jsx';
+import FullscreenButton from '../ui/FullscreenButton.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
@@ -355,6 +356,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
+                <FullscreenButton />
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
                 <Button icon="save" onClick={() => saveHist()}>{tr('حفظ')}</Button>
                 <Button icon="download" onClick={saveProject}>{tr('حفظ كملف')}</Button>

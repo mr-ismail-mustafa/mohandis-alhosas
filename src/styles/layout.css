@@ -13,6 +13,7 @@
 .topbar p { font-size: 14px; margin-top: 4px; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .mobile-logo, .mobile-only, .tabbar { display: none; }
+.desk-only { display: inline-flex; }
 .content { flex: 1; min-width: 0; }
 
 /* Mobile and tablet: bottom tab bar replaces the sidebar */
@@ -27,6 +28,7 @@
   .topbar .mobile-logo { flex: none; }
   .top-actions { flex: none; gap: 6px; }
   .top-actions .pill { display: none; }
+  .desk-only { display: none; }
   .tabbar { display: flex; position: fixed; z-index: 50; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; right: 14px; height: var(--bar-h); align-items: center; justify-content: space-around; padding: 0 6px; background: var(--bar-bg); border-radius: 26px; }
   .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); min-width: 0; flex: 1 1 0; padding: 0 2px; white-space: nowrap; }
   .tab-ic { width: 40px; height: 32px; border-radius: 13px; display: grid; place-items: center; transition: all 0.2s; }

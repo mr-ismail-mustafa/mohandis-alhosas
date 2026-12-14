@@ -378,7 +378,7 @@ const EN = {
   'من الخطة وملف الدرس، بالبرومبت كما هو': 'From the plan and the lesson file, with the prompt as it is',
   '٦ تصميم العرض': '6 Presentation design',
   'الطريقة: ثلاثة أشياء في محادثة واحدة': 'How: three things in one chat',
-  'نزّل ملف الخطة من هذه الخطوة، وجهّز ملف الدرس الأصلي.': 'Download the plan file from this step, and get the original lesson file ready.',
+  'جهّز ملف الدرس الأصلي، وخُذ ملف الخطة من شاشة الخطة.': 'Get the original lesson file ready, and take the plan file from the plan screen.',
   'افتح {app} وارفع ملف الدرس وملف الخطة في محادثة واحدة.': 'Open {app} and upload the lesson file and the plan file in one chat.',
   'انسخ البرومبت كما هو، والصقه في نفس المحادثة، ثم أرسل.': 'Copy the prompt as it is, paste it into the same chat, then send.',
   'نزّل العرض الناتج من {app}، أو ملف PPTX إن أنشأه.': 'Download the resulting presentation from {app}, or the PPTX file if it creates one.',
@@ -395,6 +395,11 @@ const EN = {
   'مأخوذ تلقائياً من الخطة وملف الدرس': 'Taken automatically from the plan and the lesson file',
   'جاهزة من البرنامج، وتُرفع مع ملف الدرس': 'Ready from the app, uploaded with the lesson file',
   'لم يُرفق ملف، والخطة مبنية على ما أدخلته': 'No file attached; the plan is built on what you entered',
+
+  // fullscreen
+  'ملء الشاشة': 'Fullscreen', 'إنهاء ملء الشاشة': 'Exit fullscreen',
+  'المتصفح لا يدعم ملء الشاشة هنا. استخدم قائمة المتصفح أو أضف الصفحة إلى الشاشة الرئيسية.': 'This browser does not support fullscreen here. Use the browser menu, or add the page to your home screen.',
+  'المتصفح رفض ملء الشاشة. جرّب مرة أخرى بلمسة مباشرة على الزر.': 'The browser refused fullscreen. Try again with a direct tap on the button.',
 
 };
 export default EN;

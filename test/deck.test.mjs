@@ -28,6 +28,7 @@ test('the prompt lives in a data file, not inlined in the screen', () => {
   assert.ok(panel.includes('className="deck-prompt"'), 'readable panel');
   assert.ok(panel.includes('نسخ البرومبت'), 'copy button');
   assert.ok(panel.includes('path.url'), 'primary button opens the route');
+  assert.doesNotMatch(panel, /تنزيل الخطة|نسخ الخطة/); // no plan download inside the step
 });
 
 test('the step sits after the follow-up activity and opens from the shell', () => {

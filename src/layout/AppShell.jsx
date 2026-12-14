@@ -1,6 +1,7 @@
 import React from 'react';
 import Icon from '../ui/Icon.jsx';
 import { Logo, ThemeToggle, LangToggle, Glows, LogoutButton } from '../ui/index.jsx';
+import FullscreenButton from '../ui/FullscreenButton.jsx';
 import { useSession } from '../state/session.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { useSteps } from '../state/steps.jsx';
@@ -52,6 +53,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
           </div>
           <div className="top-actions">
             {actions}
+            <span className="desk-only"><FullscreenButton /></span>
             <span className="pill"><Icon name={isAdmin ? 'crown' : 'user'} size={17} />{isAdmin ? tr('المسؤول') : session?.name}</span>
             <LangToggle className="mobile-only" />
             <ThemeToggle className="mobile-only" />

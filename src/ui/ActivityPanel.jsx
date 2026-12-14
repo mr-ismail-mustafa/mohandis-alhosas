@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
@@ -9,7 +10,7 @@ import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js'
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
 import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
 import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
-import { buildActivityParts, buildActivityPlan, extractImagePrompt } from '../lib/activity-step.js';
+import { buildActivityParts, extractImagePrompt } from '../lib/activity-step.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
 
@@ -23,7 +24,6 @@ const CREATE_IMAGE = 'create image';
 export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form }) {
   const { lang: uiLang } = useLang();
   const promptRef = useRef();
-  const planRef = useRef();
   const videoRef = useRef();
   const layoutRef = useRef();
   const originalRef = useRef();
@@ -38,7 +38,6 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const [lang, setLang] = useState(detected);
   const guard = useMemo(() => guardBlocks({ kind: 'image', lang }), [lang]);
   const src = lessonSourceLine(files, lessonText);
-  const planText = useMemo(() => buildActivityPlan({ plan }), [plan]);
   const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang, guard }), [form, plan, video, lang, guard]);
   const brief = useMemo(() => lessonBrief({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
   const imagePrompt = useMemo(() => extractImagePrompt(result), [result]);
@@ -85,13 +84,6 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
     } catch { toast(tr('تعذر قراءة الصورة'), true); }
   };
 
-  const downloadPlan = () => {
-    const blob = new Blob([planText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'خطة-مهندس-الحصص.txt'; a.click();
-    URL.revokeObjectURL(url); toast(tr('تم تنزيل الخطة'));
-  };
-
   const copy = async (value, area, doneMsg) => {
     const ok = await writeClipboard(value);
     toast(tr(ok ? doneMsg : 'تعذر النسخ'), !ok);
@@ -134,7 +126,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
       <div className="hook-wrap">
         <div className="hook-top">
           <button type="button" className="btn sm" onClick={onClose}><Icon name="back" size={16} />{tr('رجوع إلى الخطة')}</button>
-          <button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button>
+          <span className="hook-top-actions"><FullscreenButton /><button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button></span>
         </div>
 
         <div className="hook-title">
@@ -214,14 +206,6 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
                 <li><span>{tr('٣')}</span>{tr('خذ FINAL IMAGE PROMPT الناتج، وأرسله مع كلمة create image لتطلع الصورة.')}</li>
               </ol>
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
-            </div>
-            <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى ChatGPT مع ملف الدرس')}</small></div>
-              <textarea ref={planRef} className="textarea hook-text" dir="rtl" readOnly value={planText} aria-label={tr('نص الخطة')} onFocus={(e) => e.target.select()} />
-              <div className="pp-actions">
-                <Button variant="primary" icon="download" onClick={downloadPlan}>{tr('تنزيل الخطة')}</Button>
-                <Button icon="copy" onClick={() => copy(planText, planRef, tr('تم نسخ الخطة'))}>{tr('نسخ الخطة')}</Button>
-              </div>
             </div>
             {videoBox}
             {frameBox}

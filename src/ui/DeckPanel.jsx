@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
@@ -37,19 +38,8 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ البرومبت' : 'تعذر النسخ'), !ok);
   };
-  const copyPlan = async () => {
-    const ok = await writeClipboard(planText);
-    toast(tr(ok ? 'تم نسخ الخطة' : 'تعذر النسخ'), !ok);
-  };
-  const downloadPlan = () => {
-    const blob = new Blob([planText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'خطة-مهندس-الحصص.txt'; a.click();
-    URL.revokeObjectURL(url); toast(tr('تم تنزيل الخطة'));
-  };
-
   const steps = [
-    tr('نزّل ملف الخطة من هذه الخطوة، وجهّز ملف الدرس الأصلي.'),
+    tr('جهّز ملف الدرس الأصلي، وخُذ ملف الخطة من شاشة الخطة.'),
     tr('افتح {app} وارفع ملف الدرس وملف الخطة في محادثة واحدة.', { app: tr(path.name) }),
     tr('انسخ البرومبت كما هو، والصقه في نفس المحادثة، ثم أرسل.'),
     tr('نزّل العرض الناتج من {app}، أو ملف PPTX إن أنشأه.', { app: tr(path.name) }),
@@ -60,7 +50,7 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
       <div className="hook-wrap">
         <div className="hook-top">
           <button type="button" className="btn sm" onClick={onClose}><Icon name="back" size={16} />{tr('رجوع إلى الخطة')}</button>
-          <button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button>
+          <span className="hook-top-actions"><FullscreenButton /><button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button></span>
         </div>
 
         <div className="hook-title">
@@ -111,18 +101,6 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
             <Button icon="copy" onClick={copyPrompt}>{tr('نسخ البرومبت')}</Button>
             <small className="muted tiny">{tr('{n} حرفاً · {lines} سطراً', { n: toAr(meta.chars), lines: toAr(meta.lines) })}</small>
           </div>
-        </div>
-
-        <div className="hook-box">
-          <div className="hook-prompt-h">
-            <b>{tr('ملف الخطة')}</b>
-            <small className="muted">{tr('ارفعه مع ملف الدرس، أو الصق نصه إن تعذّر الرفع')}</small>
-          </div>
-          <div className="pp-actions">
-            <Button variant="primary" icon="download" disabled={!planText.trim()} onClick={downloadPlan}>{tr('تنزيل الخطة')}</Button>
-            <Button icon="copy" disabled={!planText.trim()} onClick={copyPlan}>{tr('نسخ الخطة')}</Button>
-          </div>
-          {!planText.trim() && <p className="muted tiny">{tr('لا توجد خطة بعد: ولّد الخطة أولاً ثم عد إلى هذه الخطوة.')}</p>}
         </div>
 
         <div className="hook-src">

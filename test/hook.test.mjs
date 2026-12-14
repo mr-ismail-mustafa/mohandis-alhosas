@@ -64,7 +64,7 @@ test('the step offers two paths and links the video tools', () => {
   assert.doesNotMatch(panel, /'combined'/);
   assert.match(panel, /نسخ البرومبت/);
   assert.match(panel, /HOOK_PROMPT_AR/);
-  assert.match(panel, /تنزيل الخطة/);
+  assert.doesNotMatch(panel, /تنزيل الخطة|نسخ الخطة/); // الخطة تُنزّل من شاشة الخطة فقط، والخطوة فيها البرومبت وحده
   assert.match(panel, /buildHookVideoParts/);
   assert.match(panel, /generateRemote/);
   assert.match(panel, /فتح Flow/);

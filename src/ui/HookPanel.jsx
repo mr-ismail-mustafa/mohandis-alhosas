@@ -1,12 +1,13 @@
 import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 import { generateRemote } from '../lib/api.js';
 import { remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
-import { buildHookVideoParts, buildHookPlan, lessonSourceLine } from '../lib/hook-step.js';
+import { buildHookVideoParts, lessonSourceLine } from '../lib/hook-step.js';
 import { HOOK_PROMPT_AR } from '../lib/hook-prompt.js';
 import VideoSamples from './VideoSamples.jsx';
 import { useSteps } from '../state/steps.jsx';
@@ -25,7 +26,6 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
   const steps = useSteps();
   const { lang: uiLang } = useLang();
   const promptRef = useRef();
-  const planRef = useRef();
   const originalPromptRef = useRef();
   const outRef = useRef();
   const [result, setResult] = useState('');
@@ -37,7 +37,6 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
   const [lang, setLang] = useState(detected);
   const guard = useMemo(() => guardBlocks({ kind: 'video', lang }), [lang]);
   const guardedPrompt = useMemo(() => [...guard, HOOK_PROMPT_AR].join('\n\n'), [guard]);
-  const planText = useMemo(() => buildHookPlan({ plan }), [plan]);
   const src = lessonSourceLine(files, lessonText);
 
   useEffect(() => {
@@ -72,13 +71,6 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
     } finally { setVideoBusy(false); }
   };
 
-  const downloadPlan = () => {
-    const blob = new Blob([planText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'خطة-مهندس-الحصص.txt'; a.click();
-    URL.revokeObjectURL(url); toast(tr('تم تنزيل الخطة'));
-  };
-
   const copy = async (value, area, doneMsg) => {
     const ok = await writeClipboard(value);
     toast(tr(ok ? doneMsg : 'تعذر النسخ'), !ok);
@@ -89,7 +81,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
       <div className="hook-wrap">
         <div className="hook-top">
           <button type="button" className="btn sm" onClick={onClose}><Icon name="back" size={16} />{tr('رجوع إلى الخطة')}</button>
-          <button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button>
+          <span className="hook-top-actions"><FullscreenButton /><button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={onClose}><Icon name="close" size={20} /></button></span>
         </div>
 
         <div className="hook-title">
@@ -141,14 +133,6 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
                 <li><span>{tr('٣')}</span>{tr('خذ أمر الفيديو الناتج، ثم الصقه هنا وافتح Google Vids أو Flow.')}</li>
               </ol>
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
-            </div>
-            <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('الخطة وحدها')}</b><small className="muted">{tr('نزّل الخطة وارفعها إلى ChatGPT مع ملف الدرس')}</small></div>
-              <textarea ref={planRef} className="textarea hook-text" dir="rtl" readOnly value={planText} aria-label={tr('نص الخطة')} onFocus={(e) => e.target.select()} />
-              <div className="pp-actions">
-                <Button variant="primary" icon="download" onClick={downloadPlan}>{tr('تنزيل الخطة')}</Button>
-                <Button icon="copy" onClick={() => copy(planText, planRef, tr('تم نسخ الخطة'))}>{tr('نسخ الخطة')}</Button>
-              </div>
             </div>
             <div className="hook-box">
               <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج')}</small></div>
