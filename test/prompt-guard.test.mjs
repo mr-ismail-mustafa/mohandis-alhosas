@@ -98,3 +98,10 @@ test('plan numerals follow the plan language, not the interface', async () => {
   assert.equal(localizePlanText('12 عنصراً', 'ar'), '١٢ عنصراً');
   assert.equal(localizePlanText('١٢ item', 'en'), '١٢ item');
 });
+
+test('renderMarkdown keeps Western list numbers in an English plan', async () => {
+  const { renderMarkdown } = await import('../src/lib/markdown.js');
+  assert.match(renderMarkdown('1. one\n2. two', 'en'), /1\./);
+  assert.doesNotMatch(renderMarkdown('1. one\n2. two', 'en'), /[\u0660-\u0669]/);
+  assert.match(renderMarkdown('1. واحد', 'ar'), /١\./);
+});

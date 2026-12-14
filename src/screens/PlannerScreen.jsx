@@ -121,7 +121,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setView('plan');
     window.scrollTo?.({ top: 0 });
   };
-  const html = useMemo(() => renderMarkdown(plan), [plan]);
+  const html = useMemo(() => renderMarkdown(plan, detectLessonLang({ lessonText: plan, lang: planLang })), [plan, planLang]);
   const used = allTriggers().filter((t) => plan.includes(t.name) || plan.includes(trIn('en', t.name)));
 
   const onFiles = async (e) => {

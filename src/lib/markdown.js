@@ -1,7 +1,8 @@
 import { toAr } from './constants.js';
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-export function renderMarkdown(src) {
+export function renderMarkdown(src, lang = 'ar') {
+  const num = (n) => (lang === 'en' ? n : toAr(n));
   const lines = src.split('\n');
   let out = '';
   let i = 0;
@@ -22,7 +23,7 @@ export function renderMarkdown(src) {
     if ((m = l.match(/^###\s+(.*)/))) out += `<h3>${inline(m[1])}</h3>`;
     else if ((m = l.match(/^##\s+(.*)/)) || (m = l.match(/^#\s+(.*)/))) out += `<h2>${inline(m[1])}</h2>`;
     else if ((m = l.match(/^\s*[-•*]\s+(.*)/))) out += `<ul><li>${inline(m[1])}</li></ul>`;
-    else if ((m = l.match(/^\s*([0-9٠-٩]+)[.)]\s+(.*)/))) out += `<ul><li><strong>${toAr(m[1])}.</strong> ${inline(m[2])}</li></ul>`;
+    else if ((m = l.match(/^\s*([0-9٠-٩]+)[.)]\s+(.*)/))) out += `<ul><li><strong>${num(m[1])}.</strong> ${inline(m[2])}</li></ul>`;
     else if (l.trim() !== '') out += `<p>${inline(l)}</p>`;
     i++;
   }
