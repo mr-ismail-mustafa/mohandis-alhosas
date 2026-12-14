@@ -178,9 +178,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     setBusy(false);
   };
 
-  const saveHist = async (planValue = plan) => {
-    if (!planValue) return;
-    const saved = await addHistory({ id: historyId || undefined, mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan: planValue, form: { ...f }, files, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])), attn, lang });
+  /* planValue قد يأتي نصاً من «حفظ التعديل»؛ أي شيء آخر (حدث ضغط زر) يُتجاهل ويُحفظ نص الخطة الحالي */
+  const saveHist = async (planValue) => {
+    const text = typeof planValue === 'string' ? planValue : plan;
+    if (!String(text || '').trim()) return;
+    const saved = await addHistory({ id: historyId || undefined, mode, t: Date.now(), lesson: f.lesson.trim() || tr('درس'), subj: f.subject, plan: text, form: { ...f }, files, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])), attn, lang });
     setHistoryId(saved.id);
     if (!saved.saved) toast(tr('تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة'), true);
     else if (saved.filesOmitted) toast(tr('حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.'), true);
@@ -340,7 +342,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
-                <Button icon="save" onClick={saveHist}>{tr('حفظ')}</Button>
+                <Button icon="save" onClick={() => saveHist()}>{tr('حفظ')}</Button>
                 <Button icon="download" onClick={saveProject}>{tr('حفظ كملف')}</Button>
                 <Button icon="refresh" onClick={go}>{tr('نسخة أخرى')}</Button>
               </div>
