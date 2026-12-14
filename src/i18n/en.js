@@ -7,6 +7,7 @@ const EN = {
   'هل أنت متأكد من الخروج؟': 'Are you sure you want to log out?', 'نعم، خروج': 'Yes, log out', 'إلغاء': 'Cancel',
   // history
   'أونلاين': 'Online', 'حضوري': 'In person', 'حذف': 'Delete',
+  'حذف خطة محفوظة': 'Delete saved plan', 'ستُحذف الخطة': 'The plan', 'من هذا الجهاز نهائياً، ولا يمكن التراجع.': 'will be deleted from this device for good. This cannot be undone.', 'نعم، احذف': 'Yes, delete',
   'لا خطط محفوظة بعد. احفظ خطة من شاشة الإنشاء لتظهر هنا (آخر ١٠).': 'No saved plans yet. Save a plan from the Create screen and it will appear here (last 10).',
   'المصدر': 'Source', 'صفحة المصدر': 'Source page', 'النص المستخرج': 'Extracted text', 'تعذر استخراج النص': 'Could not extract text', 'الأسئلة المستخرجة': 'Extracted questions', 'لم تُستخرج أسئلة مدعومة من النص': 'No text-supported questions were extracted', 'مرفق في المحادثة كصور أو PDF.': 'attached in the chat as images or a PDF.', 'قد لا يظهر النص داخل الرسوم أو الكتابة اليدوية بدقة؛ قارن النص المستخرج بالصورة قبل استخدامه.': 'Text in diagrams or handwriting may not be captured accurately. Compare the extraction with the source image before using it.',
   'فتح للتعديل': 'Open to edit', 'جاهزة للتعديل': 'Editable', 'ملف مرفق': 'File attached', 'تعذر حفظ الخطة في هذا الجهاز، حرر مساحة ثم أعد المحاولة': 'Could not save this plan on this device. Free up space and try again.', 'حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.': 'The plan was saved, but large lesson files were not. Keep the original files to attach when reopening the plan.',

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
+import { writeClipboard } from '../lib/clipboard.js';
 import { generateRemote } from '../lib/api.js';
 import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
@@ -93,12 +94,8 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   };
 
   const copy = async (value, area, doneMsg) => {
-    try { await navigator.clipboard.writeText(value); toast(doneMsg); }
-    catch {
-      const el = area?.current;
-      if (el) { el.select(); try { document.execCommand('copy'); toast(doneMsg); } catch { toast(tr('تعذر النسخ'), true); } }
-      else toast(tr('تعذر النسخ'), true);
-    }
+    const ok = await writeClipboard(value);
+    toast(tr(ok ? doneMsg : 'تعذر النسخ'), !ok);
   };
 
   const videoBox = (

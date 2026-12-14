@@ -6,6 +6,7 @@ import { toAr, fromAr, TRIGGERS } from '../src/lib/constants.js';
 import { renderMarkdown } from '../src/lib/markdown.js';
 import { buildTemplate, buildPrompt, stripEmoji, chosen } from '../src/lib/plan.js';
 import { resolveInitialTheme } from '../src/lib/theme.js';
+import { writeClipboard } from '../src/lib/clipboard.js';
 
 test('Arabic digit helpers round-trip', () => {
   assert.equal(toAr('45 min'), '٤٥ min');
@@ -258,4 +259,33 @@ test('scopeOptions: all first, then every real folder with counts', () => {
   assert.ok(o.some((x) => x.value === scopeKey(UNSPECIFIED, UNSPECIFIED, UNSPECIFIED) && x.count === 2));
   assert.ok(o.every((x, i) => i === 0 || o.filter((y) => y.value === x.value).length === 1), 'no duplicate options');
   assert.deepEqual(scopeOptions([]).map((x) => x.value), [SCOPE_ALL]);
+});
+
+test('clipboard: a hanging writeText times out and still copies via execCommand', async () => {
+  let usedFallback = false;
+  const doc = { createElement: () => ({ style: {}, setAttribute() {}, select() {}, remove() {} }), body: { appendChild() {} }, execCommand: () => { usedFallback = true; return true; } };
+  const nav = { clipboard: { writeText: () => new Promise(() => {}) } };
+  const ok = await writeClipboard('خطة الحصة', { timeoutMs: 30, nav, doc });
+  assert.equal(ok, true);
+  assert.equal(usedFallback, true);
+});
+
+test('clipboard: a rejected writeText falls back too', async () => {
+  const doc = { createElement: () => ({ style: {}, setAttribute() {}, select() {}, remove() {} }), body: { appendChild() {} }, execCommand: () => true };
+  const nav = { clipboard: { writeText: () => Promise.reject(new Error('denied')) } };
+  assert.equal(await writeClipboard('x', { nav, doc }), true);
+});
+
+test('clipboard: a working writeText is enough and never touches the document', async () => {
+  let seen = null;
+  const nav = { clipboard: { writeText: (v) => { seen = v; return Promise.resolve(); } } };
+  const doc = { createElement: () => { throw new Error('should not fall back'); } };
+  assert.equal(await writeClipboard('خطة', { nav, doc }), true);
+  assert.equal(seen, 'خطة');
+});
+
+test('clipboard: both paths failing reports false so the toast can say so', async () => {
+  const doc = { createElement: () => ({ style: {}, setAttribute() {}, select() {}, remove() {} }), body: { appendChild() {} }, execCommand: () => { throw new Error('nope'); } };
+  const nav = { clipboard: { writeText: () => Promise.reject(new Error('denied')) } };
+  assert.equal(await writeClipboard('x', { nav, doc }), false);
 });

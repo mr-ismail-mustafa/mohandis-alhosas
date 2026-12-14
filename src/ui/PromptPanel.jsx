@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Button } from './index.jsx';
 import { tr } from '../lib/i18n.jsx';
+import { writeClipboard } from '../lib/clipboard.js';
 
 /* نافذة «البرومبت الجاهز»: نسخ، فتح Gemini أو ChatGPT، ثم لصق الخطة الناتجة اختيارياً لعرضها وحفظها */
 export default function PromptPanel({ open, onClose, prompt, hasFiles, onUsePlan, toast }) {
@@ -17,8 +18,8 @@ export default function PromptPanel({ open, onClose, prompt, hasFiles, onUsePlan
   }, [open, onClose]);
   if (!open) return null;
   const copy = async () => {
-    try { await navigator.clipboard.writeText(prompt); toast(tr('تم نسخ البرومبت')); }
-    catch { ref.current && ref.current.select(); try { document.execCommand('copy'); toast(tr('تم نسخ البرومبت')); } catch { toast(tr('تعذر النسخ'), true); } }
+    const ok = await writeClipboard(prompt);
+    toast(tr(ok ? 'تم نسخ البرومبت' : 'تعذر النسخ'), !ok);
   };
   return createPortal(
     <div className="pp-back" onClick={onClose}>

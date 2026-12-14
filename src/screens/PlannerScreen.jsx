@@ -20,6 +20,7 @@ import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib
 import { serializeProject, parseProject, projectFileName, MAX_FILE_BYTES } from '../lib/project.js';
 import { trIn } from '../lib/i18n-core.js';
 import { detectLessonLang, localizePlanText } from '../lib/prompt-guard.js';
+import { writeClipboard } from '../lib/clipboard.js';
 
 const PROG_TXT = ['نقرأ الدرس', 'نختار أنسب المحفزات', 'نهندس مراحل الحصة', 'نصمم الألعاب', 'نضبط الأزمنة', 'نراجع الخطة', 'اللمسات الأخيرة'];
 const PROJECT_ERR = {
@@ -198,7 +199,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     else if (saved.filesOmitted) toast(tr('حُفظت الخطة، لكن ملفات الدرس الكبيرة لم تحفظ. احتفظ بالملفات الأصلية لإرفاقها عند فتح الخطة.'), true);
     else toast(tr('حُفظت الخطة في المحفوظات'));
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(plan); toast(tr('تم نسخ الخطة')); } catch { toast(tr('تعذر النسخ'), true); } };
+  const copy = async () => { const ok = await writeClipboard(plan); toast(tr(ok ? 'تم نسخ الخطة' : 'تعذر النسخ'), !ok); };
   const projRef = useRef();
   const saveProject = async () => {
     const text = serializeProject({ form: f, mode, active, plan, lang: planLang, attn, phases: effPhases(), phaseModes: Object.fromEntries(PHASES.map((p) => [p.id, phaseMode(p.id)])) });
