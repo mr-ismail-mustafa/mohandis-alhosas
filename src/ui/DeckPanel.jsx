@@ -7,7 +7,7 @@ import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
-import { DECK_PATHS, deckPath } from '../lib/deck-step.js';
+import { DECK_PATHS, DECK_LINKS, deckPath } from '../lib/deck-step.js';
 import DECK_PROMPT from '../data/deck-prompt.txt?raw';
 
 /* الخطوة السادسة في سلسلة الحصة: تصميم العرض التقديمي (الباوربوينت) من الخطة وملف الدرس.
@@ -98,6 +98,9 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
           <pre ref={promptRef} className="deck-prompt" dir="auto" tabIndex={0} aria-label={tr('البرومبت الأصلي')}>{prompt}</pre>
           <div className="pp-actions">
             <a className="btn primary" href={path.url} target="_blank" rel="noopener noreferrer"><Icon name={path.icon || 'sparkles'} size={19} />{tr('فتح {app}', { app: tr(path.name) })}</a>
+            {DECK_LINKS.map((l) => (
+              <a key={l.id} className="btn primary" href={l.url} target="_blank" rel="noopener noreferrer"><Icon name={l.icon || 'sparkles'} size={19} />{tr('فتح {app}', { app: tr(l.name) })}</a>
+            ))}
             <Button icon="copy" onClick={copyPrompt}>{tr('نسخ البرومبت')}</Button>
             <small className="muted tiny">{tr('{n} حرفاً · {lines} سطراً', { n: toAr(meta.chars), lines: toAr(meta.lines) })}</small>
           </div>

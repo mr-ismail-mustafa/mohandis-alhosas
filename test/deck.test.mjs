@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { DECK_PATHS, deckPath } from '../src/lib/deck-step.js';
+import { DECK_PATHS, DECK_LINKS, deckPath } from '../src/lib/deck-step.js';
 
 const raw = fs.readFileSync('src/data/deck-prompt.txt', 'utf8');
 const panel = fs.readFileSync('src/ui/DeckPanel.jsx', 'utf8');
@@ -37,6 +37,20 @@ test('the step sits after the follow-up activity and opens from the shell', () =
   assert.ok(nav.includes("panel: 'deck'"));
   assert.ok(planner.includes("steps.request === 'deck'"));
   assert.ok(planner.includes('<DeckPanel'));
+});
+
+test('the NotebookLM link sits beside the Claude one with the exact url he sent', () => {
+  const nb = DECK_LINKS.find((l) => l.id === 'notebooklm');
+  assert.ok(nb, 'notebooklm link missing');
+  assert.equal(nb.url, 'https://notebook.google.com');
+  assert.match(panel, /DECK_LINKS\.map/, 'links render from the list');
+  const claude = panel.indexOf('href={path.url}');
+  const others = panel.indexOf('<a key={l.id}');
+  assert.ok(claude > 0 && others > claude, 'notebooklm comes right after the route link');
+  const tail = panel.slice(others, others + 400);
+  assert.match(tail, /target="_blank"/);
+  assert.match(tail, /rel="noopener noreferrer"/);
+  assert.match(tail, /className="btn primary"/, 'same visual weight as the Claude link');
 });
 
 test('a second design route can be added without rewriting the screen', () => {

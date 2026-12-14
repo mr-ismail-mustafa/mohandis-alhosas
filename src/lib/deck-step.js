@@ -12,3 +12,9 @@ export const DECK_PATHS = [
 ];
 
 export const deckPath = (id) => DECK_PATHS.find((p) => p.id === id) || DECK_PATHS[0];
+
+/* روابط تُفتح بجانب رابط المسار داخل الخطوة، بنفس الشكل والوزن، وكلها في تبويب جديد.
+   الرابط الذي أرسله المعلم حرفياً كما هو. */
+export const DECK_LINKS = [
+  { id: 'notebooklm', name: 'NotebookLM', url: 'https://notebook.google.com', icon: 'book' },
+];
