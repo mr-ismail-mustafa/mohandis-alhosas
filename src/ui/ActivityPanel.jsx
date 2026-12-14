@@ -8,7 +8,7 @@ import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js'
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
 import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
 import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
-import { buildActivityMessage, buildActivityParts, buildActivityPlan, extractImagePrompt } from '../lib/activity-step.js';
+import { buildActivityParts, buildActivityPlan, extractImagePrompt } from '../lib/activity-step.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
 
@@ -28,7 +28,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const layoutRef = useRef();
   const originalRef = useRef();
   const fileRef = useRef();
-  const [path, setPath] = useState('combined');
+  const [path, setPath] = useState('separate');
   const [video, setVideo] = useState(videoPrompt || '');
   const [frame, setFrame] = useState(null);
   const [result, setResult] = useState('');
@@ -39,7 +39,6 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const guard = useMemo(() => guardBlocks({ kind: 'image', lang }), [lang]);
   const src = lessonSourceLine(files, lessonText);
   const planText = useMemo(() => buildActivityPlan({ plan }), [plan]);
-  const text = useMemo(() => buildActivityMessage({ plan, files, lessonText, videoPrompt: video, frame, form, lang, guard }), [plan, files, lessonText, video, frame, form, lang, guard]);
   const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang, guard }), [form, plan, video, lang, guard]);
   const brief = useMemo(() => lessonBrief({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
   const imagePrompt = useMemo(() => extractImagePrompt(result), [result]);
@@ -186,11 +185,8 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
             <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
           </button>
-          <button type="button" className={`hook-choice-card${path === 'combined' ? ' selected' : ''}`} aria-pressed={path === 'combined'} onClick={() => setPath('combined')}>
-            <span className="hook-choice-num">٢</span><span><b>{tr('رسالة كاملة مرة واحدة')}</b><small>{tr('الخطة وملف الدرس والفيديو والبرومبت في نص واحد لـ Gemini أو ChatGPT.')}</small></span>
-          </button>
           <button type="button" className={`hook-choice-card${path === 'app' ? ' selected' : ''}`} aria-pressed={path === 'app'} onClick={() => setPath('app')}>
-            <span className="hook-choice-num">٣</span><span><b>{tr('إنشاء البرومبت للنشاط')}</b><small>{tr('يجهّز التطبيق FINAL IMAGE PROMPT لك عبر خدمة التوليد الموجودة.')}</small></span>
+            <span className="hook-choice-num">٢</span><span><b>{tr('إنشاء البرومبت للنشاط')}</b><small>{tr('يجهّز التطبيق FINAL IMAGE PROMPT لك عبر خدمة التوليد الموجودة.')}</small></span>
           </button>
         </div>
 
@@ -233,35 +229,12 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
             </div>
             <p className="muted tiny">{tr('في ChatGPT أو Gemini اكتب مع الرسالة: create image')}</p>
           </>
-        ) : path === 'combined' ? (
-          <>
-            <div className="hook-guide">
-              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثاني: نص واحد كامل')}</div>
-              <p>{tr('انسخ النص الكامل والصقه مرة واحدة في Gemini أو ChatGPT. أرفق ملف الدرس إذا لم يكن نصه ظاهراً في الخطة.')}</p>
-              <p className="muted tiny">{tr('البرنامج لا ينشئ الصورة ولا يتصل بأي نموذج في هذا المسار: هو يجهّز النص وأنت تنسخه.')}</p>
-            </div>
-            {videoBox}
-            {frameBox}
-            <div className="hook-box">
-              <div className="hook-prompt-h">
-                <b>{tr('الرسالة الجاهزة')}</b>
-                <small className="muted">{tr('برومبتك كامل + خطة الدرس + ملف الدرس + برومبت الفيديو + تخطيط الصورة')}</small>
-              </div>
-              <textarea ref={promptRef} className="textarea hook-text" dir="rtl" readOnly value={text} aria-label={tr('نص الرسالة الجاهزة')} onFocus={(e) => e.target.select()} />
-              <div className="pp-actions">
-                <Button variant="primary" icon="copy" onClick={() => copy(text, promptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ الرسالة كاملة')}</Button>
-                <Button icon="copy" onClick={() => copy(CREATE_IMAGE, null, tr('تم نسخ create image'))}>create image</Button>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
-                <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
-              </div>
-            </div>
-          </>
         ) : (
           <>
             <div className="hook-guide">
-              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثالث: التطبيق ينشئ برومبت الصورة')}</div>
+              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثاني: التطبيق ينشئ برومبت الصورة')}</div>
               <p>{tr('يرسل التطبيق خطتك وملف الدرس وبرومبت الفيديو وبرومبتك الأصلي عبر سلسلة التوليد الحالية، ثم يعرض FINAL IMAGE PROMPT جاهزاً. لا يفتح ChatGPT.')}</p>
-              <p className="muted tiny">{tr('إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول أو الثاني.')}</p>
+              <p className="muted tiny">{tr('إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول.')}</p>
               <div className="pp-actions">
                 <Button variant="primary" icon="sparkles" disabled={busy} onClick={createPrompt}>{busy ? tr('جارٍ إنشاء برومبت النشاط…') : tr('إنشاء برومبت للنشاط')}</Button>
               </div>
