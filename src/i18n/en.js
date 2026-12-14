@@ -341,6 +341,10 @@ const EN = {
   "تم نسخ الرد كاملاً": "Full reply copied", "نسخ الرد": "Copy the reply",
   "مستخدم، ليكمل النشاط نفس المشهد والسؤال": "Used, so the activity continues the same scene and question",
   "لم يُرفق بعد": "Not attached yet",
-  "لا توجد خطة بعد: ولّد الخطة أو افتح خطة محفوظة، ثم أعد المحاولة.": "There is no plan yet: generate a plan or open a saved one, then try again.",
+  "لا توجد خطة بعد: ولّد الخطة أو افتح خطة محفوظة، ثم أعد المحاولة.": "There is no plan yet: generate a plan or open a saved one, then try again.",  "البرومبت (ثابت + ملخص درسك)": "The prompt (fixed text + your lesson brief)",
+  "تعليماتك الثابتة، وآخر فقرة تتغيّر تلقائياً على درسك": "Your fixed instructions; the last part changes with your lesson",
+  "الدرس": "Lesson", "بدون عنوان": "Untitled",
+  "مأخوذ تلقائياً من الخطة وملف الدرس": "taken automatically from the plan and the lesson file",  "ملخص الدرس الذي يُضاف تلقائياً": "The lesson brief added automatically",
+  "يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس": "Read from your lesson, your plan and the video prompt, and changes with every lesson",
 };
 export default EN;

@@ -2,11 +2,11 @@ import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Button } from './index.jsx';
-import { tr } from '../lib/i18n.jsx';
+import { tr, useLang } from '../lib/i18n.jsx';
 import { generateRemote } from '../lib/api.js';
 import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
-import { ACTIVITY_PROMPT_AR } from '../lib/activity-prompt.js';
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
+import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
 import { buildActivityMessage, buildActivityParts, buildActivityPlan, extractImagePrompt } from '../lib/activity-step.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
@@ -19,7 +19,8 @@ const CREATE_IMAGE = 'create image';
    نفس مسارات خطوة الفيديو: الخطة وملف الدرس وبرومبت الفيديو وبرومبت المعلم على حدة،
    أو رسالة واحدة تجمعها، أو أن ينشئ التطبيق FINAL IMAGE PROMPT عبر سلسلة التوليد الموجودة.
    الصورة نفسها تُنشأ عند المعلم في ChatGPT أو Gemini بكلمة create image. */
-export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt }) {
+export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form }) {
+  const { lang } = useLang();
   const promptRef = useRef();
   const planRef = useRef();
   const videoRef = useRef();
@@ -34,7 +35,9 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const [error, setError] = useState('');
   const src = lessonSourceLine(files, lessonText);
   const planText = useMemo(() => buildActivityPlan({ plan }), [plan]);
-  const text = useMemo(() => buildActivityMessage({ plan, files, lessonText, videoPrompt: video, frame }), [plan, files, lessonText, video, frame]);
+  const text = useMemo(() => buildActivityMessage({ plan, files, lessonText, videoPrompt: video, frame, form, lang }), [plan, files, lessonText, video, frame, form, lang]);
+  const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
+  const brief = useMemo(() => lessonBrief({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);
   const imagePrompt = useMemo(() => extractImagePrompt(result), [result]);
 
   useEffect(() => {
@@ -53,7 +56,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
     if (!String(plan || '').trim()) { setError(tr('لا توجد خطة بعد: ولّد الخطة أو افتح خطة محفوظة، ثم أعد المحاولة.')); return; }
     setBusy(true); setError(''); setResult('');
     try {
-      const parts = buildActivityParts({ plan, files, lessonText, videoPrompt: video, frame });
+      const parts = buildActivityParts({ plan, files, lessonText, videoPrompt: video, frame, form, lang });
       const r = await generateRemote({ token: session.token, model, parts });
       if (!r?.ok) {
         if (r?.error === 'unauthorized') expired?.();
@@ -157,6 +160,14 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
           note={tr('نموذج لما ستُنتجه الصورة: شريط عنوان، سؤال الفيديو، المشهد، بطاقات الاختيار، وخطوات مرقّمة. ليس نشاطاً لدرسك.')}
         />
 
+        <div className="hook-box">
+          <div className="hook-prompt-h">
+            <b>{tr('ملخص الدرس الذي يُضاف تلقائياً')}</b>
+            <small className="muted">{tr('يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس')}</small>
+          </div>
+          <textarea className="textarea hook-text" dir="rtl" readOnly value={brief} aria-label={tr('ملخص الدرس الذي يُضاف تلقائياً')} onFocus={(e) => e.target.select()} />
+        </div>
+
         <div className="hook-choice" role="group" aria-label={tr('اختر طريقة الإرسال')}>
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
             <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
@@ -198,10 +209,10 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
               </div>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('البرومبت الأصلي وحده')}</b><small className="muted">{tr('النص الأصلي حرفياً')}</small></div>
-              <textarea ref={originalRef} className="textarea hook-text" dir="rtl" readOnly value={ACTIVITY_PROMPT_AR} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
+              <div className="hook-prompt-h"><b>{tr('البرومبت (ثابت + ملخص درسك)')}</b><small className="muted">{tr('تعليماتك الثابتة، وآخر فقرة تتغيّر تلقائياً على درسك')}</small></div>
+              <textarea ref={originalRef} className="textarea hook-text" dir="rtl" readOnly value={promptText} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
-                <Button variant="primary" icon="copy" onClick={() => copy(ACTIVITY_PROMPT_AR, originalRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
+                <Button variant="primary" icon="copy" onClick={() => copy(promptText, originalRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
                 <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
                 <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
               </div>
@@ -260,6 +271,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
         )}
 
         <div className="hook-src">
+          <div className="hook-src-row"><Icon name="check" size={16} /><b>{tr('الدرس')}</b><span className="muted">{[(form && form.lesson) || tr('بدون عنوان'), form && form.subject, form && form.grade].filter(Boolean).join(' — ') + ' · ' + tr('مأخوذ تلقائياً من الخطة وملف الدرس')}</span></div>
           <div className="hook-src-row"><Icon name="check" size={16} /><b>{tr('خطة الدرس')}</b><span className="muted">{plan ? tr('جاهزة من البرنامج، وتُنسخ كاملة داخل الرسالة') : tr('لم تُولَّد بعد')}</span></div>
           <div className="hook-src-row"><Icon name={src ? 'check' : 'info'} size={16} /><b>{tr('ملف الدرس')}</b><span className="muted">{src || tr('لم يُرفق ملف، والخطة مبنية على ما أدخلته')}</span></div>
           <div className="hook-src-row"><Icon name={video.trim() ? 'check' : 'info'} size={16} /><b>{tr('برومبت الفيديو')}</b><span className="muted">{video.trim() ? tr('مستخدم، ليكمل النشاط نفس المشهد والسؤال') : tr('لم يُرفق بعد')}</span></div>
