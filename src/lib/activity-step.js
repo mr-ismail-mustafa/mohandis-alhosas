@@ -45,7 +45,7 @@ export function buildActivityParts({ plan, files, lessonText, videoPrompt, frame
   return parts;
 }
 
-/** FINAL IMAGE PROMPT وحده من رد النموذج، ليُلصق في ChatGPT أو Gemini مع «create image». */
+/** FINAL IMAGE PROMPT وحده من رد النموذج، ليُلصق في ChatGPT مع «create image». */
 export function extractImagePrompt(text) {
   const s = String(text || '');
   const re = /(^|\n)[ \t]*FINAL IMAGE PROMPT[ \t]*:?[ \t]*(\n|$)/g;

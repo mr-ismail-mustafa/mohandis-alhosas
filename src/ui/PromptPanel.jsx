@@ -5,7 +5,7 @@ import { Button } from './index.jsx';
 import { tr } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 
-/* نافذة «البرومبت الجاهز»: نسخ، فتح Gemini أو ChatGPT، ثم لصق الخطة الناتجة اختيارياً لعرضها وحفظها */
+/* نافذة «البرومبت الجاهز»: نسخ، فتح ChatGPT، ثم لصق الخطة الناتجة اختيارياً لعرضها وحفظها */
 export default function PromptPanel({ open, onClose, prompt, hasFiles, onUsePlan, toast }) {
   const [result, setResult] = useState('');
   const ref = useRef();
@@ -30,13 +30,12 @@ export default function PromptPanel({ open, onClose, prompt, hasFiles, onUsePlan
         </div>
         <ol className="pp-steps">
           <li><span>{tr('١')}</span>{tr('انسخ البرومبت، مبني على اختياراتك بالضبط')}</li>
-          <li><span>{tr('٢')}</span>{tr('الصقه في Gemini أو ChatGPT')}{hasFiles ? ' ' + tr('وأرفق معه ملف الدرس') : ' ' + tr('وأرفق معه ملف الدرس إن وجد')}</li>
+          <li><span>{tr('٢')}</span>{tr('الصقه في ChatGPT')}{hasFiles ? ' ' + tr('وأرفق معه ملف الدرس') : ' ' + tr('وأرفق معه ملف الدرس إن وجد')}</li>
           <li><span>{tr('٣')}</span>{tr('ستحصل على الخطة بنفس أسلوب المهندس، ويمكنك لصقها هنا لحفظها')}</li>
         </ol>
         <textarea ref={ref} className="textarea pp-text" readOnly value={prompt} aria-label={tr('نص البرومبت')} onFocus={(e) => e.target.select()} />
         <div className="pp-actions">
           <Button variant="primary" icon="copy" onClick={copy}>{tr('نسخ البرومبت')}</Button>
-          <a className="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
           <a className="btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
         </div>
         <div className="pp-paste">

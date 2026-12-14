@@ -212,6 +212,7 @@ const EN = {
   'نص البرومبت': 'Prompt text',
   'نسخ البرومبت': 'Copy prompt',
   'فتح Gemini': 'Open Gemini',
+  'الصقه في ChatGPT': 'Paste it into ChatGPT',
   'ارفع ملف الدرس والخطة إلى ChatGPT بنفسك.': 'Upload the lesson file and plan to ChatGPT yourself.',
   'ارفع ملف الدرس والخطة في ChatGPT، ثم أرسل البرومبت الأصلي وحده.': 'Upload the lesson file and plan to ChatGPT, then send the original prompt by itself.',
   'الصق هنا أمر الفيديو الذي أعطاك إياه ChatGPT…': 'Paste the video prompt ChatGPT gave you here…',
