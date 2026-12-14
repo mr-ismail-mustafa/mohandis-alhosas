@@ -131,8 +131,7 @@ test('FINAL IMAGE PROMPT is lifted out of the reply for the image tool', () => {
 });
 
 /* الخطوة الخامسة: نفس مسارات خطوة الفيديو، والصورة تُنشأ عند المعلم */
-test('the activity step offers the same three paths and copies what each one needs', () => {
-  assert.match(panel, /buildActivityMessage/);
+test('the activity step offers the same two paths and copies what each one needs', () => {
   assert.match(panel, /buildActivityParts/);
   assert.match(panel, /buildActivityPrompt/);
   assert.match(panel, /lessonBrief/);
@@ -141,7 +140,8 @@ test('the activity step offers the same three paths and copies what each one nee
   assert.match(panel, /extractImagePrompt/);
   assert.match(panel, /generateRemote/);
   assert.match(panel, /ملفات وبرومبت منفصل/);
-  assert.match(panel, /رسالة كاملة مرة واحدة/);
+  assert.doesNotMatch(panel, /رسالة كاملة مرة واحدة/);
+  assert.doesNotMatch(panel, /'combined'/);
   assert.match(panel, /إنشاء البرومبت للنشاط/);
   assert.match(panel, /create image/);
   assert.match(panel, /gemini\.google\.com\/app/);

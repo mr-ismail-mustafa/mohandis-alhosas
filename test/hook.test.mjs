@@ -55,18 +55,16 @@ test('ready message with pasted lesson text and with nothing attached', () => {
   assert.ok(buildHookMessage({}).includes('(لا توجد خطة بعد)'));
 });
 
-/* الخطوة الكاملة: تعرض الرسالة وتنسخها وتفتح Gemini وChatGPT ثم Flow وGoogle Vids، بلا أي نداء نموذج */
-test('step shows the ready message, copies it and links the video tools', () => {
-  assert.match(panel, /buildHookMessage/);
-  assert.match(panel, /نسخ البرومبت/);
+/* خطوتان فقط: البرومبت الأصلي مع الملفات، أو أن ينشئ التطبيق البرومبت (بأمره ١٤ ديسمبر ٢٠٢٦) */
+test('the step offers two paths and links the video tools', () => {
   assert.match(panel, /ملفات وبرومبت منفصل/);
-  assert.match(panel, /رسالة كاملة مرة واحدة/);
+  assert.match(panel, /إنشاء البرومبت للفيديو/);
+  assert.doesNotMatch(panel, /رسالة كاملة مرة واحدة/);
+  assert.doesNotMatch(panel, /نسخ الرسالة كاملة/);
+  assert.doesNotMatch(panel, /'combined'/);
+  assert.match(panel, /نسخ البرومبت/);
   assert.match(panel, /HOOK_PROMPT_AR/);
   assert.match(panel, /تنزيل الخطة/);
-  assert.match(panel, /نسخ الرسالة كاملة/);
-  assert.match(panel, /ملفات وبرومبت منفصل/);
-  assert.match(panel, /رسالة كاملة مرة واحدة/);
-  assert.match(panel, /إنشاء البرومبت للفيديو/);
   assert.match(panel, /buildHookVideoParts/);
   assert.match(panel, /generateRemote/);
   assert.match(panel, /فتح Flow/);
@@ -79,9 +77,6 @@ test('step shows the ready message, copies it and links the video tools', () => 
   assert.match(panel, /فتح Google Vids/);
   assert.match(panel, /vids\.google\.com/);
   assert.doesNotMatch(panel, /Veo داخل Gemini/);
-  assert.doesNotMatch(panel, /Veo أو Flow/);
-  assert.match(panel, /نسخ أمر الفيديو/);
-  assert.match(panel, /generateRemote/);
   assert.doesNotMatch(panel, /generativelanguage\.googleapis\.com|api\.groq\.com|openrouter\.ai\/api/);
 });
 

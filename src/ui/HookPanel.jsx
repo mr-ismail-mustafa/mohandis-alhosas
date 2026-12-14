@@ -2,13 +2,14 @@ import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { Button } from './index.jsx';
-import { tr } from '../lib/i18n.jsx';
+import { tr, useLang } from '../lib/i18n.jsx';
 import { generateRemote } from '../lib/api.js';
 import { remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
-import { buildHookVideoParts, buildHookMessage, buildHookPlan, lessonSourceLine } from '../lib/hook-step.js';
+import { buildHookVideoParts, buildHookPlan, lessonSourceLine } from '../lib/hook-step.js';
 import { HOOK_PROMPT_AR } from '../lib/hook-prompt.js';
 import VideoSamples from './VideoSamples.jsx';
 import { useSteps } from '../state/steps.jsx';
+import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
 
 const GEMINI = 'https://gemini.google.com/app';
 const CHATGPT = 'https://chatgpt.com/';
@@ -20,23 +21,28 @@ const VIDS = 'https://vids.google.com/';
    تتيح مسارين: الخطة والملف والبرومبت كلٌ على حدة، أو رسالة واحدة تجمعها،
    ثم يستلم أمر الفيديو الذي يرجع من Gemini أو ChatGPT لنسخه وفتحه في Google Vids أو Flow.
    لا يوجد أي اتصال بالذكاء الاصطناعي هنا: النسخ واللصق على المعلم. */
-export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast }) {
+export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, form }) {
   const steps = useSteps();
+  const { lang: uiLang } = useLang();
   const promptRef = useRef();
   const planRef = useRef();
   const originalPromptRef = useRef();
   const outRef = useRef();
   const [result, setResult] = useState('');
-  const [path, setPath] = useState('combined');
+  const [path, setPath] = useState('separate');
   const [videoPrompt, setVideoPrompt] = useState('');
   const [videoBusy, setVideoBusy] = useState(false);
   const [videoError, setVideoError] = useState('');
-  const text = useMemo(() => buildHookMessage({ plan, files, lessonText }), [plan, files, lessonText]);
+  const detected = useMemo(() => detectLessonLang({ lesson: form?.lesson, lessonText, files, plan, lang: uiLang }), [form, lessonText, files, plan, uiLang]);
+  const [lang, setLang] = useState(detected);
+  const guard = useMemo(() => guardBlocks({ kind: 'video', lang }), [lang]);
+  const guardedPrompt = useMemo(() => [...guard, HOOK_PROMPT_AR].join('\n\n'), [guard]);
   const planText = useMemo(() => buildHookPlan({ plan }), [plan]);
   const src = lessonSourceLine(files, lessonText);
 
   useEffect(() => {
     if (!open) return undefined;
+    setLang(detected);
     const k = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
     document.body.classList.add('modal-open');
@@ -49,7 +55,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
     if (!session?.token) { setVideoError(tr('يلزم تسجيل الدخول لاستخدام هذا الخيار؛ يمكنك اختيار أحد المسارين الآخرين.')); return; }
     setVideoBusy(true); setVideoError(''); setVideoPrompt('');
     try {
-      const parts = buildHookVideoParts({ plan, files, lessonText });
+      const parts = buildHookVideoParts({ plan, files, lessonText, guard });
       const r = await generateRemote({ token: session.token, model, parts });
       if (!r?.ok) {
         if (r?.error === 'unauthorized') expired?.();
@@ -114,11 +120,8 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
             <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>
           </button>
-          <button type="button" className={`hook-choice-card${path === 'combined' ? ' selected' : ''}`} aria-pressed={path === 'combined'} onClick={() => setPath('combined')}>
-            <span className="hook-choice-num">٢</span><span><b>{tr('رسالة كاملة مرة واحدة')}</b><small>{tr('الخطة وملف الدرس والبرومبت في نص واحد لـ Gemini أو ChatGPT.')}</small></span>
-          </button>
           <button type="button" className={`hook-choice-card${path === 'app' ? ' selected' : ''}`} aria-pressed={path === 'app'} onClick={() => setPath('app')}>
-            <span className="hook-choice-num">٣</span><span><b>{tr('إنشاء البرومبت للفيديو')}</b><small>{tr('يجهّز التطبيق برومبت الفيديو لك عبر خدمة التوليد الموجودة.')}</small></span>
+            <span className="hook-choice-num">٢</span><span><b>{tr('إنشاء البرومبت للفيديو')}</b><small>{tr('يجهّز التطبيق برومبت الفيديو لك عبر خدمة التوليد الموجودة.')}</small></span>
           </button>
         </div>
 
@@ -142,40 +145,20 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               </div>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('البرومبت الأصلي وحده')}</b><small className="muted">{tr('النص الأصلي حرفياً')}</small></div>
-              <textarea ref={originalPromptRef} className="textarea hook-text" dir="rtl" readOnly value={HOOK_PROMPT_AR} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
+              <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج')}</small></div>
+              <textarea ref={originalPromptRef} className="textarea hook-text" dir="rtl" readOnly value={guardedPrompt} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
-                <Button variant="primary" icon="copy" onClick={() => copy(HOOK_PROMPT_AR, originalPromptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
+                <Button variant="primary" icon="copy" onClick={() => copy(guardedPrompt, originalPromptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
                 <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
-              </div>
-            </div>
-          </>
-        ) : path === 'combined' ? (
-          <>
-            <div className="hook-guide">
-              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثاني: نص واحد كامل')}</div>
-              <p>{tr('انسخ النص الكامل والصقه مرة واحدة في Gemini أو ChatGPT. أرفق ملف الدرس إذا لم يكن نصه ظاهراً في الخطة.')}</p>
-              <p className="muted tiny">{tr('البرنامج لا ينشئ الفيديو ولا يتصل بأي نموذج: هو يجهّز النص وأنت تنسخه.')}</p>
-            </div>
-            <div className="hook-box">
-              <div className="hook-prompt-h">
-                <b>{tr('الرسالة الجاهزة')}</b>
-                <small className="muted">{tr('برومبتك كامل + خطة الدرس كاملة + سطر ملف الدرس')}</small>
-              </div>
-              <textarea ref={promptRef} className="textarea hook-text" dir="rtl" readOnly value={text} aria-label={tr('نص الرسالة الجاهزة')} onFocus={(e) => e.target.select()} />
-              <div className="pp-actions">
-                <Button variant="primary" icon="copy" onClick={() => copy(text, promptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ الرسالة كاملة')}</Button>
-                <a className="btn" href={GEMINI} target="_blank" rel="noopener noreferrer"><Icon name="sparkles" size={19} />{tr('فتح Gemini')}</a>
-                <a className="btn" href={CHATGPT} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={19} />{tr('فتح ChatGPT')}</a>
               </div>
             </div>
           </>
         ) : (
           <>
             <div className="hook-guide">
-              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثالث: التطبيق ينشئ برومبت الفيديو')}</div>
+              <div className="hook-guide-h"><Icon name="info" size={17} />{tr('المسار الثاني: التطبيق ينشئ برومبت الفيديو')}</div>
               <p>{tr('يرسل التطبيق خطتك وملف الدرس وبرومبتك الأصلي عبر سلسلة التوليد الحالية، ثم يعرض برومبت فيديو جاهزاً. لا يفتح Gemini أو ChatGPT.')}</p>
-              <p className="muted tiny">{tr('إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول أو الثاني.')}</p>
+              <p className="muted tiny">{tr('إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول.')}</p>
               <div className="pp-actions">
                 <Button variant="primary" icon="sparkles" disabled={videoBusy} onClick={createVideoPrompt}>{videoBusy ? tr('جارٍ إنشاء برومبت الفيديو…') : tr('إنشاء برومبت للفيديو')}</Button>
               </div>

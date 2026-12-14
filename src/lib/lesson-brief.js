@@ -69,6 +69,6 @@ export function lessonBrief({ form, plan, videoPrompt, lang } = {}) {
 }
 
 /** برومبت النشاط الكامل: تعليمات المعلم الثابتة + هدف عام + ملخص الدرس التلقائي + خط سير النشاط. */
-export function buildActivityPrompt({ form, plan, videoPrompt, lang } = {}) {
-  return [ACTIVITY_PROMPT_AR, ACTIVITY_GOAL_HEAD_AR, lessonBrief({ form, plan, videoPrompt, lang }), ACTIVITY_WORKFLOW_AR].join('\n\n');
+export function buildActivityPrompt({ form, plan, videoPrompt, lang, guard = [] } = {}) {
+  return [...guard, ACTIVITY_PROMPT_AR, ACTIVITY_GOAL_HEAD_AR, lessonBrief({ form, plan, videoPrompt, lang }), ACTIVITY_WORKFLOW_AR].join('\n\n');
 }
