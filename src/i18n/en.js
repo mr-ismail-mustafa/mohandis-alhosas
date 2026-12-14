@@ -278,7 +278,7 @@ const EN = {
   "٣ المحفزات": "3 Triggers",
   "٤ فيديو الانتباه": "4 Attention video",
   "الرسالة أدناه تجمع الثلاثة معاً، فلا تحتاج تجهيز شيء بنفسك.": "The message below brings all three together, so you do not prepare anything yourself.",
-  "انسخ الرسالة، والصقها في Gemini أو ChatGPT، وأرفق معها صور صفحات الكتاب أو PDF.": "Copy the message, paste it into Gemini or ChatGPT, and attach the book page photos or PDF with it.",
+  
   "سيخرج لك أمر فيديو واحد جاهز (FINAL GOOGLE FLOW PROMPT).": "You get one ready video prompt (FINAL GOOGLE FLOW PROMPT).",
   "الصقه في الخانة الثانية هنا، ثم افتح Google Vids أو Flow والصقه هناك.": "Paste it into the second box here, then open Google Vids or Flow and paste it there.",
   "البرنامج لا ينشئ الفيديو ولا يتصل بأي نموذج: هو يجهّز النص وأنت تنسخه.": "The app does not create the video and calls no model: it prepares the text and you copy it.",
@@ -294,7 +294,7 @@ const EN = {
   "نص الرسالة الجاهزة": "Ready message text",
   "بعد ما يرجع لك الأمر": "After the prompt comes back",
   "الصق أمر الفيديو هنا لتنسخه بضغطة وتفتح Google Vids أو Flow": "Paste the video prompt here to copy it in one tap and open Google Vids or Flow",
-  "الصق هنا أمر الفيديو الذي أعطاك إياه Gemini أو ChatGPT…": "Paste the video prompt Gemini or ChatGPT gave you here…",
+  
   "أمر الفيديو": "Video prompt",
   "تم نسخ أمر الفيديو": "Video prompt copied",
   "نسخ أمر الفيديو": "Copy the video prompt",
@@ -318,16 +318,16 @@ const EN = {
   "لقطة من الفيديو (اختياري)": "A frame from the video (optional)",
   "صورة من الفيديو تجعل النشاط بنفس الشخصية والألوان": "A frame from the video keeps the same character and colours in the activity",
   "إرفاق صورة": "Attach an image", "تعذر قراءة الصورة": "Could not read the image",
-  "الخطة وملف الدرس والفيديو والبرومبت في نص واحد لـ Gemini أو ChatGPT.": "The plan, the lesson file, the video and the prompt in one text for Gemini or ChatGPT.",
+  
   "إنشاء البرومبت للنشاط": "Generate the activity prompt",
   "يجهّز التطبيق FINAL IMAGE PROMPT لك عبر خدمة التوليد الموجودة.": "The app prepares FINAL IMAGE PROMPT for you through its existing generation service.",
-  "ارفع ملف الدرس والخطة إلى Gemini أو ChatGPT بنفسك.": "Upload the lesson file and the plan to Gemini or ChatGPT yourself.",
+  
   "انسخ برومبت الفيديو وتخطيط الصورة، ثم البرومبت الأصلي وحده.": "Copy the video prompt and the image layout, then the original prompt on its own.",
   "خذ FINAL IMAGE PROMPT الناتج، وأرسله مع كلمة create image لتطلع الصورة.": "Take the FINAL IMAGE PROMPT you get and send it with create image to produce the picture.",
   "تخطيط الصورة المطلوب": "Required image layout",
   "أضفه بعد البرومبت في نفس الرسالة": "Add it after the prompt in the same message",
   "تم نسخ التخطيط": "Layout copied", "نسخ التخطيط": "Copy the layout",
-  "في ChatGPT أو Gemini اكتب مع الرسالة: create image": "In ChatGPT or Gemini, write with the message: create image",
+  
   "البرنامج لا ينشئ الصورة ولا يتصل بأي نموذج في هذا المسار: هو يجهّز النص وأنت تنسخه.": "The app does not create the image and calls no model on this path: it prepares the text and you copy it.",
   "برومبتك كامل + خطة الدرس + ملف الدرس + برومبت الفيديو + تخطيط الصورة": "Your full prompt + the lesson plan + the lesson file + the video prompt + the image layout",
   "تم نسخ create image": "create image copied", "نسخ create image": "Copy create image",
