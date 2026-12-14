@@ -311,6 +311,14 @@ body.modal-open { overflow: hidden; }
 .sample figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.6; }
 .sample figcaption b { font-size: 13.5px; }
 @media (max-width: 560px) { .sample-frame { max-width: none; } }
+.sample-block { display: flex; flex-direction: column; gap: 8px; }
+.sample-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sample-head b { font-size: 13.5px; }
+.sample-head small { font-size: 12px; }
+.sample-strip { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.sample-strip .sample-frame { max-width: none; }
+.sample-strip .sample figcaption b { font-size: 12.5px; }
+@media (min-width: 900px) { .sample-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sample-clips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sample-clip { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid var(--glass-border); background: #0d1a2e; }
 

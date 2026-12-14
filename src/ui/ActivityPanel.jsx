@@ -153,12 +153,30 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
           <span className="now">{tr('٥ النشاط التابع')}</span>
         </div>
 
-        <Sample
-          src="/activity-sample.jpg"
-          alt={tr('شكل النشاط التابع للفيديو')}
-          label={tr('شكل النشاط (نموذج)')}
-          note={tr('نموذج لما ستُنتجه الصورة: شريط عنوان، سؤال الفيديو، المشهد، بطاقات الاختيار، وخطوات مرقّمة. ليس نشاطاً لدرسك.')}
-        />
+        <div className="sample-block">
+          <div className="sample-head">
+            <b>{tr('ثلاثة نماذج: لغتي ورياضيات')}</b>
+            <small className="muted">{tr('اضغط أي نموذج لفتحه بالحجم الكامل')}</small>
+          </div>
+          <div className="sample-strip">
+            <Sample
+              src="/activity-sample.jpg"
+              alt={tr('نموذج نشاط لغتي: كلمة ورأي')}
+              label={tr('مثال لغتي: كلمة ورأي')}
+            />
+            <Sample
+              src="/activity-sample-math-opinion.jpg"
+              alt={tr('نموذج نشاط رياضيات: اختيار موقف')}
+              label={tr('مثال رياضيات: اختيار موقف')}
+            />
+            <Sample
+              src="/activity-sample-math-challenge.jpg"
+              alt={tr('نموذج نشاط رياضيات: تحدي الحل')}
+              label={tr('مثال رياضيات: تحدي الحل')}
+            />
+          </div>
+          <small className="muted tiny">{tr('نماذج لما ستُنتجه الصورة: شريط عنوان، سؤال الفيديو، المشهد، بطاقات الاختيار، وخطوات مرقّمة. ليست أنشطة لدرسك.')}</small>
+        </div>
 
         <div className="hook-box">
           <div className="hook-prompt-h">

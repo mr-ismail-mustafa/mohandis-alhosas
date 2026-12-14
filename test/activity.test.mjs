@@ -150,12 +150,16 @@ test('the activity step offers the same two paths and copies what each one needs
 });
 
 test('the activity step shows the teacher reference as a labelled sample', () => {
-  assert.match(panel, /activity-sample\.jpg/);
-  assert.match(panel, /شكل النشاط/);
+  for (const f of ['activity-sample.jpg', 'activity-sample-math-opinion.jpg', 'activity-sample-math-challenge.jpg']) {
+    assert.match(panel, new RegExp(f.replace(/\./g, '\\.')), 'panel is missing ' + f);
+    assert.ok(fs.existsSync('public/' + f), 'missing file ' + f);
+    const bytes = fs.statSync('public/' + f).size;
+    assert.ok(bytes > 40000 && bytes < 200000, 'sample must stay light on a phone: ' + f + ' = ' + bytes);
+  }
+  assert.match(panel, /ثلاثة نماذج/);
+  assert.match(panel, /مثال لغتي/);
+  assert.match(panel, /مثال رياضيات/);
   assert.match(hookPanel, /شكل الفيديو/);
-  assert.ok(fs.existsSync('public/activity-sample.jpg'));
-  const bytes = fs.statSync('public/activity-sample.jpg').size;
-  assert.ok(bytes > 40000 && bytes < 200000, 'sample must stay light on a phone: ' + bytes);
 });
 
 test('the rail holds the video icon and the activity entry right under it', () => {
