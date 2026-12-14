@@ -319,7 +319,10 @@ body.modal-open { overflow: hidden; }
 .sample-strip .sample-frame { max-width: none; }
 .sample-strip .sample figcaption b { font-size: 12.5px; }
 @media (min-width: 900px) { .sample-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sample-clips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sample-clips { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.sample-clip-cell { display: flex; flex-direction: column; gap: 4px; }
+.sample-clip-label { font-size: 11.5px; color: var(--muted); }
+@media (min-width: 720px) { .sample-clips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sample-clip { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid var(--glass-border); background: #0d1a2e; }
 
 .sample-clip::-webkit-media-controls, .sample-clip::-webkit-media-controls-enclosure,

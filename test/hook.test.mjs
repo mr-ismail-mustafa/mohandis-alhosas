@@ -99,3 +99,22 @@ test('fallback keeps attachment-by-filename guidance, without depending on extra
   assert.ok(!message.includes('قراءة التمارين من ملف الدرس'));
   assert.ok(!message.includes('أكمل: ٤ + [ ] = ٧'));
 });
+
+test('the video step carries three sample clips: one Arabic, two maths', async () => {
+  const fs2 = fs;
+  const { CLIPS } = await import('../src/ui/VideoSamples.jsx').catch(() => ({ CLIPS: null }));
+  const src = fs2.readFileSync('src/ui/VideoSamples.jsx', 'utf8');
+  assert.match(src, /video-sample-arabic\.mp4/);
+  assert.match(src, /video-sample-math-1\.mp4/);
+  assert.match(src, /video-sample-math-2\.mp4/);
+  assert.doesNotMatch(src, /video-sample-1\.mp4/, 'the young-boy clip must be gone');
+  assert.ok(!fs2.existsSync('public/video-sample-1.mp4'), 'young-boy clip file must be deleted');
+  for (const f of ['video-sample-arabic.mp4', 'video-sample-math-1.mp4', 'video-sample-math-2.mp4']) {
+    assert.ok(fs2.existsSync('public/' + f), 'missing ' + f);
+    const bytes = fs2.statSync('public/' + f).size;
+    assert.ok(bytes > 100000 && bytes < 900000, 'clip must stay light on a phone: ' + f + ' = ' + bytes);
+    const poster = 'public/' + f.replace(/\.mp4$/, '.jpg');
+    assert.ok(fs2.existsSync(poster), 'missing poster ' + poster);
+    assert.ok(fs2.statSync(poster).size < 90000, 'poster too heavy: ' + poster);
+  }
+});
