@@ -76,6 +76,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
 
   useEffect(() => {
     getModels().then((r) => {
+      if (!r || r.ok === false) { setAi('down'); return; }
       const list = (r.models || []).map((m) => (typeof m === 'string' ? { id: m, label: m } : { id: m.id, label: m.label || m.id }));
       setModels(list);
       setModel((cur) => (list.some((m) => m.id === cur) ? cur : r.default || list[0]?.id || ''));
@@ -207,20 +208,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
         } catch (e) { if (e && e.name === 'AbortError') return; /* منع أمني أو متصفح لا يدعم: ننزل الملف عادياً */ }
       }
       if (!done) viaDownload();
-      toast('تم حفظ المشروع في ملف');
-    } catch (e) { if (e && e.name === 'AbortError') return; toast('تعذر حفظ الملف', true); }
+      toast(tr('تم حفظ المشروع في ملف'));
+    } catch (e) { if (e && e.name === 'AbortError') return; toast(tr('تعذر حفظ الملف'), true); }
   };
   const openProject = async (e) => {
     const file = e.target.files && e.target.files[0]; e.target.value = '';
     if (!file) return;
-    if (file.size > MAX_FILE_BYTES) return toast(PROJECT_ERR.too_big, true);
-    let text; try { text = await file.text(); } catch { return toast('تعذر قراءة الملف', true); }
+    if (file.size > MAX_FILE_BYTES) return toast(tr(PROJECT_ERR.too_big), true);
+    let text; try { text = await file.text(); } catch { return toast(tr('تعذر قراءة الملف'), true); }
     const r = parseProject(text);
-    if (!r.ok) return toast(PROJECT_ERR[r.error] || PROJECT_ERR.not_project, true);
+    if (!r.ok) return toast(tr(PROJECT_ERR[r.error] || PROJECT_ERR.not_project), true);
     const p = r.project;
     setAttn(p.attn); setBaseMode(p.mode); setPhases(normPhases(p.phases)); setPhaseModes(p.phaseModes || {}); setF(p.form); setFiles([]);
     if (p.plan) show(p.plan); else setView('form');
-    toast('تم فتح المشروع');
+    toast(tr('تم فتح المشروع'));
   };
   const onDur = (e) => setF((s) => ({ ...s, duration: toAr(fromAr(e.target.value)).replace(/[^0-9٠-٩]/g, '') }));
   const onDurBlur = () => setF((s) => { let n = parseInt(fromAr(s.duration), 10); if (!n || n < 20) n = 45; if (n > 120) n = 120; return { ...s, duration: toAr(n) }; });
@@ -336,7 +337,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                 <Button size="sm" icon={editingPlan ? 'check' : 'pen'} onClick={() => { if (editingPlan) { setEditingPlan(false); saveHist(plan); } else setEditingPlan(true); }}>{tr(editingPlan ? 'حفظ التعديل' : 'تعديل الخطة')}</Button>
               </div>
               {used.length > 0 && <div className="chips used no-print">{used.map((t) => <span key={t.id} className="chip on static"><Icon name={t.icon} size={15} />{tr(t.name)}</span>)}</div>}
-              {editingPlan ? <Textarea className="textarea plan-edit" value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={tr('نص الخطة للتعديل')} /> : <div id="planOut" className="plan-body" dangerouslySetInnerHTML={{ __html: html }} />}
+              {editingPlan ? <Textarea className="textarea plan-edit" dir="auto" value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={tr('نص الخطة للتعديل')} /> : <div id="planOut" className="plan-body" dir="auto" dangerouslySetInnerHTML={{ __html: html }} />}
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>

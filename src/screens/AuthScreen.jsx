@@ -21,6 +21,7 @@ export const REG_ERR = {
   rate_limited: 'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً',
 };
 const OFFLINE = 'تحتاج اتصالاً بالإنترنت';
+const off = () => tr(OFFLINE);
 
 export default function AuthScreen() {
   useLang();
@@ -53,8 +54,8 @@ export default function AuthScreen() {
       const key = r.error || r.reason;
       if (key === 'pending') setMode('pending');
       else if (key === 'invalid_credentials' && ++fails.current.n >= 5) { fails.current = { n: 0, until: Date.now() + 30000 }; fail(tr('محاولات كثيرة، انتظر ٣٠ ثانية')); }
-      else fail(LOGIN_ERR[key] || tr('تعذر الدخول، حاول مرة أخرى'));
-    } catch { fail(OFFLINE); }
+      else fail(tr(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى'));
+    } catch { fail(off()); }
     setBusy(false);
   };
   const doRegister = async () => {
@@ -66,9 +67,9 @@ export default function AuthScreen() {
       const r = await auth({ action: 'register', name: name.trim(), school: schoolName, stage, section, email: email.trim(), password: pw });
       if (r.ok) { setMode('pending'); setPw(''); setPw2(''); return; }
       if (r.error === 'invalid_input' && r.field) { setFErr({ [serverField(r.field)]: REQUIRED }); return; }
-      if (r.error === 'email_exists' || r.error === 'weak_password') { setFErr({ [r.error === 'email_exists' ? 'email' : 'pw']: REG_ERR[r.error] }); return; }
-      fail(REG_ERR[r.error] || tr('تعذر التسجيل، حاول مرة أخرى'));
-    } catch { fail(OFFLINE); }
+      if (r.error === 'email_exists' || r.error === 'weak_password') { setFErr({ [r.error === 'email_exists' ? 'email' : 'pw']: tr(REG_ERR[r.error]) }); return; }
+      fail(tr(REG_ERR[r.error] || 'تعذر التسجيل، حاول مرة أخرى'));
+    } catch { fail(off()); }
     setBusy(false);
   };
   const doForgot = async () => {
@@ -78,7 +79,7 @@ export default function AuthScreen() {
       const r = await auth({ action: 'forgot', email: email.trim() });
       if (r.ok) { try { localStorage.setItem('rst:' + email.trim().toLowerCase(), r.token || ''); } catch { /* ignore */ } setInfo(tr('وصل طلبك للمسؤول. بعد موافقته ارجع هنا واضغط «تحقق من موافقة المسؤول» لتختار كلمة مرورك.')); setBusy(false); return; }
       fail(r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : tr('تعذر إرسال الطلب، حاول مرة أخرى'));
-    } catch { fail(OFFLINE); }
+    } catch { fail(off()); }
     setBusy(false);
   };
   const tokenOf = (em) => { try { return localStorage.getItem('rst:' + em) || ''; } catch { return ''; } };
@@ -92,7 +93,7 @@ export default function AuthScreen() {
       else if (r.state === 'approved') { setInfo(''); setPw(''); setPw2(''); setMode('reset'); }
       else if (r.state === 'pending') setInfo(tr('طلبك ما زال بانتظار موافقة المسؤول. جرّب بعد قليل.'));
       else fail(tr('لا يوجد طلب فعّال أو انتهت صلاحيته. أرسل طلباً جديداً.'));
-    } catch { fail(OFFLINE); }
+    } catch { fail(off()); }
     setBusy(false);
   };
   const doReset = async () => {
@@ -103,7 +104,7 @@ export default function AuthScreen() {
       const r = await auth({ action: 'completeReset', email: em, token: tokenOf(em), newPassword: pw });
       if (r.ok) { try { localStorage.removeItem('rst:' + em); } catch { /* ignore */ } setPw(''); setPw2(''); setMode('login'); setInfo(tr('تم حفظ كلمة المرور الجديدة. سجّل الدخول بها.')); setBusy(false); return; }
       fail(r.error === 'weak_password' ? REG_ERR.weak_password : r.error === 'not_approved' ? tr('انتهت صلاحية الموافقة. أرسل طلباً جديداً.') : r.error === 'rate_limited' ? LOGIN_ERR.rate_limited : tr('تعذر الحفظ، حاول مرة أخرى'));
-    } catch { fail(OFFLINE); }
+    } catch { fail(off()); }
     setBusy(false);
   };
   const go = (m) => { setErr(''); setFErr({}); setInfo(''); setMode(m); };

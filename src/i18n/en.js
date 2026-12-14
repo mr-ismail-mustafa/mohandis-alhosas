@@ -350,5 +350,14 @@ const EN = {
   "نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج": "Your text verbatim, preceded by the language and numerals lock and the output rules",  "المسار الثاني: التطبيق ينشئ برومبت الصورة": "Path two: the app generates the image prompt",
   "المسار الثاني: التطبيق ينشئ برومبت الفيديو": "Path two: the app generates the video prompt",
   "إذا تعذرت الخدمة أو وصلت حدها، استخدم المسار الأول.": "If the service is unavailable or at its limit, use path one.",
+  'البريد أو كلمة المرور غير صحيحة': 'Wrong email or password',
+  'حسابك بانتظار موافقة المسؤول': 'Your account is waiting for the admin to approve it',
+  'تم رفض طلب التسجيل. يمكنك التسجيل من جديد.': 'Your sign-up request was rejected. You can register again.',
+  'أوقف المسؤول حسابك، راجعه': 'The admin suspended your account. Please contact them.',
+  'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً': 'Too many attempts. Wait a moment and try again.',
+  'تحقق من الاسم والبريد وكلمة المرور': 'Check the name, email and password',
+  'كلمة المرور ضعيفة: استخدم ٨ خانات فأكثر تجمع أحرفاً لاتينية وأرقاماً': 'Weak password: use 8 or more characters mixing Latin letters and numbers',
+  'هذا البريد مسجل مسبقاً، سجّل دخولك': 'This email is already registered. Please log in.',
+  'تحتاج اتصالاً بالإنترنت': 'You need an internet connection',
 };
 export default EN;

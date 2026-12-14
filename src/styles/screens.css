@@ -12,6 +12,9 @@
 .auth-card { width: min(440px, 100%); padding: 32px 28px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .auth-card form, .auth-card .stack { width: 100%; }
 .auth-theme { position: absolute !important; top: 18px; inset-inline-start: 18px; }
+.auth-theme, .auth-lang { z-index: 3; }
+/* بطاقة التسجيل أطول من الشاشة، فنترك للزرين مساحة أعلاها على الجوال */
+@media (max-width: 1023px) { .auth-page { padding-top: 78px; } }
 
 .planner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
 .planner-out { position: sticky; top: 22px; }
@@ -43,7 +46,11 @@ button.list-row.folder-row:hover { border-color: var(--gold-line); }
 .plan-body td { border: 1px solid var(--row-line); padding: 8px; vertical-align: top; }
 .plan-body ul { padding-inline-start: 20px; margin: 6px 0; }
 .plan-body strong { color: var(--gold-ink); }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; position: sticky; bottom: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; position: sticky; bottom: 0; z-index: 6;
+  padding: 10px; border-radius: 16px; background: var(--bar-bg); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.lang-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang-row b { font-size: 13px; }
 .progress { display: grid; gap: 18px; place-items: center; padding: 30px 0; }
 .lights { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .plight { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--input-bg); color: var(--muted); transition: all 0.4s; }

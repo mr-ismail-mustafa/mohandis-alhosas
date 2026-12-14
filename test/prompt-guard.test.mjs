@@ -58,3 +58,24 @@ test('the video message keeps the teacher prompt last, with the guard before it'
   const plain = buildHookVideoParts({ plan: '## خطة', ...AR_LESSON });
   assert.equal(plain.at(-1).text, HOOK_PROMPT_AR, 'without a guard the part is untouched');
 });
+
+/* بأمره ١٤ ديسمبر ٢٠٢٦: قفل اللغة يخص النص الظاهر والمنطوق فقط، ومتن برومبت Flow يبقى إنجليزي كما كان */
+test('the guard locks on-screen and spoken text, not the Flow prompt body', () => {
+  const video = guardBlocks({ kind: 'video', lang: 'ar' }).join('\n');
+  assert.doesNotMatch(video, /FINAL GOOGLE FLOW PROMPT نفسه بلغة الدرس/, 'the flow prompt body stays as the teacher prompt asks');
+  assert.doesNotMatch(video, /تلغي أي تعليم مضاد/, 'no override clause against his original prompt');
+  assert.match(video, /كل النصوص عربية فصحى/, 'the on-screen and spoken text still follows the lesson');
+  assert.match(video, /أسماء الأقسام المطلوبة/, 'section names stay English');
+  const image = guardBlocks({ kind: 'image', lang: 'ar' }).join('\n');
+  assert.doesNotMatch(image, /FINAL IMAGE PROMPT نفسه بلغة الدرس/);
+  assert.doesNotMatch(guardBlocks({ kind: 'video', lang: 'en' }).join('\n'), /[؀-ۿ]/);
+});
+
+test('the attention section asks for a lesson-language video prompt, not an English one', async () => {
+  const { attentionPrompt } = await import('../src/lib/attention.js');
+  const ar = attentionPrompt('ar', { duration: '٤٥', mode: 'inperson' });
+  assert.match(ar, /مكتوب بلغة الدرس نفسها/);
+  assert.doesNotMatch(ar, /مكتوب بالإنجليزية/);
+  const en = attentionPrompt('en', { duration: '45', mode: 'inperson' });
+  assert.match(en, /in English/);
+});

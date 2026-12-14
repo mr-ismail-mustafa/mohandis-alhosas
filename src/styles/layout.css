@@ -21,8 +21,11 @@
   .sidebar { display: none; }
   .main { gap: 14px; }
   .mobile-logo, .mobile-only { display: block; }
-  .topbar h1 { font-size: 20px; }
-  .topbar p { font-size: 12px; margin-top: 2px; }
+  .topbar { flex-wrap: nowrap; gap: 10px; align-items: flex-start; }
+  .topbar h1 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar p { font-size: 12px; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .topbar .mobile-logo { flex: none; }
+  .top-actions { flex: none; gap: 6px; }
   .top-actions .pill { display: none; }
   .tabbar { display: flex; position: fixed; z-index: 50; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; right: 14px; height: var(--bar-h); align-items: center; justify-content: space-around; padding: 0 6px; background: var(--bar-bg); border-radius: 26px; }
   .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); min-width: 0; flex: 1 1 0; padding: 0 2px; white-space: nowrap; }

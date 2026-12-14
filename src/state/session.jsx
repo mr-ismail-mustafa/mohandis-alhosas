@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { auth } from '../lib/api.js';
+import { tr } from '../lib/i18n-core.js';
 
 const KEY = 'sab3a_auth';
 export const loadSession = () => {
@@ -23,7 +24,7 @@ export function SessionProvider({ children }) {
     clearSession(); setSession(null); setNotice(msg);
     if (s) { try { await auth({ action: 'logout', token: s.token }); } catch {} }
   }, []);
-  const expired = useCallback(() => logout('انتهت جلستك، سجّل دخولك من جديد'), [logout]);
+  const expired = useCallback(() => logout(tr('انتهت جلستك، سجّل دخولك من جديد')), [logout]);
 
   useEffect(() => {
     const s = loadSession();
@@ -31,7 +32,9 @@ export function SessionProvider({ children }) {
     auth({ action: 'me', token: s.token })
       .then((r) => {
         if (r.ok) { const n = { ...s, role: r.role, name: r.name, email: r.email || s.email }; saveSession(n); setSession(n); }
-        else clearSession();
+        /* خطأ من الخادم (٥٠٠ أو رد غير مفهوم) لا يعني انتهاء الجلسة: نبقيه حتى لا يُطرد المعلم من شاشته */
+        else if (r.error === 'unauthorized') clearSession();
+        else setSession(s);
       })
       .catch(() => setSession(s)) // offline: keep the stored session
       .finally(() => setChecking(false));

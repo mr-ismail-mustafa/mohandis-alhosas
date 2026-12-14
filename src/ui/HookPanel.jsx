@@ -116,6 +116,16 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
           note={tr('مقطعان من فيديو الانتباه: ٨ ثوانٍ تنتهي بسؤال بلا إجابة. النماذج من فيديوهات تجريبية وليست فيديو درسك.')}
         />
 
+        <div className="lang-row">
+          <b>{tr('لغة المخرَج')}</b>
+          <div className="chips" role="radiogroup" aria-label={tr('لغة المخرَج')}>
+            {[['ar', 'العربية'], ['en', 'الإنجليزية']].map(([id, label]) => (
+              <button key={id} type="button" role="radio" aria-checked={lang === id} className={'chip' + (lang === id ? ' on' : '')} onClick={() => setLang(id)}>{tr(label)}</button>
+            ))}
+          </div>
+          <small className="muted tiny">{lang === detected ? tr('من ملف الدرس') : tr('تغيير يدوي')}</small>
+        </div>
+
         <div className="hook-choice" role="group" aria-label={tr('اختر طريقة الإرسال')}>
           <button type="button" className={`hook-choice-card${path === 'separate' ? ' selected' : ''}`} aria-pressed={path === 'separate'} onClick={() => setPath('separate')}>
             <span className="hook-choice-num">١</span><span><b>{tr('ملفات وبرومبت منفصل')}</b><small>{tr('ارفع ملف الدرس والخطة في Gemini، ثم أرسل البرومبت الأصلي وحده.')}</small></span>

@@ -8,10 +8,9 @@ import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 
-const fmt = (t) => { try { return toAr(new Date(t).toLocaleString('ar-SA')); } catch { return t; } };
-
 export default function TeachersScreen() {
-  useLang();
+  const { lang } = useLang();
+  const fmt = (t) => { try { return lang === 'en' ? new Date(t).toLocaleString('en-GB') : toAr(new Date(t).toLocaleString('ar-SA')); } catch { return t; } };
   const { session, expired } = useSession();
   const token = session.token;
   const toast = useToast();

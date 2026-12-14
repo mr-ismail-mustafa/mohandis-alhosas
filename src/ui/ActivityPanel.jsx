@@ -169,8 +169,8 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
             <b>{tr('ملخص الدرس الذي يُضاف تلقائياً')}</b>
             <small className="muted">{tr('يُقرأ من درسك وخطتك وبرومبت الفيديو، ويتغيّر مع كل درس')}</small>
           </div>
-          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-            <b style={{ fontSize: 13 }}>{tr('لغة المخرَج')}</b>
+          <div className="lang-row">
+            <b>{tr('لغة المخرَج')}</b>
             <div className="chips" role="radiogroup" aria-label={tr('لغة المخرَج')}>
               {[['ar', 'العربية'], ['en', 'الإنجليزية']].map(([id, label]) => (
                 <button key={id} type="button" role="radio" aria-checked={lang === id} className={'chip' + (lang === id ? ' on' : '')} onClick={() => setLang(id)}>{tr(label)}</button>
