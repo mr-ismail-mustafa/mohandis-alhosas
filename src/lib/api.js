@@ -16,7 +16,8 @@ export const health = () => fetch(`${API_BASE}/api/health`).then((r) => r.json()
 // ---- Server-side generation (assumed contract, adjust here only if the backend differs) ----
 // GET  /api/models   -> {ok, models:[{id,label?}|string], default?}
 // POST /api/generate {code, model, parts:[{text}|{inlineData:{mimeType,data}}]} -> {ok, text, model, fellBack?} | {ok:false, error}
-export const getModels = () => fetch(`${API_BASE}/api/models`).then((r) => r.json());
+/* الرمز يُمرَّر للمسؤول وحده ليعرف أرقام الحصة اليومية؛ بدونه تعود القائمة بلا أرقام */
+export const getModels = (token) => fetch(`${API_BASE}/api/models` + (token ? `?token=${encodeURIComponent(token)}` : '')).then((r) => r.json());
 export async function generateRemote({ token, model, parts }) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 60000);

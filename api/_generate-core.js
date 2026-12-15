@@ -15,6 +15,7 @@
  * instance) so a congested provider costs one fast attempt, not a long hang.
  */
 const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview', 'gemini-4-hydrogen'];
+const quota = require('./_quota');
 const PER_ATTEMPT_MS = 20000;
 const DEADLINE_MS = 45000; // stop starting new attempts before Vercel's 60s cap
 const BREAKER_MS = 60000;
@@ -114,7 +115,12 @@ async function callGemini(fetchImpl, key, model, parts) {
       body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.75, maxOutputTokens: 8192 } }),
       signal: ctrl.signal,
     });
-    if (!r.ok) { const e = new Error('http_' + r.status); e.status = r.status; throw e; }
+    if (!r.ok) {
+      /* جسم الخطأ يقول هل السبب حصة يومية (PerDay) أم حد معدل لحظي */
+      let body = '';
+      try { body = String(await r.text()); } catch (e2) { body = ''; }
+      const e = new Error('http_' + r.status); e.status = r.status; e.perDay = /PerDay/i.test(body); throw e;
+    }
     const j = await r.json();
     const text = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     const out = text.map(p => p.text || '').join('');
@@ -173,6 +179,22 @@ async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
     }
   }
 
+  /* النماذج المنتهية اليوم تبقى في السلسلة لكن في آخرها: لا نمنع المعلم من خطة أبداً */
+  try {
+    const gem = chain.find(p => p.def.kind === 'gemini');
+    const projects = gem && gem.keys ? gem.keys.length : 1;
+    const snap = await quota.snapshot(store, models(), projects);
+    const spent = quota.exhaustedSet(snap);
+    if (spent.size) {
+      for (const p of chain) {
+        if (p.def.kind !== 'gemini') continue;
+        const free = p.models.filter(m => !spent.has(m));
+        const used = p.models.filter(m => spent.has(m));
+        if (free.length) p.models = [...free, ...used];
+      }
+    }
+  } catch (e) { /* تعذّر قراءة الحصة: نكمل بالسلسلة كما هي */ }
+
   const t0 = Date.now();
   const counts = {};
   let served = null;
@@ -200,6 +222,7 @@ async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
             ? await callGemini(fetchImpl, keyList[ki], m, d.parts)
             : await callOpenAI(fetchImpl, p.def.base, keyList[ki], m, d.parts);
           breakerOk(p.id);
+          await quota.recordSuccess(store, m);
           const note = 'توليد خطة بالذكاء الاصطناعي — ' + p.id + ':' + m + kTag + ' — ' + (Date.now() - a1) + 'ms'
             + (attempts ? ' — نجح بعد ' + attempts + ' محاولة فاشلة (تحويل تلقائي)' : '');
           await store.addLog(name, '', note);
@@ -214,6 +237,7 @@ async function handle(store, fetchImpl, geminiKey, d, resolveAuth) {
           try {
             await store.addLog(name, '', 'فشلت محاولة توليد — ' + p.id + ':' + m + kTag + ' — ' + fi.why + ' — ' + (Date.now() - a1) + 'ms — جهة الفشل: ' + fi.side);
           } catch (e2) { /* فشل السجل لا يوقف السلسلة */ }
+          if (e.perDay) await quota.markExhausted(store, m);
           keyFailedOnce = true;
           /* أي فشل نجرّب معه المفتاح التالي (مفتاح غير صالح يعطي 400 أيضاً) */
         }

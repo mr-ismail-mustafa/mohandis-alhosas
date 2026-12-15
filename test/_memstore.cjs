@@ -1,5 +1,5 @@
 function memStore() {
-  const conf = {}, codes = [], logs = [], users = [], sessions = [];
+  const conf = {}, codes = [], logs = [], users = [], sessions = [], usage = {};
   return {
     async getConf(k) { return conf[k] || ''; },
     async setConf(k, v) { conf[k] = String(v); },
@@ -21,7 +21,10 @@ function memStore() {
     async deleteSession(tokenHash) { const i = sessions.findIndex(s => s.tokenHash === tokenHash); if (i >= 0) sessions.splice(i, 1); },
     async deleteUserSessions(email) { for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i].email === email) sessions.splice(i, 1); },
     async deleteTeacherSessions() { for (let i = sessions.length - 1; i >= 0; i--) if (sessions[i].role === 'teacher') sessions.splice(i, 1); },
-    _logs: logs, _users: users, _sessions: sessions
+    async bumpUsage(day, model, n) { const k = day + '|' + model; const r = usage[k] || (usage[k] = { day, model, ok: 0, exhausted: false }); r.ok += Number(n) || 1; },
+    async markModelExhausted(day, model) { const k = day + '|' + model; const r = usage[k] || (usage[k] = { day, model, ok: 0, exhausted: false }); r.exhausted = true; },
+    async readUsage(day) { return Object.values(usage).filter((r) => r.day === day).map((r) => ({ model: r.model, ok: r.ok, exhausted: r.exhausted })); },
+    _logs: logs, _users: users, _sessions: sessions, _usage: usage
   };
 }
 module.exports = memStore;

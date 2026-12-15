@@ -4,6 +4,7 @@ import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, renderPdfPages, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
+import { optionLabel, optionDisabled, anyExhausted, firstAvailable, quotaCompact, shortLabel } from '../lib/model-quota.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
 import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Empty } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -40,7 +41,7 @@ const looksComplete = (t) => ((String(t || '').match(/^## /gm) || []).length >= 
 
 export default function PlannerScreen({ loadedPlan, onView }) {
   const { lang } = useLang();
-  const { session, expired } = useSession();
+  const { session, expired, isAdmin } = useSession();
   const toast = useToast();
   const [models, setModels] = useState([]);
   const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
@@ -82,13 +83,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   useEffect(() => {
-    getModels().then((r) => {
+    getModels(session?.token).then((r) => {
       if (!r || r.ok === false) { setAi('down'); return; }
-      const list = (r.models || []).map((m) => (typeof m === 'string' ? { id: m, label: m } : { id: m.id, label: m.label || m.id }));
+      const list = (r.models || []).map((m) => (typeof m === 'string'
+        ? { id: m, label: m, exhausted: false }
+        : { id: m.id, label: m.label || m.id, exhausted: m.exhausted === true, used: m.used, limit: m.limit, remaining: m.remaining }));
       setModels(list);
-      setModel((cur) => (list.some((m) => m.id === cur) ? cur : r.default || list[0]?.id || ''));
+      /* المختار المحفوظ يبقى ما دام متاحاً؛ وإن انتهى ننتقل لأول نموذج متاح */
+      setModel((cur) => {
+        const next = firstAvailable(list, cur) || r.default || '';
+        try { if (next) localStorage.setItem('sab3a_model', next); } catch { /* ignore */ }
+        return next;
+      });
     }).catch(() => setAi('down'));
-  }, []);
+  }, [session?.token]);
   useEffect(() => {
     if (!loadedPlan) return;
     if (loadedPlan.form) {
@@ -324,7 +332,27 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="attn-knob" aria-hidden="true" />
             <span className="attn-tx"><b>{tr('هندسة الانتباه (منهجية المحاضرة)')}</b><small>{tr('تضيف للخطة: خريطة الانتباه، فلاتر المحفزات، توقيت الفيديو والسؤال المرساة، دورات الانتباه، اللعبة متعددة المراحل، والكشف النهائي. أوقفها لتحصل على الخطة المعتادة كما كانت.')}</small></span>
           </button>
-          {models.length > 0 && <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}><Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>}
+          {models.length > 0 && (
+            <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}>
+              <Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>
+                {models.map((m) => <option key={m.id} value={m.id} disabled={optionDisabled(m)}>{optionLabel(m, { isAdmin, lang })}</option>)}
+              </Select>
+              {isAdmin && (
+                <>
+                  <div className="quota-list" aria-label={tr('الحصة اليومية لكل نموذج')}>
+                    {models.map((m) => (
+                      <span key={m.id} className={'quota-item' + (m.exhausted ? ' spent' : '')}>
+                        <span className="quota-name">{shortLabel(m)}</span>
+                        <b>{m.exhausted ? tr('منتهٍ') : quotaCompact(m, lang)}</b>
+                      </span>
+                    ))}
+                  </div>
+                  <small className="muted tiny">{tr('المتبقي من الحصة اليومية المجانية لكل نموذج، وتُصفَّر ١١:٠٠ صباحاً بتوقيتك.')}</small>
+                </>
+              )}
+              {!isAdmin && anyExhausted(models) && <small className="muted tiny">{tr('النماذج الباهتة وصلت حدّها اليوم، اختر غيرها.')}</small>}
+            </Field>
+          )}
           <div className="gen-actions">
           <Button variant={ai === 'down' ? 'lg' : 'primary lg'} icon="sparkles" disabled={busy} onClick={go}>{busy ? (ai === 'retry' ? tr('نعيد المحاولة…') : tr(PROG_TXT[tick % PROG_TXT.length]) + '…') : tr('ولّد الخطة الكاملة')}</Button>
           <Button variant={'lg prompt-btn' + (ai === 'down' ? ' ai-glow primary' : '')} icon="prompt" onClick={openPrompt}>{tr('برومبت جاهز')}</Button>

@@ -65,3 +65,19 @@
 .pw-wrap .input { width: 100%; padding-left: 50px; }
 .pw-eye { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; color: var(--muted); border-radius: 10px; }
 .pw-eye:hover, .pw-eye:focus-visible { color: var(--gold-ink); }
+
+/* الحصة اليومية لكل نموذج — تظهر للمسؤول وحده (طلبه ١٥ ديسمبر ٢٠٢٦) */
+.quota-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+.quota-item {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--input-border); background: var(--glass);
+  font-size: 12.5px; line-height: 1.6; color: var(--muted);
+}
+.quota-item .quota-name { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.quota-item b { white-space: nowrap; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.quota-item.spent { border-color: var(--gold-line); background: var(--gold-soft); }
+.quota-item.spent b { color: var(--gold-strong); }
+@media (max-width: 480px) {
+  .quota-item { font-size: 12px; padding: 3px 9px; gap: 6px; }
+}

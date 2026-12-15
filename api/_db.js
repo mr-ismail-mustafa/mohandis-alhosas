@@ -18,6 +18,8 @@ async function client() {
     await d0.collection('users').createIndex({ email: 1 }, { unique: true });
     await d0.collection('sessions').createIndex({ tokenHash: 1 }, { unique: true });
     await d0.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    /* عدّاد الحصة اليومية لكل نموذج: وثيقة واحدة لكل نموذج في اليوم، وتُحذف وحدها بعد ٩٠ يوماً */
+    await d0.collection('usage').createIndex({ at: 1 }, { expireAfterSeconds: 90 * 24 * 3600 });
   }
   return cached;
 }
@@ -114,6 +116,27 @@ async function getStore() {
     },
     async deleteTeacherSessions() {
       await db.collection('sessions').deleteMany({ role: 'teacher' });
+    },
+    /* ==== الحصة اليومية لكل نموذج (انظر api/_quota.js) ==== */
+    async bumpUsage(day, model, n) {
+      const id = String(day) + '|' + String(model);
+      await db.collection('usage').updateOne(
+        { _id: id },
+        { $inc: { ok: Number(n) || 1 }, $setOnInsert: { at: new Date(), day: String(day), model: String(model) } },
+        { upsert: true }
+      );
+    },
+    async markModelExhausted(day, model) {
+      const id = String(day) + '|' + String(model);
+      await db.collection('usage').updateOne(
+        { _id: id },
+        { $set: { exhaustedAt: new Date() }, $setOnInsert: { at: new Date(), day: String(day), model: String(model), ok: 0 } },
+        { upsert: true }
+      );
+    },
+    async readUsage(day) {
+      const docs = await db.collection('usage').find({ day: String(day) }).toArray();
+      return docs.map((d) => ({ model: String(d.model), ok: Number(d.ok) || 0, exhausted: !!d.exhaustedAt }));
     }
   };
 }

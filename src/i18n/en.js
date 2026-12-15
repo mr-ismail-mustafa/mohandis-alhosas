@@ -396,6 +396,15 @@ const EN = {
   'جاهزة من البرنامج، وتُرفع مع ملف الدرس': 'Ready from the app, uploaded with the lesson file',
   'لم يُرفق ملف، والخطة مبنية على ما أدخلته': 'No file attached; the plan is built on what you entered',
 
+  // model quota (numbers are for the admin only)
+  '{n} من {total}': '{n} of {total}',
+  'متبقٍ {n} من {total}': '{n} of {total} left',
+  'منتهٍ': 'used up',
+  'الحصة اليومية لكل نموذج': 'Daily allowance for each model',
+  'المتبقي من الحصة اليومية المجانية لكل نموذج، وتُصفَّر ١١:٠٠ صباحاً بتوقيتك.': 'What is left of each model\'s free daily allowance; it resets at 11:00 AM your time.',
+  'غير متاح اليوم': 'Not available today',
+  'النماذج الباهتة وصلت حدّها اليوم، اختر غيرها.': 'The faded models are used up for today. Pick another.',
+
   // fullscreen
   'ملء الشاشة': 'Fullscreen', 'إنهاء ملء الشاشة': 'Exit fullscreen',
   'المتصفح لا يدعم ملء الشاشة هنا. استخدم قائمة المتصفح أو أضف الصفحة إلى الشاشة الرئيسية.': 'This browser does not support fullscreen here. Use the browser menu, or add the page to your home screen.',
