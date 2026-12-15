@@ -44,6 +44,21 @@ function makeLimiter() {
       if (m.size > 10000) m.clear();
       return true;
     },
+    /* هل وصل المفتاح حده في هذه النافذة؟ بلا عدّ — يُستخدم قبل التحقق */
+    at(key, max, windowMs) {
+      const r = m.get(key);
+      if (!r) return false;
+      if (Date.now() - r.t > windowMs) { m.delete(key); return false; }
+      return r.n >= max;
+    },
+    /* تسجيل محاولة فاشلة فقط */
+    bump(key) {
+      const now = Date.now();
+      let r = m.get(key);
+      if (!r) { r = { t: now, n: 0 }; m.set(key, r); }
+      r.n++;
+      if (m.size > 10000) m.clear();
+    },
     reset(key) { m.delete(key); }
   };
 }
@@ -131,9 +146,16 @@ async function handle(store, d, ctx) {
 
   if (a === 'login') {
     const email = normEmail(d.email);
-    if (!limiter.hit('login:' + email, 5, 900000) || !limiter.hit('loginip:' + ip, 30, 900000)) return { ok: false, error: 'rate_limited' };
+    /* حدّان في ربع ساعة: خمس محاولات فاشلة لكل بريد، ومئتا محاولة فاشلة لكل عنوان إنترنت.
+       العدّ للمحاولات الفاشلة فقط، فدخول مدرسة كاملة من شبكة واحدة لا يُحجب؛ والدخول الناجح
+       يصفّر عدّاد البريد. المسؤول نفسه يخضع للحدّين. */
+    if (limiter.at('login:' + email, 5, 900000) || limiter.at('loginip:' + ip, 200, 900000)) return { ok: false, error: 'too_many_attempts' };
     const u = await store.findUserByEmail(email);
-    if (!u || !checkPw(d.password || '', u.passwordHash)) return { ok: false, error: 'invalid_credentials' };
+    if (!u || !checkPw(d.password || '', u.passwordHash)) {
+      limiter.bump('login:' + email);
+      limiter.bump('loginip:' + ip);
+      return { ok: false, error: 'invalid_credentials' };
+    }
     if (u.status === 'pending') return { ok: false, error: 'pending' };
     if (u.status === 'rejected') return { ok: false, error: 'rejected' };
     if (u.status === 'revoked') return { ok: false, error: 'revoked' };

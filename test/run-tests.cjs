@@ -99,11 +99,12 @@ var suiteA = (async () => {
   check('login wrong password', await A({ action: 'login', email: 'sara@school.sa', password: 'wrong-pass' }), { ok: false, error: 'invalid_credentials' });
   check('login unknown email', await A({ action: 'login', email: 'no@no.no', password: 'pass12345' }), { ok: false, error: 'invalid_credentials' });
 
-  // حد محاولات الدخول: ٥ فشل ثم rate_limited
+  // حد محاولات الدخول: ٥ محاولات فاشلة ثم too_many_attempts (الدخول الناجح وحده يصفّر)
   await A({ action: 'login', email: 'sara@school.sa', password: 'w1' });
   await A({ action: 'login', email: 'sara@school.sa', password: 'w2' });
   await A({ action: 'login', email: 'sara@school.sa', password: 'w3' });
-  check('login rate limited after 5 fails', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'rate_limited' });
+  await A({ action: 'login', email: 'sara@school.sa', password: 'w4' });
+  check('login too_many_attempts after 5 fails', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'too_many_attempts' });
   limiter.reset('login:sara@school.sa');
 
   // المسؤول يدخل

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { auth, health } from '../lib/api.js';
 import { Glows, Logo, Field, Input, PasswordInput, Select, Button, ThemeToggle, LangToggle, Notice } from '../ui/index.jsx';
 import { SCHOOLS, OTHER_SCHOOL, STAGES, SECTIONS } from '../lib/constants.js';
@@ -13,6 +13,7 @@ export const LOGIN_ERR = {
   rejected: 'تم رفض طلب التسجيل. يمكنك التسجيل من جديد.',
   revoked: 'أوقف المسؤول حسابك، راجعه',
   rate_limited: 'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً',
+  too_many_attempts: 'محاولات كثيرة على هذا الحساب. جرّب بعد ربع ساعة.',
 };
 export const REG_ERR = {
   invalid_input: 'تحقق من الاسم والبريد وكلمة المرور',
@@ -40,12 +41,10 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false);
   const [noAdmin, setNoAdmin] = useState(false);
   const [info, setInfo] = useState('');
-  const fails = useRef({ n: 0, until: 0 });
   const fail = (m) => setErr(m);
   useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
 
   const doLogin = async () => {
-    if (Date.now() < fails.current.until) return fail(tr('محاولات كثيرة، انتظر قليلاً'));
     if (!email.trim() || !pw) return fail(tr('أدخل البريد وكلمة المرور'));
     setBusy(true); setErr('');
     try {
@@ -53,7 +52,7 @@ export default function AuthScreen() {
       if (r.ok) return login({ token: r.token, role: r.role, name: r.name, email: email.trim(), expiresAt: r.expiresAt });
       const key = r.error || r.reason;
       if (key === 'pending') setMode('pending');
-      else if (key === 'invalid_credentials' && ++fails.current.n >= 5) { fails.current = { n: 0, until: Date.now() + 30000 }; fail(tr('محاولات كثيرة، انتظر ٣٠ ثانية')); }
+      /* لا حجب محلي: الخادم هو المرجع (٥ محاولات للبريد و٢٠٠ للعنوان)، ورسالته تقول المدة */
       else fail(tr(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى'));
     } catch { fail(off()); }
     setBusy(false);
