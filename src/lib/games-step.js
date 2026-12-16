@@ -20,3 +20,20 @@ export const GAMES_TARGETS = [
 
 export const gamesSource = (id) => GAMES_SOURCES.find((s) => s.id === id) || GAMES_SOURCES[0];
 export const gamesTarget = (id) => GAMES_TARGETS.find((t) => t.id === id) || GAMES_TARGETS[0];
+
+/* اتجاه كل سطر على حدة: السطر الذي أكثره عربي يُقرأ من اليمين، والذي أكثره إنجليزي يُقرأ من اليسار،
+   فتبقى علامات الترقيم في نهاية السطر عند نهايته الصحيحة. العرض وحده؛ نص المعلم لا يتغيّر حرفاً. */
+const AR_CH = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+const LAT_CH = /[A-Za-z\u00C0-\u024F]/;
+
+export function lineDirection(line) {
+  let ar = 0;
+  let la = 0;
+  for (const ch of String(line || '')) {
+    if (AR_CH.test(ch)) ar += 1;
+    else if (LAT_CH.test(ch)) la += 1;
+  }
+  if (ar > la) return 'rtl';
+  if (la > ar) return 'ltr';
+  return ar ? 'rtl' : 'auto';
+}
