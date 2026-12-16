@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
@@ -8,6 +8,7 @@ import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { GAMES_SOURCES, GAMES_TARGETS, lineDirection } from '../lib/games-step.js';
+import { looksLikeGame, gameTitle, GAME_ERR } from '../lib/game-step.js';
 import GAMES_PROMPT from '../data/games-prompt.txt?raw';
 
 /* الخطوة السابعة في سلسلة الحصة: تصميم الألعاب.
@@ -15,9 +16,12 @@ import GAMES_PROMPT from '../data/games-prompt.txt?raw';
    الخطوات الأربع نصّه كذلك، بالفصحى. والمساران (ChatGPT ثم Claude أو Gemini) في games-step.js. */
 const NUM = ['١', '٢', '٣', '٤'];
 
-export default function GamesPanel({ open, onClose, plan, files, lessonText, toast, form }) {
+export default function GamesPanel({ open, onClose, plan, files, lessonText, toast, form, game, onGame, onPlay }) {
   useLang();
   const prompt = String(GAMES_PROMPT || '');
+  const [paste, setPaste] = useState('');
+  const [showPaste, setShowPaste] = useState(false);
+  const gameRef = useRef(null);
   const meta = useMemo(() => ({ chars: prompt.length, lines: prompt.split('\n').length }), [prompt]);
   const src = lessonSourceLine(files, lessonText);
   const planText = String(plan || '');
@@ -36,6 +40,28 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ الأمر' : 'تعذر النسخ'), !ok);
   };
+  const receive = (html, name) => {
+    const check = looksLikeGame(html);
+    if (!check.ok) { toast(tr(GAME_ERR[check.error] || 'تعذر قراءة الملف'), true); return false; }
+    const res = onGame?.({ html, name: gameTitle(html, name) });
+    if (res && res.ok === false) { toast(tr(GAME_ERR[res.error] || 'تعذر حفظ اللعبة'), true); return false; }
+    toast(tr('حُفظت اللعبة، ويمكنك لعبها من الخطة'));
+    return true;
+  };
+  const onGameFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (receive(text, file.name)) setPaste('');
+    } catch { toast(tr('تعذر قراءة الملف'), true); }
+  };
+  const savePasted = () => {
+    if (!String(paste || '').trim()) return toast(tr('الصق كود اللعبة أولاً'), true);
+    if (receive(paste, '')) { setPaste(''); setShowPaste(false); }
+  };
+
   const steps = [
     tr('انسخ الأمر.'),
     tr('ضعه في ChatGPT في نفس المحادثة التي تحتوي على ملف الخطة وملف الدرس.'),
@@ -104,6 +130,38 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
                 <Button icon="copy" onClick={copyPrompt}>{tr('نسخ الأمر')}</Button>
                 <small className="muted tiny">{tr('{n} حرفاً · {lines} سطراً', { n: toAr(meta.chars), lines: toAr(meta.lines) })}</small>
               </div>
+            </div>
+
+            <div className="hook-box game-dest">
+              <div className="hook-prompt-h">
+                <b>{tr('لعبة الدرس')}</b>
+                <small className="muted">{tr('خذ الملف من Claude أو Gemini، وأضفه هنا، ثم العبها من الخطة نفسها')}</small>
+              </div>
+              <input ref={gameRef} type="file" accept=".html,.htm,text/html" hidden onChange={onGameFile} aria-label={tr('ملف اللعبة')} />
+              {game?.html ? (
+                <>
+                  <div className="hook-src-row"><Icon name="ok" size={16} /><b>{game.name || tr('لعبة الدرس')}</b><span className="muted">{tr('محفوظة على هذا الجهاز، وتُفتح من زر اللعبة في الخطة')}</span></div>
+                  <div className="pp-actions">
+                    <Button variant="primary" icon="play" onClick={onPlay}>{tr('العب اللعبة')}</Button>
+                    <Button icon="upload" onClick={() => gameRef.current?.click()}>{tr('استبدال اللعبة')}</Button>
+                    <Button icon="trash" onClick={() => { onGame?.(null); toast(tr('أُزيلت اللعبة')); }}>{tr('إزالة')}</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="pp-actions">
+                    <Button variant="primary" icon="upload" onClick={() => gameRef.current?.click()}>{tr('أضف ملف اللعبة')}</Button>
+                    <Button icon="prompt" onClick={() => setShowPaste((v) => !v)}>{tr('أو الصق كود اللعبة')}</Button>
+                  </div>
+                  {showPaste && (
+                    <>
+                      <textarea className="textarea hook-text" dir="auto" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={tr('الصق هنا كود HTML كاملاً…')} aria-label={tr('كود اللعبة')} />
+                      <div className="pp-actions"><Button icon="save" onClick={savePasted}>{tr('حفظ اللعبة')}</Button></div>
+                    </>
+                  )}
+                  <small className="muted tiny">{tr('ملف HTML واحد، حتى ٢ ميجابايت. اللعبة تُحفظ على جهازك وتُلعب بلا إنترنت.')}</small>
+                </>
+              )}
             </div>
 
             <div className="hook-src">
