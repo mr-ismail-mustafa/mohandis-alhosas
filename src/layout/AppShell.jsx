@@ -11,6 +11,7 @@ export const NAV = [
   { id: 'video', icon: 'video', label: 'فيديو الانتباه (٤)', panel: 'video', tab: 'فيديو' },
   { id: 'activity', icon: 'image', label: 'النشاط التابع للفيديو', panel: 'activity', tab: 'النشاط' },
   { id: 'deck', icon: 'presentation', label: 'تصميم العرض التقديمي', panel: 'deck', tab: 'العرض' },
+  { id: 'games', icon: 'games', label: 'تصميم الألعاب', panel: 'games', tab: 'الألعاب', needsPlan: true },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
@@ -20,8 +21,9 @@ export const NAV = [
 export default function AppShell({ route, onNavigate, title, subtitle, actions, children }) {
   useLang();
   const { session, isAdmin, logout } = useSession();
-  const { open: step, requestStep } = useSteps();
-  const items = NAV.filter((n) => !n.admin || isAdmin);
+  const { open: step, requestStep, hasPlan } = useSteps();
+  /* خطوة تصميم الألعاب تحتاج خطة قائمة: لا تظهر قبل توليد الخطة، فلا يرى المعلم أمراً بلا خطة */
+  const items = NAV.filter((n) => (!n.admin || isAdmin) && (!n.needsPlan || hasPlan));
   /* خطوات الفيديو والنشاط وتصميم العرض تفتح فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
   const isOn = (n) => (n.panel ? step === n.panel : route === n.id && !step);
   const pick = (n) => { if (n.panel) { onNavigate('create'); requestStep(n.panel); } else onNavigate(n.id); };

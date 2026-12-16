@@ -333,3 +333,21 @@ body.modal-open { overflow: hidden; }
 .deck-prompt { max-height: 420px; overflow: auto; margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--input-border); font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; font-family: inherit; }
 .deck-prompt:focus-visible { outline: 2px solid var(--gold-line); outline-offset: 2px; }
 @media (max-width: 719px) { .deck-prompt { max-height: 300px; font-size: 12.5px; padding: 12px; } }
+/* كل سطر من أمر الألعاب فقرة مستقلة باتجاهها: العربي من اليمين والإنجليزي من اليسار */
+.games-prompt .gp-line { display: block; unicode-bidi: isolate; min-height: 1.85em; }
+/* وجهة اللعبة: إطار معزول يملأ الشاشة، وشريط علوي للرجوع والاسم وملء الشاشة */
+.game-player { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: #06122e; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.game-bar .btn { flex: none; }
+.game-bar-actions { display: inline-flex; align-items: center; gap: 8px; }
+.game-name { font-size: 15px; color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-frame { flex: 1 1 auto; width: 100%; border: 0; border-radius: 16px; background: #0b1d5c; }
+@media (max-width: 560px) { .game-bar-actions .tiny { display: none; } }
+.game-title-tx { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.game-maker { color: #cfd8f5; font-size: 12px; }
+.game-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.game-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--input-border); }
+.game-row-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.game-row-tx b { font-size: 14px; overflow-wrap: anywhere; }
+.game-row-tx small { color: var(--muted); font-size: 12.5px; }
+.game-row-actions { display: inline-flex; gap: 8px; flex: none; }

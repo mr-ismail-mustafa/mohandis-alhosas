@@ -13,6 +13,9 @@ export function StepsProvider({ children }) {
   const [request, setRequest] = useState(null);
   const [open, setOpen] = useState(null);
   const [videoPrompt, setVideoState] = useState(readVideo);
+  /* هل توجد خطة بعد؟ خطوة تصميم الألعاب لا تظهر قبل توليد الخطة */
+  const [hasPlan, setHasPlanState] = useState(false);
+  const setHasPlan = useCallback((v) => setHasPlanState(Boolean(v)), []);
   const requestStep = useCallback((id) => setRequest(id), []);
   const clearRequest = useCallback(() => setRequest(null), []);
   const setVideoPrompt = useCallback((value) => {
@@ -20,6 +23,6 @@ export function StepsProvider({ children }) {
     setVideoState(v);
     try { if (v.trim()) localStorage.setItem(VIDEO_KEY, v); else localStorage.removeItem(VIDEO_KEY); } catch { /* تجاهل: الخصوصية المحلية فقط */ }
   }, []);
-  const value = useMemo(() => ({ request, open, setOpen, requestStep, clearRequest, videoPrompt, setVideoPrompt }), [request, open, videoPrompt, requestStep, clearRequest, setVideoPrompt]);
+  const value = useMemo(() => ({ request, open, setOpen, requestStep, clearRequest, videoPrompt, setVideoPrompt, hasPlan, setHasPlan }), [request, open, videoPrompt, requestStep, clearRequest, setVideoPrompt, hasPlan, setHasPlan]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

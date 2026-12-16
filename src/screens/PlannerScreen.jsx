@@ -17,6 +17,11 @@ import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
 import ActivityPanel from '../ui/ActivityPanel.jsx';
 import DeckPanel from '../ui/DeckPanel.jsx';
+import GamesPanel from '../ui/GamesPanel.jsx';
+import GamePlayer from '../ui/GamePlayer.jsx';
+import { readGames, addGame, removeGame } from '../lib/game-step.js';
+import { BUILTIN_GAMES } from '../data/games.js';
+import GameList from '../ui/GameList.jsx';
 import FullscreenButton from '../ui/FullscreenButton.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
@@ -69,6 +74,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [hookOpen, setHookOpen] = useState(false);
   const [actOpen, setActOpen] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
+  const [games, setGames] = useState(() => readGames(BUILTIN_GAMES));
+  const [playerOpen, setPlayerOpen] = useState(false);
+  const [playing, setPlaying] = useState(null);
+  const [gamesListOpen, setGamesListOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   const [scn, setScn] = useState('');
@@ -119,13 +129,31 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   /* الشريط يطلب فتح خطوة الفيديو أو النشاط، والشاشة تفتحها لأن الخطة وملف الدرس هنا */
   useEffect(() => {
     if (!steps?.request) return;
-    if (steps.request === 'video') { setActOpen(false); setDeckOpen(false); setHookOpen(true); }
-    else if (steps.request === 'activity') { setHookOpen(false); setDeckOpen(false); setActOpen(true); }
-    else if (steps.request === 'deck') { setHookOpen(false); setActOpen(false); setDeckOpen(true); }
+    if (steps.request === 'video') { setActOpen(false); setDeckOpen(false); setGamesOpen(false); setHookOpen(true); }
+    else if (steps.request === 'activity') { setHookOpen(false); setDeckOpen(false); setGamesOpen(false); setActOpen(true); }
+    else if (steps.request === 'deck') { setHookOpen(false); setActOpen(false); setGamesOpen(false); setDeckOpen(true); }
+    else if (steps.request === 'games') { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(true); }
     steps.clearRequest();
   }, [steps?.request, steps?.clearRequest]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : deckOpen ? 'deck' : null); }, [hookOpen, actOpen, deckOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : deckOpen ? 'deck' : gamesOpen ? 'games' : null); }, [hookOpen, actOpen, deckOpen, gamesOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* خطوة تصميم الألعاب تظهر في التنقل بعد وجود خطة فقط */
+  useEffect(() => { steps?.setHasPlan?.(Boolean(plan.trim())); }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
+
+  /* ألعاب الدرس: تُحفظ على الجهاز فتظهر وجهتها في الخطة، وتُلعب من هناك */
+  const onAddGame = (payload) => {
+    const res = addGame(payload);
+    if (res.ok) setGames(readGames(BUILTIN_GAMES));
+    return res;
+  };
+  const onRemoveGame = (g) => {
+    if (g.builtin) return;
+    setGames(removeGame(g.id));
+    setGames(readGames(BUILTIN_GAMES));
+    setPlaying((cur) => (cur && cur.id === g.id ? null : cur));
+    toast(tr('أُزيلت اللعبة'));
+  };
+  const playGame = (g) => { setPlaying(g); setGamesListOpen(false); setGamesOpen(false); setPlayerOpen(true); };
 
   const show = (text) => {
     const raw = stripEmoji(stripLeak(text));
@@ -383,6 +411,10 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
+                <Button variant="primary" icon="presentation" onClick={() => { setHookOpen(false); setActOpen(false); setGamesOpen(false); setDeckOpen(true); }}>{tr('٦ · تصميم العرض التقديمي')}</Button>
+                <Button variant="primary" icon="games" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(true); }}>{tr('٧ · تصميم الألعاب')}</Button>
+                {games.length === 1 && <Button variant="primary" icon="play" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(false); playGame(games[0]); }}>{tr('العب اللعبة')}</Button>}
+                {games.length > 1 && <Button variant="primary" icon="play" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(false); setGamesListOpen(true); }}>{tr('الألعاب ({n})', { n: toAr(games.length) })}</Button>}
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <FullscreenButton />
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
@@ -398,6 +430,20 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} form={f} />
       <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} />
       <DeckPanel open={deckOpen} onClose={() => setDeckOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
+      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} games={games} onAddGame={onAddGame} onRemoveGame={onRemoveGame} onPlay={playGame} />
+      {gamesListOpen && (
+        <div className="hook-step" role="dialog" aria-modal="true" aria-label={tr('ألعاب الدرس')}>
+          <div className="hook-wrap">
+            <div className="hook-top">
+              <button type="button" className="btn sm" onClick={() => setGamesListOpen(false)}><Icon name="back" size={16} />{tr('رجوع إلى الخطة')}</button>
+              <span className="hook-top-actions"><button type="button" className="btn icon" aria-label={tr('إغلاق')} onClick={() => setGamesListOpen(false)}><Icon name="close" size={20} /></button></span>
+            </div>
+            <div className="hook-title"><span className="hook-num">{tr('٧')}</span><div><b>{tr('ألعاب الدرس')}</b><small>{tr('اختر لعبة لتلعبها الآن')}</small></div></div>
+            <GameList games={games} onPlay={playGame} />
+          </div>
+        </div>
+      )}
+      <GamePlayer open={playerOpen} onClose={() => setPlayerOpen(false)} game={playing} toast={toast} />
     </div>
   );
 }
