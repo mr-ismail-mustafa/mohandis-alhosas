@@ -17,6 +17,7 @@ import PromptPanel from '../ui/PromptPanel.jsx';
 import HookPanel from '../ui/HookPanel.jsx';
 import ActivityPanel from '../ui/ActivityPanel.jsx';
 import DeckPanel from '../ui/DeckPanel.jsx';
+import GamesPanel from '../ui/GamesPanel.jsx';
 import FullscreenButton from '../ui/FullscreenButton.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
@@ -69,6 +70,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [hookOpen, setHookOpen] = useState(false);
   const [actOpen, setActOpen] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
+  const [gamesOpen, setGamesOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   const [scn, setScn] = useState('');
@@ -119,12 +121,15 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   /* الشريط يطلب فتح خطوة الفيديو أو النشاط، والشاشة تفتحها لأن الخطة وملف الدرس هنا */
   useEffect(() => {
     if (!steps?.request) return;
-    if (steps.request === 'video') { setActOpen(false); setDeckOpen(false); setHookOpen(true); }
-    else if (steps.request === 'activity') { setHookOpen(false); setDeckOpen(false); setActOpen(true); }
-    else if (steps.request === 'deck') { setHookOpen(false); setActOpen(false); setDeckOpen(true); }
+    if (steps.request === 'video') { setActOpen(false); setDeckOpen(false); setGamesOpen(false); setHookOpen(true); }
+    else if (steps.request === 'activity') { setHookOpen(false); setDeckOpen(false); setGamesOpen(false); setActOpen(true); }
+    else if (steps.request === 'deck') { setHookOpen(false); setActOpen(false); setGamesOpen(false); setDeckOpen(true); }
+    else if (steps.request === 'games') { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(true); }
     steps.clearRequest();
   }, [steps?.request, steps?.clearRequest]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : deckOpen ? 'deck' : null); }, [hookOpen, actOpen, deckOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { steps?.setOpen?.(hookOpen ? 'video' : actOpen ? 'activity' : deckOpen ? 'deck' : gamesOpen ? 'games' : null); }, [hookOpen, actOpen, deckOpen, gamesOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* خطوة تصميم الألعاب تظهر في التنقل بعد وجود خطة فقط */
+  useEffect(() => { steps?.setHasPlan?.(Boolean(plan.trim())); }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
 
   const show = (text) => {
@@ -383,6 +388,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
+                <Button variant="primary" icon="games" onClick={() => setGamesOpen(true)}>{tr('٧ · تصميم الألعاب')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <FullscreenButton />
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
@@ -398,6 +404,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} form={f} />
       <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} />
       <DeckPanel open={deckOpen} onClose={() => setDeckOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
+      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
     </div>
   );
 }
