@@ -388,7 +388,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
               <div className="toolbar no-print">
                 <Button variant="primary" icon="video" onClick={() => setHookOpen(true)}>{tr('٤ · فيديو الانتباه')}</Button>
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
-                <Button variant="primary" icon="games" onClick={() => setGamesOpen(true)}>{tr('٧ · تصميم الألعاب')}</Button>
+                <Button variant="primary" icon="presentation" onClick={() => { setHookOpen(false); setActOpen(false); setGamesOpen(false); setDeckOpen(true); }}>{tr('٦ · تصميم العرض التقديمي')}</Button>
+                <Button variant="primary" icon="games" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(true); }}>{tr('٧ · تصميم الألعاب')}</Button>
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <FullscreenButton />
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
