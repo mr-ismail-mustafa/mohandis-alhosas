@@ -416,6 +416,7 @@ const EN = {
   'من الخطة وملف الدرس، والأمر كما هو': 'From the plan and the lesson file, with the prompt as it is',
   '٧ تصميم الألعاب': '7 Games design',
   '٧ · تصميم الألعاب': '7 · Games design',
+  '٦ · تصميم العرض التقديمي': '6 · Presentation design',
   'الطريقة: أربع خطوات': 'How: four steps',
   'انسخ الأمر.': 'Copy the prompt.',
   'ضعه في ChatGPT في نفس المحادثة التي تحتوي على ملف الخطة وملف الدرس.': 'Paste it into ChatGPT in the same chat that holds the plan file and the lesson file.',
