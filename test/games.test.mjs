@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { GAMES_SOURCES, GAMES_TARGETS, gamesSource, gamesTarget } from '../src/lib/games-step.js';
+import { GAMES_SOURCES, GAMES_TARGETS, gamesSource, gamesTarget, lineDirection } from '../src/lib/games-step.js';
 
 const raw = fs.readFileSync('src/data/games-prompt.txt', 'utf8');
 const panel = fs.readFileSync('src/ui/GamesPanel.jsx', 'utf8');
@@ -33,6 +33,22 @@ test('the prompt lives in a data file, not inlined in the screen', () => {
   assert.ok(panel.includes('نسخ الأمر'), 'copy button');
   assert.doesNotMatch(panel, /\.slice\(\s*0\s*,\s*\d+/, 'the prompt is never cut to a fixed length');
   assert.doesNotMatch(panel, /substring|substr\(|truncat/i, 'no truncation anywhere in the panel');
+});
+
+test('each line of the prompt gets its own reading direction, without touching the text', () => {
+  /* السطر العربي يُقرأ من اليمين، والسطر الإنجليزي من اليسار، والمختلط يتبع أكثره */
+  assert.equal(lineDirection('اعتمد على الملفات المرفقة بالفعل في هذه المحادثة:'), 'rtl');
+  assert.equal(lineDirection('- ملف الدرس الأصلي.'), 'rtl');
+  assert.equal(lineDirection('Triggers'), 'ltr');
+  assert.equal(lineDirection('Micro Games'), 'ltr');
+  assert.equal(lineDirection('Attention Spark Plan = المرجع الأساسي والنهائي لكل:'), 'rtl');
+  assert.equal(lineDirection('- Attention Spark Plan الخاصة بنفس الدرس.'), 'ltr');
+  assert.equal(lineDirection(''), 'auto');
+  assert.equal(lineDirection('   '), 'auto');
+  /* العرض وحده تغيّر: النص نفسه يُعرض سطراً سطراً بلا حرف زائد */
+  assert.match(panel, /prompt\.split\('\\n'\)\.map/);
+  assert.match(panel, /<span key=\{i\} className="gp-line" dir=\{lineDirection\(line\)\}>\{line\}<\/span>/);
+  assert.ok(!panel.includes('\u200b'), 'no invisible character is added to his text');
 });
 
 test('the copy action hands over the whole prompt', () => {
