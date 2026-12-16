@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مغامرة محققي الاستلاف – سرّ العشرات المفقودة</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Tajawal","Cairo","Segoe UI",Tahoma,sans-serif;min-height:100vh;color:#fff;--a:#5b2bd9;--b:#0b1d5c;background:radial-gradient(circle at 50% 0,var(--a),var(--b) 75%) fixed;font-size:clamp(17px,1.7vw,26px);text-align:center;user-select:none;overflow-x:hidden}
+.s1{--a:#e3231c;--b:#111b4d}.s2{--a:#0a7bff;--b:#03245e}.s3{--a:#8a6a00;--b:#0d1024}.s4{--a:#e0179b;--b:#3b0f73}.s5{--a:#059b62;--b:#03404a}
+button,input{font:inherit}
+button{min:0;min-height:52px;padding:.4em 1em;border:0;border-radius:16px;background:#fff;color:#14205a;font-weight:800;box-shadow:0 6px 0 #0005;cursor:pointer;margin:6px;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #0005}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:4px solid #ffe04a}
+.go{background:linear-gradient(#ffe566,#ffab00)}
+input{min-height:50px;border-radius:12px;border:3px solid #ffd23f;text-align:center;margin:4px;max-width:90vw}
+header{position:sticky;top:0;z-index:5;background:#08113acc;padding:4px}
+header button{min-height:44px;font-size:.75em;margin:3px}
+header b{margin:0 8px;color:#ffe04a;white-space:nowrap}
+.bar{height:8px;background:#ffffff30}.bar i{display:block;height:100%;background:#ffd23f;transition:width .8s}
+main{max-width:1150px;margin:auto;padding:14px}
+h1{font-size:2.5em;text-shadow:0 5px 0 #0006;color:#ffe04a}h2{margin:8px}
+.panel{background:#ffffff1c;border:2px solid #ffffff44;border-radius:24px;padding:14px;margin:12px 0}
+.row{display:flex;gap:12px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.q{font-size:1.9em;font-weight:900;margin:6px}
+.fb{min-height:1.8em;font-weight:800;color:#fff3a0}
+table{border-collapse:collapse;margin:8px auto;background:#fff;color:#14205a;direction:ltr}
+th,td{border:3px solid #14205a;padding:6px 14px;min-width:135px;font-size:1.25em;font-weight:900;vertical-align:top}
+th:first-child{background:#ffc98b}th:last-child{background:#a8e6c2}
+.cubes{display:flex;flex-wrap:wrap;justify-content:center;gap:11px;padding:8px 6px;max-width:230px;min-height:50px;margin:auto}
+.u,.rod i{display:block;width:24px;height:24px;background:#ff9f1c;border:1px solid #9a4b00;position:relative;box-shadow:inset 0 0 6px #fff8}
+.u:before,.rod i:first-child:before{content:"";position:absolute;left:2px;top:-8px;width:100%;height:7px;background:#ffd08a;transform:skewX(-45deg)}
+.u:after,.rod i:after{content:"";position:absolute;right:-8px;top:-4px;width:7px;height:100%;background:#c76500;transform:skewY(-45deg)}
+.rod{display:inline-block;padding:8px 9px 0 8px;background:none;border:0;box-shadow:none;margin:0;min-height:0;touch-action:none;border-radius:6px}
+.rod i{width:22px;height:13px}
+button.rod.sel{outline:4px solid #e3231c}
+.x{filter:grayscale(1);opacity:.45}.x:after{box-shadow:none}
+.x i,.u.x{background:linear-gradient(45deg,transparent 43%,#b00 43% 57%,transparent 57%) #ccc}
+.new{animation:drop .7s backwards}
+@keyframes drop{from{transform:translateY(-90px) rotate(200deg);opacity:0}}
+.drop{border:5px dashed #ffe04a;border-radius:20px;padding:22px;margin:10px auto;max-width:420px;min-height:90px;cursor:pointer;font-weight:900}
+.box{width:190px;height:120px;margin:55px auto 20px;position:relative;background:linear-gradient(#a855f7,#4c1d95);border:6px solid #ffd23f;border-radius:10px;box-shadow:18px 14px 0 #2e1065,0 0 60px #ffd23f99;font-size:2.4em;font-weight:900;line-height:105px}
+.box:before{content:"";position:absolute;inset:-42px -8px auto;height:38px;background:linear-gradient(#fde047,#d97706);border-radius:14px 14px 0 0;transform-origin:right bottom;transition:transform 1s}
+.box.open:before{transform:rotate(24deg) translateY(-22px)}
+.float{position:fixed;pointer-events:none;z-index:-1;animation:bob 5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-30px) rotate(25deg)}}
+.gate{width:170px;padding:14px;border-radius:80px 80px 14px 14px;min-height:170px;border:6px solid #ffd23f;font-size:.85em;color:#fff}
+.gate.lock{filter:grayscale(.8) brightness(.65)}
+.gate.act{box-shadow:0 0 35px #ffe04a}
+.gate.unl{animation:shake .15s 6,flash 1s .9s}
+@keyframes shake{50%{transform:translateX(9px) rotate(3deg)}}
+@keyframes flash{40%{filter:brightness(3);box-shadow:0 0 80px #fff}}
+.ov{position:fixed;inset:0;background:#050a28e8;z-index:20;display:flex;align-items:center;justify-content:center;overflow:auto;padding:14px}
+.ov>div{margin:auto;max-width:900px;width:100%}
+.badge{display:inline-flex;flex-direction:column;justify-content:center;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7b0,#f7a400 60%,#9a5b00);color:#3a2100;font-weight:900;border:8px double #fff;animation:spin 1.3s;box-shadow:0 0 60px #ffd23f}
+@keyframes spin{from{transform:perspective(500px) rotateY(720deg) scale(.1)}}
+.pts{position:fixed;top:45%;left:0;right:0;font-size:3.5em;font-weight:900;color:#ffe04a;text-shadow:0 4px 0 #000;pointer-events:none;z-index:30;animation:up 1.6s forwards}
+@keyframes up{to{transform:translateY(-35vh);opacity:0}}
+.conf{position:fixed;top:-20px;width:12px;height:18px;z-index:25;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+.glow{box-shadow:0 0 0 6px #ffe04a,0 0 40px #ffe04a}
+.tower{display:flex;flex-direction:column-reverse;align-items:center;min-width:90px}.tower i{width:80px;height:38px;margin-top:3px;background:#ffd23f;border-right:14px solid #b77900;animation:drop .6s}
+.time{font-size:2.2em;font-weight:900}.time.hot{color:#ffe04a;animation:beat .5s infinite alternate}
+@keyframes beat{to{transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+@media(max-width:600px){th,td{min-width:0;padding:4px}.cubes{max-width:150px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="ov"></div>
+<script>
+'use strict';
+const ar=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const esc=s=>ar(String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'));
+const $=s=>document.querySelector(s);
+const NAMES=['لغز الآحاد المفقودة','سرّ العشرة المتفككة','محقق الأخطاء','سباق النتائج','معركة الفرق الكبرى'];
+const BADGES=['عين المحقق','مهندس العشرات','المحقق الذكي','بطل السرعة والدقة','بطل الاستلاف'];
+const COL=['#d9261c','#0a6fe8','#8a6a00','#c0148a','#04855a'];
+const KEY='istilaf-v1';
+const player=n=>({n,score:0,stars:0,badges:[]});
+const fresh=()=>({mode:'solo',players:[player('محقق صغير')],cur:0,done:[],aw:{},bad:{},err:{},streak:0,sound:true,stage:0,paused:false,time:20});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players&&d.players.length)S={...S,...d,paused:false}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view='home',T={},Q=null,tick=null,run=0;
+
+/* الصوت */
+let AC;
+const TUNES={click:[440],pick:[520,660],ok:[523,659,784],no:[300,250],star:[880,1175,1568],badge:[392,523,659,1047],open:[262,392,523,784],count:[900],win:[523,659,784,1047,784,1047,1319]};
+function snd(k){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();TUNES[k].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.11;o.type=k=='no'?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+
+/* مؤثرات */
+function float(t){const e=document.createElement('div');e.className='pts';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),1700)}
+function confetti(){for(let i=0;i<70;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#ffd23f','#ff4d6d','#3ae8ff','#7cff6b','#fff'][i%5]};animation-delay:${Math.random()}s`;document.body.append(e);setTimeout(()=>e.remove(),4200)}}
+function later(f,ms){const r=run;setTimeout(function g(){if(r!==run)return;if(S.paused)return setTimeout(g,300);f()},ms)}
+
+/* النقاط: كل مفتاح يُحتسب مرة واحدة */
+function award(k,p,i=S.cur){if(S.aw[k])return;S.aw[k]=1;S.players[i].score+=p;float('+'+ar(p));head();save()}
+function ask(key,opts,ok,hint,next,q){Q={key,ok,hint,next,lock:false};return `<h2>${q}</h2><div class="row">${opts.map((o,i)=>`<button data-a="ans" data-v="${i}">${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`}
+function good(key){award(key,100);if(!S.bad[key])award(key+'f',50);if(++S.streak>=3){S.streak=0;award(key+'s',50)}snd('ok');say(['رائع!','أحسنت التفكير!','اكتشفت الدليل!','عبقري!'][Math.random()*4|0])}
+function wrong(key,hint){S.bad[key]=1;S.err[S.stage]=1;S.streak=0;snd('no');say(['حاول مرة أخرى!','اقتربت من الحل!','هناك دليل لم تلاحظه بعد!'][Math.random()*3|0]+' 💡 '+hint);save()}
+function say(t){const f=$('.fb');if(f)f.textContent=t}
+
+/* المكعبات وجدول المنازل */
+const units=(n,x=0,nw=99)=>Array.from({length:n},(_,i)=>`<i class="u${i>=n-x?' x':''}${i>=nw?' new':''}"></i>`).join('');
+const rodI='<i></i>'.repeat(10);
+const rods=(n,x=0,drag)=>Array.from({length:n},(_,i)=>drag?`<button class="rod" data-a="rod" aria-label="عمود عشرات">${rodI}</button>`:`<span class="rod${i>=n-x?' x':''}">${rodI}</span>`).join('');
+function board({top,bot='',t,o,x=0,xt=0,nw=99,drag,res=['','']}){return `<table><tr><th>العشرات</th><th>الآحاد</th></tr><tr><td>${ar(top/10|0)}</td><td>${ar(top%10)}</td></tr>${bot!==''?`<tr><td>${bot>9?ar(bot/10|0):''}</td><td>− ${ar(bot%10)}</td></tr>`:''}<tr><td><div class="cubes">${rods(t,xt,drag)}</div>${ar(t-xt)}</td><td><div class="cubes">${units(o,x,nw)}</div>${ar(o-x)}</td></tr>${res[0]!==''||res[1]!==''?`<tr><td>${ar(res[0])}</td><td>${ar(res[1])}</td></tr>`:''}</table>`}
+const dropZone='<div class="drop" data-a="zone">🔨 منطقة التفكيك<br><small>اسحب عمود عشرات إلى هنا، أو انقر العمود ثم انقر هنا</small></div>';
+
+/* الشريط العلوي */
+function head(){const h=$('header');if(!h)return;const p=S.players[S.cur];h.innerHTML=`<div><b>${S.mode=='team'?'الدور: ':''}${esc(p.n)}</b><b>النقاط ${ar(p.score)}</b><b>⭐ ${ar(p.stars)}</b><b>🏅 ${ar(p.badges.length)}</b><b>المراحل ${ar(S.done.filter(Boolean).length)}/٥</b></div>
+<button data-a="home">الرئيسية</button><button data-a="map">خريطة المراحل</button><button data-a="board">لوحة المتصدرين</button><button data-a="sound">الصوت: ${S.sound?'تشغيل 🔊':'إيقاف 🔇'}</button><button data-a="full">ملء الشاشة</button><button data-a="pause">إيقاف مؤقت</button>${view=='stage'?'<button data-a="replay">إعادة المرحلة</button>':''}${view=='stage'&&S.done[S.stage]&&S.stage<4?'<button class="go" data-a="next">المرحلة التالية</button>':''}${S.mode=='team'?'<button data-a="team">الفريق التالي</button>':''}<button data-a="reset">إعادة اللعبة</button><div class="bar"><i style="width:${S.done.filter(Boolean).length*20}%"></i></div>`}
+function page(html,cls=''){document.body.className=cls;$('#app').innerHTML=`<header></header><main>${html}</main>`;head()}
+const overlay=h=>$('#ov').innerHTML=`<div class="ov"><div>${h}</div></div>`;
+const close=()=>$('#ov').innerHTML='';
+function leave(v){run++;clearInterval(tick);Q=null;close();view=v;save()}
+
+/* الشاشات */
+function home(){leave('home');page(`${[[5,30],[90,25],[12,75],[84,70]].map(([x,y],i)=>`<div class="float" style="left:${x}%;top:${y}%;animation-delay:${-i}s">${i%2?`<span class="rod">${rodI}</span>`:'<i class="u"></i>'}</div>`).join('')}
+<h1>مغامرة محققي الاستلاف</h1><h2>سرّ العشرات المفقودة</h2><div class="box">❓</div><h2>«لغز العشرات المفقودة»</h2>
+<div class="row">${board({top:34,bot:6,t:3,o:4})}</div><div class="q">٣٤ − ٦</div><p>«لدينا ٤ آحاد فقط، ونحتاج إلى طرح ٦!»</p>
+<p>كيف نطرح عددًا أكبر من الآحاد المتاحة لدينا في جدول المنازل دون أن ننقص شيئًا خطأ؟</p><div class="row">${gates(true)}</div>
+<button class="go" data-a="start">ابدأ المغامرة 🚀</button><button data-a="setup" data-v="solo">اللعب الفردي</button><button data-a="setup" data-v="team">اللعب الجماعي</button>`)}
+function gates(mini,unl){return NAMES.map((n,i)=>{const d=S.done[i],open=!i||S.done[i-1];return `<button class="gate ${d?'':open?'act':'lock'} ${unl===i?'unl':''}" style="background:${COL[i]}" ${mini?'disabled':`data-a="enter" data-v="${i}"`}>${d?'✅':open?'🔓':'🔒'}<br>${ar(i+1)}. ${n}<br><small>${d?'مكتملة':open?(S.stage==i?'نشطة':'مفتوحة'):'مقفلة'}</small></button>`}).join('')}
+function map(unl){leave('map');page(`<h1>خريطة الرحلة</h1><div class="row">${gates(false,unl)}</div><div class="fb">${unl!=null?'تم فتح المرحلة الجديدة!':''}</div>${S.done[4]?'<button class="go" data-a="final">شاشة الانتصار</button>':''}`);if(unl!=null)snd('open')}
+function setup(mode,n=2){leave('setup');page(`<h1>${mode=='solo'?'اللعب الفردي':'اللعب الجماعي'}</h1><div class="panel">${mode=='solo'?'<p>اسم الطالب (اختياري)</p><input class="nm" maxlength="20">':`<p>عدد الفرق</p>${[2,3,4].map(k=>`<button class="${k==n?'go':''}" data-a="count" data-v="${k}">${ar(k)}</button>`).join('')}<br>${['فريق العشرات','فريق الآحاد','فريق المكعبات','فريق المحققين'].slice(0,n).map(x=>`<input class="nm" maxlength="20" value="${x}">`).join('')}`}<br><button class="go" data-a="begin" data-v="${mode}">انطلق</button></div>`)}
+const ranking=()=>`<table style="direction:rtl"><tr>${['الترتيب','الاسم','النقاط','النجوم','الشارات'].map(x=>`<th style="min-width:0">${x}</th>`).join('')}</tr>${[...S.players].sort((a,b)=>b.score-a.score||b.stars-a.stars).map((p,i)=>`<tr><td style="min-width:0">${['🥇','🥈','🥉'][i]||ar(i+1)}</td><td>${esc(p.n)}</td><td style="min-width:0">${ar(p.score)}</td><td style="min-width:0">${ar(p.stars)}</td><td style="font-size:.7em">${p.badges.join('<br>')||'—'}</td></tr>`).join('')}</table>`;
+const cup='<svg width="150" height="160" viewBox="0 0 100 110" aria-label="كأس ذهبي"><defs><linearGradient id="g"><stop stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffbe0b"/><stop offset="1" stop-color="#8a5200"/></linearGradient></defs><path fill="url(#g)" d="M22 8h56v26c0 18-12 30-23 32v18h17v10H28V84h17V66C34 64 22 52 22 34zM22 16H6c0 22 8 30 20 32l-2-9c-6-3-9-8-10-15h8zm56 0h16c0 22-8 30-20 32l2-9c6-3 9-8 10-15h-8z"/><ellipse cx="50" cy="8" rx="28" ry="5" fill="#ffe680"/></svg>';
+function final(){leave('final');const best=[...S.players].sort((a,b)=>b.score-a.score||b.stars-a.stars)[0];page(`<h1>أحسنتم يا محققي الاستلاف!</h1><h2>اكتملت المهمة بنجاح</h2><div class="box open">✨</div>${cup}<h2>المركز الأول: ${esc(best.n)}</h2><div class="row">${board({top:52,bot:17,t:4,o:12,x:7,xt:1,res:[3,5]})}</div><div class="panel">${ranking()}</div><button class="go" data-a="reset">العب من جديد</button><button data-a="board">عرض لوحة المتصدرين</button><button data-a="map">العودة إلى خريطة المراحل</button>`);snd('win');confetti();later(confetti,1500)}
+
+function finish(msg){const i=S.stage,p=S.players[S.cur];if(!S.done[i]){S.done[i]=true;award('c'+i,200);p.stars+=S.err[i]?1:2;p.badges.push(BADGES[i])}head();save();snd('badge');later(()=>snd('star'),500);confetti();
+overlay(`<h1>تم إنجاز المرحلة!</h1><p>${msg}</p><div class="badge">🏅<br>${BADGES[i]}</div><h2>⭐ ${S.err[i]?'نجمة إتمام المرحلة':'⭐ نجمتان: دون أي خطأ'}</h2><button class="go" data-a="${i<4?'unlock':'final'}">${i<4?'افتح المرحلة التالية':'شاشة الانتصار'}</button><button data-a="close">ابق هنا</button>`)}
+
+/* المراحل */
+function enter(i){if(i&&!S.done[i-1])return snd('no');leave('stage');S.stage=i;T={round:0};save();[s1,s2,s3,s4,s5][i]()}
+function stage(html){page(`<h1>${NAMES[S.stage]}</h1>${html}`,'s'+(S.stage+1));view='stage';head()}
+
+function s1(){stage(`<div class="box" id="bx">🔎</div><div id="bd">${board({top:34,bot:6,t:3,o:4})}</div><div class="panel">${ask('1a',['أ. نعم، نطرح ٦ من ٤ مباشرة.','ب. نفك عشرة واحدة إلى ١٠ آحاد.','ج. نحذف عمود العشرات كاملًا.'],1,'انظر إلى أعمدة العشرات، هل يمكن تحويل أحدها إلى آحاد؟',()=>{$('#bd').innerHTML=board({top:34,bot:6,t:2,o:14,nw:4});$('#bx').textContent='⚡';later(()=>finish('اكتشفت أن العشرة الواحدة تتحول إلى ١٠ آحاد.'),1800)},'هل نستطيع طرح ٦ من ٤ مباشرة؟')}</div>`);later(()=>$('#bx').classList.add('open'),300)}
+
+/* التفكيك: مشترك بين المراحل ٢ و٣ و٥ */
+function splitter(top,bot,then,target='#work'){T.split={then,target,top,bot,picked:false};$(target).innerHTML=board({top,bot,t:top/10|0,o:top%10,drag:true})+dropZone}
+function doSplit(){const s=T.split;if(!s)return;T.split=null;snd('open');const t=s.top/10|0,o=s.top%10;$(s.target).innerHTML=board({top:s.top,bot:s.bot,t:t-1,o:o+10,nw:o})+`<h2 class="glow">تحولت عشرة واحدة إلى ١٠ آحاد! العشرات: ${ar(t-1)} ، الآحاد: ${ar(o+10)}</h2>`;later(s.then,900)}
+
+function s2(){stage('<div class="q">٣٤ − ٦</div><div id="work"></div><div class="panel" id="ask"><h2>اسحب عمود عشرات واحدًا وفكّه</h2></div>');
+const A=(h)=>$('#ask').innerHTML=h,hint='عشرة آحاد جديدة أضيفت إلى الآحاد الأربعة.';
+splitter(34,6,()=>A(ask('2a',['١٢','١٣','١٤','١٥'],2,hint,()=>later(()=>A(ask('2b',['٦','٧','٨','٩'],2,hint,()=>{$('#work').innerHTML=board({top:34,bot:6,t:2,o:14,x:6,res:['',8]});later(()=>A(ask('2c',['١','٢','٣','٤'],1,'فككنا عشرة واحدة من ثلاث عشرات.',()=>{$('#work').innerHTML=board({top:34,bot:6,t:2,o:14,x:6,res:[2,8]})+'<div class="q">٣٤ − ٦ = ٢٨</div>';later(()=>finish('٣٤ − ٦ = ٢٨'),2200)},'كم بقي من العشرات؟')),1000)},'اطرح ٦ آحاد من ١٤ آحادًا.')),900),'كم أصبح لدينا من الآحاد بعد التفكيك؟')))}
+
+function s3(){const c=T.round;
+if(!c){stage(`<p>🔍 مختبر التحقيق: البطاقة الأولى</p><div class="panel q" id="card">٣٤ − ٦ = ٣٢</div><div class="panel" id="ask">${ask('3a',['صحيحة','غير صحيحة'],1,'راجع خانة الآحاد.',()=>later(()=>{$('#card').classList.add('glow');$('#ask').innerHTML=ask('3b',['طرح ٦ من ٤ دون إعادة تجميع.','حوّل عشرة إلى آحاد أولًا.','طرح ٦ من ١٤.'],0,'فكر: من أي عدد طُرح الآخر؟',()=>later(()=>{T.round=1;s3()},1500),'ما سبب الخطأ؟')},900),'محقق صغير كتب هذه الإجابة، هل طريقته صحيحة؟')}</div>`);return}
+stage(`<p>🔍 البطاقة الثانية</p><div class="panel q" id="card">٥٢ − ١٧ = ٤٥</div><div id="work"></div><div class="panel" id="ask">${ask('3c',['لم يُعد تجميع عشرة إلى آحاد.','طرح الآحاد بعد إعادة التجميع.','أبقى العشرات بعد الطرح صحيحة.'],0,'هل يمكنك طرح ٧ من ٢ دون إعادة التجميع؟',()=>later(fix,900),'أين الخطأ في هذه المحاولة؟')}</div>`)}
+function fix(){$('#card').classList.add('glow');$('#card').textContent='🔍 صحّح العملية: ٥٢ − ١٧';const A=h=>$('#ask').innerHTML=h,hint='هل يمكنك طرح ٧ من ٢ دون إعادة التجميع؟';A('<h2>اسحب عمود عشرات إلى منطقة التفكيك</h2>');
+splitter(52,17,()=>A(ask('3d',['٤','٥','٦'],1,hint,()=>{$('#work').innerHTML=board({top:52,bot:17,t:4,o:12,x:7,res:['',5]});later(()=>A(ask('3e',['٢','٣','٤'],1,'بقي ٤ أعمدة، اطرح منها عشرة واحدة.',()=>{$('#work').innerHTML=board({top:52,bot:17,t:4,o:12,x:7,xt:1,res:[3,5]})+'<div class="q">٥٢ − ١٧ = ٣٥</div>';later(()=>finish('صحّحت الخطأ: الناتج ٣٥.'),2200)},'اطرح العشرات: ٤ − ١ = ؟')),900)},'اطرح الآحاد: ١٢ − ٧ = ؟'))) }
+
+const RACE=[[34,6,[38,28,32],'لدينا ٤ آحاد ونحتاج إلى طرح ٦.'],[52,17,[35,45,39],'أعد تجميع عشرة واحدة قبل طرح الآحاد.'],[34,26,[12,18,8],'انظر إلى الآحاد أولًا، هل تحتاج إلى إعادة تجميع؟']];
+function s4(){const r=T.round,[a,b,o,h]=RACE[r];T.build=[0,0];T.lock=false;S.time=20;
+stage(`<p>الجولة ${ar(r+1)} من ٣</p><div class="time">⏱ ${ar(20)}</div><div class="row"><div class="panel tower" aria-label="البرج">${'<i></i>'.repeat(r)}</div><div>${board({top:a,bot:b,t:a/10|0,o:a%10})}</div></div><div class="q">${ar(a)} − ${ar(b)} = ؟</div><div class="panel">${ask('4'+r,o.map(ar),o.indexOf(a-b),h,round,'اختر الناتج')}<p>أو ابنِ الناتج بالمكعبات:</p><button data-a="build" data-v="t+">+ عشرة</button><button data-a="build" data-v="t-">− عشرة</button><button data-a="build" data-v="o+">+ آحاد</button><button data-a="build" data-v="o-">− آحاد</button><div class="row" id="built"></div><button class="go" data-a="check">تحقق من البناء</button></div>`);
+tick=setInterval(()=>{if(S.paused||T.lock||$('.ov'))return;S.time--;const e=$('.time');if(!e)return;e.textContent='⏱ '+ar(S.time);e.classList.toggle('hot',S.time<=5);if(S.time<=5&&S.time>0)snd('count');if(S.time<=0){wrong('4'+r,h);say('انتهى الوقت، حاول مرة أخرى! 💡 '+h);S.time=20}},1000)}
+function round(){T.lock=true;$('.tower').insertAdjacentHTML('beforeend','<i></i>');later(()=>{clearInterval(tick);if(++T.round<3)s4();else finish('اكتملت أبراج السباق الثلاثة!')},1600)}
+
+function s5(){const a=S.mode=='team'?S.cur:0,b=S.mode=='team'?(a+1)%S.players.length:0;
+T={ids:[a,b],names:S.mode=='team'?[S.players[a].n,S.players[b].n]:['فريق العشرات','فريق الآحاد'],pick:[null,null],prover:null};
+stage(`<p>رأيك ضد رأيي. المعلم يستطيع تعديل الاسمين:</p><div class="row">${T.names.map((n,i)=>`<input class="tn" data-i="${i}" value="${esc(n)}" maxlength="20">`).join('')}</div><div class="q">٥٢ − ١٧</div>${board({top:52,bot:17,t:5,o:2})}
+<div class="row">${[['الطريقة الأولى','نفكك عشرة واحدة، فتصبح الآحاد ١٢.<br>١٢ − ٧ = ٥<br>٤ − ١ = ٣<br>الناتج ٣٥'],['الطريقة الثانية','نطرح ٢ من ٧ مباشرة: ٥<br>ثم ١ من ٥: ٤<br><br>الناتج ٤٥']].map(m=>`<div class="panel" style="flex:1;min-width:260px"><h2>${m[0]}</h2><p>${m[1]}</p></div>`).join('')}</div><div class="panel" id="ask"></div><div id="work"></div>`);turn()}
+const tn=i=>esc(T.names[i]);
+function turn(){const i=T.pick[0]==null?0:1;$('#ask').innerHTML=`<h2>${tn(i)}: اعرضوا رأيكم، أي طريقة تدافعون عنها؟</h2><button data-a="pick" data-v="0">الطريقة الأولى</button><button data-a="pick" data-v="1">الطريقة الثانية</button>`}
+function debate(){$('#work').innerHTML='';T.split=null;$('#ask').innerHTML=`<p>${[0,1].map(i=>`${tn(i)}: الطريقة ${T.pick[i]?'الثانية':'الأولى'}`).join(' | ')}</p><h2>أيّ فريق يقدّم الدليل بالمكعبات؟</h2>${[0,1].map(i=>`<button data-a="prove" data-v="${i}">${tn(i)}</button>`).join('')}`}
+function prove(i){T.prover=i;T.removed=[0,0];$('#ask').innerHTML=`<h2>${tn(i)}: رتّبوا المكعبات لإثبات رأيكم</h2><button data-a="object">✋ ${tn(1-i)}: نعترض، أعيدوا التحقق</button>`;splitter(52,17,removeStep)}
+function removeStep(){const[o,t]=T.removed;$('#work').innerHTML=board({top:52,bot:17,t:4,o:12,x:o,xt:t})+`<p>أبعدوا ٧ آحاد وعشرة واحدة، ثم تحققوا.</p><button data-a="take" data-v="0">أبعد آحادًا</button><button data-a="take" data-v="1">أبعد عشرة</button><button data-a="undo">أعد المكعبات</button><button class="go" data-a="verify">تحقق</button><div class="fb"></div>`}
+function verify(){if(T.removed[0]!=7||T.removed[1]!=1)return wrong('5p','اطرحوا ١ من العشرات و٧ من الآحاد.');
+const p=T.ids[T.prover];award('5r',200,p);T.ids.forEach((id,i)=>{if(!T.pick[i]){award('5pick'+i,100,id);if(!S.bad['5pick'+i])award('5first'+i,50,id)}});if(S.mode=='team')S.cur=p;head();
+$('#work').innerHTML=board({top:52,bot:17,t:4,o:12,x:7,xt:1,res:[3,5]});$('#ask').innerHTML=`<h2 class="glow">الطريقة الأولى هي الصحيحة: الناتج ٣٥</h2>${ask('5j',['لأن ٧ أكبر من ٥.','لأنه يجب تجميع عشرة إلى ١٠ آحاد قبل طرح ٧ من ٢.','لأننا نطرح العدد الأصغر من الأكبر دائمًا.'],1,'انظروا ماذا فعلنا بعمود العشرات.',()=>later(()=>finish('الدليل: إعادة تجميع عشرة واحدة قبل طرح ٧ من ٢.'),1500),'ما الدليل؟')}`;snd('ok')}
+
+/* الأحداث */
+const ACT={
+start:()=>map(),map:()=>map(),home,final,
+setup:v=>{if(S.players.some(p=>p.score)){T.after=v;ACT.reset()}else setup(v)},
+count:v=>setup('team',+v),
+begin:v=>{const names=[...document.querySelectorAll('.nm')].map((e,i)=>e.value.trim()||(v=='solo'?'محقق صغير':'فريق '+(i+1)));S={...fresh(),sound:S.sound,mode:v,players:names.map(player)};map()},
+enter:v=>enter(+v),replay:()=>enter(S.stage),next:()=>enter(S.stage+1),unlock:()=>{const n=S.stage+1;S.stage=n;map(n)},
+close:()=>{close();head()},
+ans:(v,el)=>{const q=Q;if(!q||q.lock)return;if(+v===q.ok){q.lock=true;el.classList.add('go');good(q.key);q.next()}else{el.disabled=true;wrong(q.key,q.hint);if(el.parentNode.querySelectorAll('button:not(:disabled)').length<2)later(()=>el.parentNode.querySelectorAll('button').forEach(b=>b.disabled=false),1500)}},
+rod:(v,el)=>{if(!T.split)return;snd('pick');document.querySelectorAll('.rod.sel').forEach(r=>r.classList.remove('sel'));el.classList.add('sel');T.split.picked=true},
+zone:()=>{if(T.split&&T.split.picked)doSplit()},
+build:v=>{if(T.lock)return;const i=v[0]=='t'?0:1;T.build[i]=Math.max(0,Math.min(i?19:9,T.build[i]+(v[1]=='+'?1:-1)));$('#built').innerHTML=`<div class="cubes">${rods(T.build[0])}</div><div class="cubes">${units(T.build[1])}</div><b class="q">${ar(T.build[0]*10+T.build[1])}</b>`},
+check:()=>{if(T.lock)return;const[a,b,,h]=RACE[T.round],k='4'+T.round;if(T.build[0]*10+T.build[1]===a-b&&T.build[1]<10){Q.lock=true;good(k);round()}else wrong(k,h)},
+pick:v=>{const i=T.pick[0]==null?0:1;T.pick[i]=+v;if(+v)S.bad['5pick'+i]=1,S.err[4]=1;i?debate():turn()},
+prove:v=>prove(+v),
+object:()=>{const i=T.prover;prove(i);say('');float('إعادة التحقق!')},
+take:v=>{const i=+v;if(T.removed[i]<(i?4:12))T.removed[i]++;removeStep()},
+undo:()=>{T.removed=[0,0];removeStep()},
+verify,
+team:()=>{S.cur=(S.cur+1)%S.players.length;S.streak=0;if(view=='stage'&&S.stage==4&&!S.done[4])enter(4);else head();save();float('دور '+S.players[S.cur].n)},
+board:()=>overlay(`<h1>لوحة المتصدرين</h1>${ranking()}<button class="go" data-a="close">إغلاق</button>`),
+sound:(v,el)=>{S.sound=!S.sound;save();head();snd('click')},
+full:()=>{const d=document,e=d.documentElement,no=()=>float('ملء الشاشة غير مدعوم');if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return no();const r=f.call(e);if(r&&r.catch)r.catch(no)}},
+pause:()=>{if($('.ov'))return;S.paused=true;overlay('<h1>⏸ اللعبة متوقفة</h1><button class="go" data-a="resume">استئناف</button>')},
+resume:()=>{S.paused=false;close()},
+reset:()=>{S.paused=true;overlay('<h2>هل تريد إعادة اللعبة وحذف جميع النتائج؟</h2><button class="go" data-a="yes">نعم، أعد اللعبة</button><button data-a="no">إلغاء</button>')},
+no:()=>{S.paused=false;T.after=null;close()},
+yes:()=>{const v=T.after;S={...fresh(),sound:S.sound};T={};save();if(v)setup(v);else enter(0)}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;if(!['ans','sound'].includes(el.dataset.a))snd('click');ACT[el.dataset.a](el.dataset.v,el)});
+document.addEventListener('input',e=>{if(!e.target.matches('.tn'))return;const i=+e.target.dataset.i,n=e.target.value.trim();if(!n)return;T.names[i]=n;if(S.mode=='team'){S.players[T.ids[i]].n=n;head();save()}});
+
+/* السحب بالماوس واللمس */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('button.rod');if(r&&T.split)drag={r,x:e.clientX,y:e.clientY,g:null}});
+document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.g=drag.r.cloneNode(true);drag.g.style.cssText='position:fixed;pointer-events:none;z-index:40';document.body.append(drag.g)}drag.g.style.left=e.clientX-20+'px';drag.g.style.top=e.clientY-70+'px'});
+function drop(e){if(!drag)return;const g=drag.g;drag=null;if(!g)return;g.remove();const z=document.elementFromPoint(e.clientX,e.clientY);if(e.type=='pointerup'&&z&&z.closest('.drop'))doSplit()}
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+home();
+</script>
+</body>
+</html>

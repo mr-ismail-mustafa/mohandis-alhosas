@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مغامرة محققي الاستلاف – سرّ العشرات المفقودة</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap');
+
+  :root {
+    --font-main: 'Cairo', 'Tahoma', 'Segoe UI', sans-serif;
+    --bg-sky: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
+    --gold: #fbbf24;
+    --gold-dark: #d97706;
+    --ones-color: #facc15;
+    --ones-border: #ca8a04;
+    --tens-color: #10b981;
+    --tens-border: #047857;
+    --card-bg: rgba(255, 255, 255, 0.96);
+    --text-dark: #0f172a;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --shadow-3d: 0 10px 25px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.6);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: var(--font-main);
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-sky);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= TOP HUD BAR ================= */
+  #hud-bar {
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 3px solid var(--gold);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 2px solid #38bdf8;
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  }
+
+  .hud-pill.gold {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .hud-btn {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-bottom: 4px solid #1e3a8a;
+    border-radius: 12px;
+    padding: 7px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, filter 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hud-btn:hover { filter: brightness(1.1); }
+  .hud-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
+  .hud-btn.warn { background: linear-gradient(180deg, #f59e0b, #d97706); border-color: #92400e; }
+  .hud-btn.danger { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #7f1d1d; }
+  .hud-btn.green { background: linear-gradient(180deg, #10b981, #047857); border-color: #064e3b; }
+
+  /* Floating score delta */
+  .score-pop {
+    position: fixed;
+    top: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fde047;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    pointer-events: none;
+    animation: floatUp 1.3s ease-out forwards;
+    z-index: 9999;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+    50% { transform: translate(-50%, -30px) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -65px) scale(1); }
+  }
+
+  /* ================= SCREENS ================= */
+  .screen {
+    display: none;
+    flex: 1;
+    padding: 20px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= START SCREEN & 3D MAGIC BOX ================= */
+  .hero-header {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    margin: 0;
+    background: linear-gradient(to bottom, #ffffff, #fde047);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+  }
+  .hero-subtitle {
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    color: #7dd3fc;
+    margin: 5px 0 0;
+    font-weight: 800;
+  }
+
+  .magic-stage-showcase {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 24px;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 28px;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 850px) {
+    .magic-stage-showcase { grid-template-columns: 1fr; }
+  }
+
+  /* 3D Chest CSS */
+  .chest-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 900px;
+  }
+  .magic-chest {
+    width: 210px;
+    height: 165px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: floatChest 3.5s ease-in-out infinite;
+  }
+  @keyframes floatChest {
+    0%, 100% { transform: translateY(0) rotateY(-8deg); }
+    50% { transform: translateY(-10px) rotateY(8deg); }
+  }
+  .chest-lid {
+    width: 210px;
+    height: 60px;
+    background: linear-gradient(180deg, #b45309, #78350f);
+    border: 5px solid var(--gold);
+    border-radius: 24px 24px 4px 4px;
+    position: relative;
+    box-shadow: inset 0 6px 10px rgba(255,255,255,0.3);
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: top center;
+  }
+  .magic-chest.open .chest-lid {
+    transform: rotateX(48deg) translateY(-18px);
+  }
+  .chest-body {
+    width: 200px;
+    height: 105px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #92400e, #451a03);
+    border: 5px solid var(--gold);
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+  }
+  .chest-lock {
+    width: 38px;
+    height: 44px;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #d97706);
+    border: 3px solid #78350f;
+    border-radius: 10px;
+    position: absolute;
+    top: -22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  }
+  .chest-banner {
+    background: #fef3c7;
+    color: #78350f;
+    padding: 4px 12px;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 0.95rem;
+    border: 2px solid #d97706;
+    margin-top: 14px;
+  }
+
+  /* ================= 3D PLACE VALUE BOARD & CUBES ================= */
+  .pv-board {
+    background: #ffffff;
+    color: var(--text-dark);
+    border-radius: 22px;
+    border: 5px solid #38bdf8;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    overflow: hidden;
+  }
+  .pv-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #0284c7;
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.35rem;
+    text-align: center;
+  }
+  .pv-header div {
+    padding: 10px;
+    border-left: 3px solid rgba(255,255,255,0.3);
+  }
+  .pv-header div:last-child { border-left: none; }
+
+  .pv-equation-strip {
+    background: #f1f5f9;
+    padding: 10px;
+    text-align: center;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: #0f172a;
+    border-bottom: 3px dashed #cbd5e1;
+    letter-spacing: 2px;
+  }
+
+  .pv-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 210px;
+  }
+  .pv-col {
+    padding: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 10px;
+    border-left: 3px dashed #cbd5e1;
+    position: relative;
+  }
+  .pv-col:last-child { border-left: none; }
+  .pv-col.ones-zone { background: #fefce8; }
+  .pv-col.tens-zone { background: #ecfdf5; }
+
+  /* 3D Unit Cube */
+  .cube-unit {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, #fef08a 0%, #eab308 100%);
+    border: 2px solid #a16207;
+    border-radius: 7px;
+    box-shadow: 4px 4px 0px #ca8a04, 6px 6px 10px rgba(0,0,0,0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #713f12;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .cube-unit.pop-in {
+    animation: cubeDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+  .cube-unit.crossed {
+    opacity: 0.3;
+    position: relative;
+    transform: scale(0.85);
+  }
+  .cube-unit.crossed::after {
+    content: '✕';
+    position: absolute;
+    color: #dc2626;
+    font-size: 1.5rem;
+    font-weight: 900;
+  }
+
+  @keyframes cubeDrop {
+    from { opacity: 0; transform: translateY(-40px) scale(0.4); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 3D Ten Rod */
+  .rod-ten {
+    width: 34px;
+    height: 155px;
+    background: linear-gradient(90deg, #34d399 0%, #059669 100%);
+    border: 2px solid #065f46;
+    border-radius: 8px;
+    box-shadow: 5px 5px 0px #047857, 7px 7px 12px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 0;
+    cursor: grab;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .rod-ten:hover {
+    transform: translateY(-5px) scale(1.04);
+    box-shadow: 6px 8px 0px #047857, 0 0 18px rgba(16, 185, 129, 0.7);
+  }
+  .rod-ten:active { cursor: grabbing; }
+  .rod-segment {
+    height: 11px;
+    border-bottom: 1px solid rgba(6, 95, 70, 0.45);
+    width: 100%;
+  }
+  .rod-segment:last-child { border-bottom: none; }
+
+  /* ================= MODE SETUP & CONTROLS ================= */
+  .mode-panel {
+    background: var(--card-bg);
+    color: var(--text-dark);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow-3d);
+    margin-bottom: 20px;
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .mode-tab {
+    padding: 12px 26px;
+    border-radius: 16px;
+    border: 3px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #334155;
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0369a1;
+    box-shadow: 0 6px 15px rgba(2, 132, 199, 0.35);
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .styled-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 2px solid #94a3b8;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+    outline: none;
+  }
+  .styled-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.2); }
+
+  .big-start-btn {
+    display: block;
+    margin: 20px auto 0;
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    color: #451a03;
+    font-size: 1.5rem;
+    font-weight: 900;
+    padding: 16px 46px;
+    border: none;
+    border-bottom: 6px solid #b45309;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(245, 158, 11, 0.5);
+    transition: transform 0.15s;
+  }
+  .big-start-btn:hover { transform: scale(1.04); }
+  .big-start-btn:active { transform: translateY(4px); border-bottom-width: 2px; }
+
+  /* ================= PROGRESS MAP (5 GATES) ================= */
+  .map-track {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-top: 15px;
+  }
+  @media (max-width: 900px) {
+    .map-track { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  }
+
+  .gate-card {
+    background: linear-gradient(180deg, #1e293b, #0f172a);
+    border: 3px solid #475569;
+    border-radius: 22px;
+    padding: 18px 14px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 220px;
+  }
+  .gate-card.unlocked {
+    border-color: #38bdf8;
+    cursor: pointer;
+    background: linear-gradient(180deg, #1e3a8a, #172554);
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+  }
+  .gate-card.unlocked:hover { transform: translateY(-6px); }
+  .gate-card.completed {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #065f46, #022c22);
+    cursor: pointer;
+  }
+  .gate-card.locked {
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+  .gate-icon {
+    font-size: 2.6rem;
+    margin-bottom: 8px;
+  }
+  .gate-num {
+    background: rgba(255,255,255,0.15);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .gate-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin: 4px 0;
+  }
+  .gate-status {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.35);
+  }
+
+  @keyframes shakeLock {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-12deg); }
+    75% { transform: rotate(12deg); }
+  }
+  .shake-anim { animation: shakeLock 0.4s ease; }
+
+  /* ================= STAGE CONTAINER THEMES ================= */
+  .stage-box {
+    background: var(--card-bg);
+    color: var(--text-dark);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    border: 6px solid #38bdf8;
+    position: relative;
+  }
+  .stage-theme-1 { border-color: #ef4444; background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%); }
+  .stage-theme-2 { border-color: #0284c7; background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%); }
+  .stage-theme-3 { border-color: #eab308; background: linear-gradient(180deg, #fefce8 0%, #ffffff 100%); }
+  .stage-theme-4 { border-color: #d946ef; background: linear-gradient(180deg, #fdf4ff 0%, #ffffff 100%); }
+  .stage-theme-5 { border-color: #10b981; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
+
+  .stage-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid #e2e8f0;
+    margin-bottom: 18px;
+  }
+  .stage-badge-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  .anchor-question-box {
+    background: #1e293b;
+    color: #fde047;
+    padding: 12px 18px;
+    border-radius: 16px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 18px;
+    border-right: 6px solid var(--gold);
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .choice-btn {
+    background: #ffffff;
+    border: 3px solid #94a3b8;
+    border-bottom-width: 6px;
+    border-radius: 18px;
+    padding: 16px 18px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #0f172a;
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .choice-btn:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); }
+  .choice-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .choice-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+  .feedback-banner {
+    margin-top: 16px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .feedback-banner.show { display: flex; }
+  .feedback-banner.ok { background: #dcfce7; color: #166534; border: 2px solid #22c55e; }
+  .feedback-banner.err { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
+
+  /* Drag & Drop Decompose Zone */
+  .decompose-dropzone {
+    border: 4px dashed #0284c7;
+    background: #f0f9ff;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .decompose-dropzone.drag-over {
+    background: #bae6fd;
+    border-color: #0369a1;
+    transform: scale(1.02);
+  }
+
+  /* Stage 4 Tower Race */
+  .tower-arena {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 24px;
+    height: 170px;
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 16px;
+    border: 3px solid #e2e8f0;
+    margin-bottom: 16px;
+  }
+  .tower-pillar {
+    width: 85px;
+    background: #e2e8f0;
+    border-radius: 12px 12px 4px 4px;
+    height: 135px;
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 4px;
+    gap: 4px;
+    border: 2px solid #cbd5e1;
+  }
+  .tower-block {
+    height: 38px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #d946ef, #9333ea);
+    color: #fff;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: cubeDrop 0.4s ease;
+  }
+
+  .timer-pill {
+    font-size: 1.4rem;
+    font-weight: 900;
+    padding: 6px 18px;
+    border-radius: 50px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 3px solid #38bdf8;
+  }
+  .timer-pill.urgent {
+    background: #dc2626;
+    color: #fff;
+    border-color: #fef08a;
+    animation: pulseUrgent 0.6s infinite alternate;
+  }
+  @keyframes pulseUrgent {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+
+  /* Stage 5 Debate Arena */
+  .debate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin: 16px 0;
+  }
+  @media (max-width: 768px) { .debate-grid { grid-template-columns: 1fr; } }
+
+  .method-card {
+    background: #ffffff;
+    border: 4px solid #64748b;
+    border-radius: 22px;
+    padding: 18px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .method-card:hover { transform: translateY(-4px); border-color: #0284c7; }
+  .method-card.selected { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25); }
+
+  /* ================= MODALS (LEADERBOARD, BADGE, PAUSE, CONFIRM) ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: #ffffff;
+    color: var(--text-dark);
+    border-radius: 28px;
+    max-width: 680px;
+    width: 100%;
+    padding: 28px;
+    border: 5px solid var(--gold);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+    text-align: center;
+    animation: popModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  @keyframes popModal {
+    from { transform: scale(0.75); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .badge-3d-display {
+    width: 130px;
+    height: 130px;
+    margin: 10px auto 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+    border: 6px solid #fff;
+    box-shadow: 0 12px 30px rgba(245, 158, 11, 0.6), inset 0 4px 10px rgba(255,255,255,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    animation: spinBadge 1.2s ease-out;
+  }
+  @keyframes spinBadge {
+    0% { transform: rotateY(0deg) scale(0.4); }
+    100% { transform: rotateY(360deg) scale(1); }
+  }
+
+  table.lb-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 1.1rem;
+  }
+  table.lb-table th {
+    background: #0f172a;
+    color: var(--gold);
+    padding: 12px;
+  }
+  table.lb-table td {
+    padding: 12px;
+    border-bottom: 2px solid #e2e8f0;
+    font-weight: 800;
+  }
+  table.lb-table tr.active-row { background: #fef9c3; }
+
+  /* Confetti Canvas */
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2000;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ================= TOP HUD BAR ================= -->
+<header id="hud-bar">
+  <div class="hud-group">
+    <div class="hud-pill gold" id="hud-player-name">🕵️ محقق الاستلاف</div>
+    <div class="hud-pill gold">🏆 النقاط: <span id="hud-score">٠</span></div>
+    <div class="hud-pill">⭐ النجوم: <span id="hud-stars">٠</span></div>
+    <div class="hud-pill">🏅 الشارات: <span id="hud-badges">٠</span> / ٥</div>
+    <div class="hud-pill" id="hud-streak-pill" style="display:none; border-color:#f43f5e;">🔥 تتابع: <span id="hud-streak">٠</span></div>
+  </div>
+
+  <div class="hud-group">
+    <button class="hud-btn green" id="btn-next-team" style="display:none;" onclick="switchNextTeam()">🔄 الفريق التالي</button>
+    <button class="hud-btn" onclick="openMapScreen()">🗺️ خريطة المراحل</button>
+    <button class="hud-btn warn" onclick="openLeaderboard()">📊 لوحة المتصدرين</button>
+    <button class="hud-btn" id="btn-sound" onclick="toggleSound()">🔊 الصوت: تشغيل</button>
+    <button class="hud-btn" onclick="togglePause()">⏸️ إيقاف مؤقت</button>
+    <button class="hud-btn" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+    <button class="hud-btn danger" onclick="confirmResetGame()">🔁 إعادة اللعبة</button>
+  </div>
+</header>
+
+<!-- ================= SCREEN 1: START & STORY SCREEN ================= -->
+<section id="screen-start" class="screen active">
+  <div class="hero-header">
+    <h1 class="hero-title">مغامرة محققي الاستلاف</h1>
+    <p class="hero-subtitle">سرّ العشرات المفقودة — الصف الثاني الابتدائي</p>
+  </div>
+
+  <div class="magic-stage-showcase">
+    <!-- 3D Magic Box & Story -->
+    <div class="chest-wrapper">
+      <div class="magic-chest" id="intro-chest" onclick="toggleIntroChest()">
+        <div class="chest-lid"></div>
+        <div class="chest-body">
+          <div class="chest-lock">🔒</div>
+          <div class="chest-banner">لغز العشرات المفقودة</div>
+        </div>
+      </div>
+      <div style="margin-top:16px; text-align:center; background:rgba(15,23,42,0.75); padding:14px; border-radius:18px; border:2px solid var(--gold);">
+        <div style="font-size:1.2rem; font-weight:900; color:#fde047;">«لدينا ٤ آحاد فقط، ونحتاج إلى طرح ٦!»</div>
+        <p style="margin:8px 0 0; font-size:1.05rem; color:#e0f2fe; line-height:1.6;">
+          السؤال المحوري: كيف نطرح عددًا أكبر من الآحاد المتاحة لدينا في جدول المنازل دون أن ننقص شيئًا خطأ؟
+        </p>
+      </div>
+    </div>
+
+    <!-- HERO PRODUCT: Place Value Board 34 - 6 -->
+    <div class="pv-board">
+      <div class="pv-equation-strip">٣٤ − ٦ = ؟</div>
+      <div class="pv-header">
+        <div>الآحاد</div>
+        <div>العشرات</div>
+      </div>
+      <div class="pv-columns">
+        <div class="pv-col ones-zone" id="hero-ones">
+          <div class="cube-unit">١</div>
+          <div class="cube-unit">١</div>
+          <div class="cube-unit">١</div>
+          <div class="cube-unit">١</div>
+        </div>
+        <div class="pv-col tens-zone" id="hero-tens">
+          <div class="rod-ten"><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div></div>
+          <div class="rod-ten"><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div></div>
+          <div class="rod-ten"><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div><div class="rod-segment"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player / Team Mode Setup -->
+  <div class="mode-panel">
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-solo" onclick="selectGameMode('solo')">👤 اللعب الفردي</button>
+      <button class="mode-tab" id="tab-team" onclick="selectGameMode('team')">👥 اللعب الجماعي (حتى ٤ فرق)</button>
+    </div>
+
+    <div id="setup-solo" style="max-width:450px; margin:0 auto; text-align:center;">
+      <input type="text" id="solo-name-input" class="styled-input" placeholder="اكتب اسم الطالب هنا (اختياري)..." maxlength="25">
+    </div>
+
+    <div id="setup-team" style="display:none;">
+      <div style="text-align:center; margin-bottom:10px; font-weight:800; color:#334155;">
+        أدخل أسماء الفرق المشاركة (من فريقين إلى ٤ فرق):
+      </div>
+      <div class="input-grid">
+        <input type="text" id="team-input-0" class="styled-input" value="فريق العشرات" maxlength="22">
+        <input type="text" id="team-input-1" class="styled-input" value="فريق الآحاد" maxlength="22">
+        <input type="text" id="team-input-2" class="styled-input" placeholder="الفريق الثالث (اختياري)" maxlength="22">
+        <input type="text" id="team-input-3" class="styled-input" placeholder="الفريق الرابع (اختياري)" maxlength="22">
+      </div>
+    </div>
+
+    <button class="big-start-btn" onclick="startAdventure()">🚀 ابدأ المغامرة</button>
+  </div>
+</section>
+
+<!-- ================= SCREEN 2: PROGRESS MAP ================= -->
+<section id="screen-map" class="screen">
+  <div class="hero-header">
+    <h2 class="hero-title" style="font-size:2.3rem;">🗺️ خريطة بوابات المغامرة</h2>
+    <p class="hero-subtitle">أكمل كل بوابة لتجمع الشارات الخمس وتفتح معركة الفرق الكبرى!</p>
+  </div>
+
+  <div id="map-unlock-banner" style="display:none; background:#10b981; color:#fff; text-align:center; padding:12px; border-radius:16px; font-size:1.3rem; font-weight:900; margin-bottom:14px; box-shadow:0 6px 15px rgba(16,185,129,0.5);">
+    ✨ تم فتح المرحلة الجديدة! ✨
+  </div>
+
+  <div class="map-track" id="map-gates-container"></div>
+
+  <div style="margin-top:24px; background:rgba(15,23,42,0.85); border-radius:20px; padding:16px; border:2px solid #38bdf8;">
+    <h3 style="margin:0 0 10px; color:#fde047;">🏅 خزانة الشارات المكتسبة:</h3>
+    <div id="badges-shelf" style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;"></div>
+  </div>
+</section>
+
+<!-- ================= SCREEN 3: ACTIVE STAGE ARENA ================= -->
+<section id="screen-stage" class="screen">
+  <div id="stage-container" class="stage-box"></div>
+</section>
+
+<!-- ================= SCREEN 4: FINAL VICTORY SCREEN ================= -->
+<section id="screen-victory" class="screen">
+  <div class="stage-box" style="text-align:center; border-color:var(--gold); background:linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);">
+    <div class="magic-chest open" style="margin:0 auto 14px;">
+      <div class="chest-lid"></div>
+      <div class="chest-body">
+        <div class="chest-lock">🔓</div>
+        <div class="chest-banner">اكتمل اللغز!</div>
+      </div>
+    </div>
+
+    <h1 style="font-size:2.6rem; font-weight:900; color:#b45309; margin:6px 0;">أحسنتم يا محققي الاستلاف!</h1>
+    <h2 style="font-size:1.6rem; color:#047857; margin:0 0 18px;">اكتملت المهمة بنجاح</h2>
+
+    <div id="victory-stats" style="display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:20px;"></div>
+    <div id="victory-badges" style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:20px;"></div>
+    <div id="victory-leaderboard-wrap" style="max-width:750px; margin:0 auto 20px;"></div>
+
+    <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+      <button class="big-start-btn" style="margin:0;" onclick="confirmResetGame()">🔁 العب من جديد</button>
+      <button class="hud-btn warn" style="font-size:1.2rem; padding:14px 24px;" onclick="openLeaderboard()">📊 عرض لوحة المتصدرين</button>
+      <button class="hud-btn" style="font-size:1.2rem; padding:14px 24px;" onclick="openMapScreen()">🗺️ العودة إلى خريطة المراحل</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+<!-- Badge & Stage Reward Modal -->
+<div class="modal-backdrop" id="modal-reward">
+  <div class="modal-card">
+    <h2 id="reward-title" style="font-size:2rem; font-weight:900; color:#047857; margin:0;">رائع! اكتشفت الدليل!</h2>
+    <div class="badge-3d-display" id="reward-badge-icon">🏅</div>
+    <h3 id="reward-badge-name" style="font-size:1.5rem; color:#b45309; margin:4px 0;">شارة عين المحقق</h3>
+    <p id="reward-desc" style="font-size:1.15rem; font-weight:700; color:#334155;"></p>
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:18px; flex-wrap:wrap;">
+      <button class="hud-btn green" style="font-size:1.25rem; padding:12px 28px;" id="reward-next-btn" onclick="proceedAfterReward()">➡️ المرحلة التالية</button>
+      <button class="hud-btn" style="font-size:1.15rem; padding:12px 22px;" onclick="closeModal('modal-reward'); openMapScreen();">🗺️ خريطة المراحل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Leaderboard Modal -->
+<div class="modal-backdrop" id="modal-leaderboard">
+  <div class="modal-card">
+    <h2 style="font-size:1.9rem; font-weight:900; color:#0f172a; margin:0;">🏆 لوحة المتصدرين</h2>
+    <div id="leaderboard-content"></div>
+    <button class="hud-btn" style="font-size:1.15rem; padding:10px 26px;" onclick="closeModal('modal-leaderboard')">إغلاق</button>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal-card">
+    <h2 style="font-size:2rem; font-weight:900; color:#0284c7;">⏸️ اللعبة متوقفة مؤقتًا</h2>
+    <p style="font-size:1.2rem; font-weight:700;">استعدوا لمواصلة التحقيق الرياضي!</p>
+    <button class="big-start-btn" onclick="togglePause()">▶️ استئناف اللعب</button>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal -->
+<div class="modal-backdrop" id="modal-reset">
+  <div class="modal-card" style="border-color:#ef4444;">
+    <h2 style="font-size:1.8rem; font-weight:900; color:#dc2626;">⚠️ تأكيد إعادة اللعبة</h2>
+    <p style="font-size:1.25rem; font-weight:800; color:#1e293b;">هل تريد إعادة اللعبة وحذف جميع النتائج؟</p>
+    <div style="display:flex; justify-content:center; gap:14px; margin-top:20px;">
+      <button class="hud-btn danger" style="font-size:1.2rem; padding:12px 28px;" onclick="executeFullReset()">نعم، احذف وأعد البداية</button>
+      <button class="hud-btn" style="font-size:1.2rem; padding:12px 28px;" onclick="closeModal('modal-reset')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= ARABIC NUMERALS FORMATTER ================= */
+function toArabicNum(val) {
+  if (val === null || val === undefined || Number.isNaN(val)) return '٠';
+  const map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  return String(val).replace(/\d/g, d => map[Number(d)]);
+}
+
+/* ================= WEB AUDIO API SYNTHESIZER ================= */
+const SoundFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, type, duration, delay = 0, vol = 0.2) {
+    if (!gameState.soundEnabled) return;
+    const c = getCtx();
+    if (!c) return;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+    gain.gain.setValueAtTime(vol, c.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(c.currentTime + delay);
+    osc.stop(c.currentTime + delay + duration);
+  }
+
+  return {
+    click: () => playTone(520, 'sine', 0.08, 0, 0.15),
+    select: () => playTone(640, 'triangle', 0.12, 0, 0.18),
+    correct: () => {
+      playTone(523.25, 'triangle', 0.15, 0, 0.25);
+      playTone(659.25, 'triangle', 0.15, 0.1, 0.25);
+      playTone(783.99, 'triangle', 0.25, 0.2, 0.25);
+    },
+    wrong: () => {
+      playTone(260, 'sawtooth', 0.18, 0, 0.18);
+      playTone(210, 'sawtooth', 0.25, 0.15, 0.18);
+    },
+    star: () => {
+      playTone(880, 'sine', 0.12, 0, 0.22);
+      playTone(1174.66, 'sine', 0.25, 0.1, 0.22);
+    },
+    badge: () => {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 'triangle', 0.22, i * 0.1, 0.25));
+    },
+    unlock: () => {
+      playTone(440, 'sine', 0.15, 0, 0.2);
+      playTone(880, 'triangle', 0.3, 0.12, 0.25);
+    },
+    tick: (urgent) => playTone(urgent ? 950 : 700, 'sine', 0.06, 0, urgent ? 0.22 : 0.1),
+    victory: () => {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      notes.forEach((f, i) => playTone(f, 'triangle', 0.25, i * 0.14, 0.28));
+    }
+  };
+})();
+
+/* ================= CENTRALIZED GAME STATE ================= */
+const STORAGE_KEY = 'arabic_regrouping_detective_v1';
+
+const STAGES_META = [
+  { id: 1, title: 'لغز الآحاد المفقودة', icon: '🔍', badge: 'عين المحقق', badgeIcon: '👁️‍🗨️', theme: 'stage-theme-1' },
+  { id: 2, title: 'سر العشرة المتفككة', icon: '🧩', badge: 'مهندس العشرات', badgeIcon: '⚙️', theme: 'stage-theme-2' },
+  { id: 3, title: 'محقق الأخطاء', icon: '🕵️', badge: 'المحقق الذكي', badgeIcon: '🔎', theme: 'stage-theme-3' },
+  { id: 4, title: 'سباق النتائج', icon: '🏗️', badge: 'بطل السرعة والدقة', badgeIcon: '🏆', theme: 'stage-theme-4' },
+  { id: 5, title: 'معركة الفرق الكبرى', icon: '⚔️', badge: 'بطل الاستلاف', badgeIcon: '👑', theme: 'stage-theme-5' }
+];
+
+function createDefaultState() {
+  return {
+    mode: 'solo', // 'solo' or 'team'
+    players: [
+      { id: 0, name: 'محقق الاستلاف', score: 0, stars: 0, badges: [], streak: 0 }
+    ],
+    currentPlayerIdx: 0,
+    currentStage: 1,
+    unlockedStages: [1],
+    completedStages: [],
+    awardedKeys: {}, // prevent duplicate scoring per question/stage
+    soundEnabled: true,
+    paused: false
+  };
+}
+
+let gameState = loadState();
+let stageTimerInterval = null;
+let stageTimeLeft = 20;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+        parsed.paused = false;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return createDefaultState();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+  } catch (e) {}
+}
+
+function getActivePlayer() {
+  return gameState.players[gameState.currentPlayerIdx] || gameState.players[0];
+}
+
+/* ================= SCORING & ACHIEVEMENTS ENGINE ================= */
+function awardPoints(uniqueKey, points, isCorrectAnswer = true) {
+  const player = getActivePlayer();
+  if (uniqueKey && gameState.awardedKeys[uniqueKey]) return false;
+  if (uniqueKey) gameState.awardedKeys[uniqueKey] = true;
+
+  let totalAdded = points;
+  if (isCorrectAnswer) {
+    player.streak = (player.streak || 0) + 1;
+    if (player.streak > 0 && player.streak % 3 === 0) {
+      totalAdded += 50; // Streak bonus after 3 consecutive correct answers
+    }
+  }
+
+  player.score += totalAdded;
+  showScorePopup('+' + toArabicNum(totalAdded));
+  updateHUD();
+  saveState();
+  return true;
+}
+
+function resetStreak() {
+  const player = getActivePlayer();
+  player.streak = 0;
+  updateHUD();
+  saveState();
+}
+
+function showScorePopup(text) {
+  const el = document.createElement('div');
+  el.className = 'score-pop';
+  el.textContent = text + ' نقطة!';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+function completeStage(stageId, flawless) {
+  const stageKey = `stage_complete_${stageId}_${getActivePlayer().id}`;
+  const player = getActivePlayer();
+
+  if (!gameState.awardedKeys[stageKey]) {
+    gameState.awardedKeys[stageKey] = true;
+    player.score += 200; // Stage completion bonus
+    player.stars += flawless ? 2 : 1; // 1 star + 1 bonus star if flawless
+    SoundFX.star();
+  }
+
+  const meta = STAGES_META.find(s => s.id === stageId);
+  if (meta && !player.badges.includes(meta.badge)) {
+    player.badges.push(meta.badge);
+  }
+
+  if (!gameState.completedStages.includes(stageId)) {
+    gameState.completedStages.push(stageId);
+  }
+
+  const nextId = stageId + 1;
+  let unlockedNew = false;
+  if (nextId <= 5 && !gameState.unlockedStages.includes(nextId)) {
+    gameState.unlockedStages.push(nextId);
+    unlockedNew = true;
+  }
+
+  updateHUD();
+  saveState();
+  launchConfetti();
+  SoundFX.badge();
+
+  // Show Reward Modal
+  document.getElementById('reward-title').textContent = flawless
+    ? 'عبقري! أكملت المرحلة بلا أخطاء!'
+    : 'أحسنت التفكير! اكتملت المرحلة!';
+  document.getElementById('reward-badge-icon').textContent = meta.badgeIcon;
+  document.getElementById('reward-badge-name').textContent = 'شارة: ' + meta.badge;
+  document.getElementById('reward-desc').textContent =
+    `حصلت على ٢٠٠ نقطة إضافية و ${flawless ? 'نجمتين ⭐⭐' : 'نجمة ⭐'}!`;
+
+  const nextBtn = document.getElementById('reward-next-btn');
+  if (stageId < 5) {
+    nextBtn.textContent = '➡️ المرحلة التالية';
+    nextBtn.onclick = () => {
+      closeModal('modal-reward');
+      if (unlockedNew) {
+        SoundFX.unlock();
+        const b = document.getElementById('map-unlock-banner');
+        b.style.display = 'block';
+        setTimeout(() => b.style.display = 'none', 3000);
+      }
+      startStage(nextId);
+    };
+  } else {
+    nextBtn.textContent = '🏆 شاشة الانتصار النهائي';
+    nextBtn.onclick = () => {
+      closeModal('modal-reward');
+      showVictoryScreen();
+    };
+  }
+
+  openModal('modal-reward');
+}
+
+/* ================= HUD & NAVIGATION ================= */
+function updateHUD() {
+  const p = getActivePlayer();
+  const prefix = gameState.mode === 'team' ? '👥 ' : '🕵️ ';
+  document.getElementById('hud-player-name').textContent = prefix + p.name;
+  document.getElementById('hud-score').textContent = toArabicNum(p.score);
+  document.getElementById('hud-stars').textContent = toArabicNum(p.stars);
+  document.getElementById('hud-badges').textContent = toArabicNum(p.badges.length);
+
+  const streakPill = document.getElementById('hud-streak-pill');
+  if (p.streak > 0) {
+    streakPill.style.display = 'flex';
+    document.getElementById('hud-streak').textContent = toArabicNum(p.streak);
+  } else {
+    streakPill.style.display = 'none';
+  }
+
+  document.getElementById('btn-next-team').style.display =
+    gameState.mode === 'team' && gameState.players.length > 1 ? 'inline-flex' : 'none';
+
+  document.getElementById('btn-sound').textContent =
+    gameState.soundEnabled ? '🔊 الصوت: تشغيل' : '🔇 الصوت: إيقاف';
+}
+
+function showScreen(screenId) {
+  clearStageTimer();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  updateHUD();
+}
+
+function toggleIntroChest() {
+  SoundFX.click();
+  document.getElementById('intro-chest').classList.toggle('open');
+}
+
+function selectGameMode(mode) {
+  SoundFX.click();
+  gameState.mode = mode;
+  document.getElementById('tab-solo').classList.toggle('active', mode === 'solo');
+  document.getElementById('tab-team').classList.toggle('active', mode === 'team');
+  document.getElementById('setup-solo').style.display = mode === 'solo' ? 'block' : 'none';
+  document.getElementById('setup-team').style.display = mode === 'team' ? 'block' : 'none';
+}
+
+function startAdventure() {
+  SoundFX.unlock();
+  if (gameState.mode === 'solo') {
+    const val = document.getElementById('solo-name-input').value.trim();
+    gameState.players = [
+      { id: 0, name: val || 'محقق الاستلاف', score: 0, stars: 0, badges: [], streak: 0 }
+    ];
+    gameState.currentPlayerIdx = 0;
+  } else {
+    const teams = [];
+    for (let i = 0; i < 4; i++) {
+      const tName = document.getElementById(`team-input-${i}`).value.trim();
+      if (tName) {
+        teams.push({ id: i, name: tName, score: 0, stars: 0, badges: [], streak: 0 });
+      }
+    }
+    if (teams.length < 2) {
+      teams.push({ id: 0, name: 'فريق العشرات', score: 0, stars: 0, badges: [], streak: 0 });
+      teams.push({ id: 1, name: 'فريق الآحاد', score: 0, stars: 0, badges: [], streak: 0 });
+    }
+    gameState.players = teams;
+    gameState.currentPlayerIdx = 0;
+  }
+
+  gameState.unlockedStages = [1];
+  gameState.completedStages = [];
+  gameState.awardedKeys = {};
+  saveState();
+  openMapScreen();
+}
+
+function switchNextTeam() {
+  if (gameState.mode !== 'team' || gameState.players.length < 2) return;
+  SoundFX.select();
+  gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.players.length;
+  updateHUD();
+  saveState();
+  showScorePopup('دور: ' + getActivePlayer().name);
+}
+
+/* ================= PROGRESS MAP ================= */
+function openMapScreen() {
+  SoundFX.click();
+  showScreen('screen-map');
+  const container = document.getElementById('map-gates-container');
+  container.innerHTML = '';
+
+  STAGES_META.forEach(st => {
+    const isCompleted = gameState.completedStages.includes(st.id);
+    const isUnlocked = gameState.unlockedStages.includes(st.id);
+    const statusClass = isCompleted ? 'completed' : (isUnlocked ? 'unlocked' : 'locked');
+    const statusText = isCompleted ? '✅ مكتملة' : (isUnlocked ? '🔓 مفتوحة - اضغط للبدء' : '🔒 مقفلة');
+
+    const card = document.createElement('div');
+    card.className = `gate-card ${statusClass}`;
+    card.innerHTML = `
+      <div>
+        <div class="gate-num">البوابة ${toArabicNum(st.id)}</div>
+        <div class="gate-icon">${isUnlocked ? st.icon : '🔒'}</div>
+        <div class="gate-title">${st.title}</div>
+      </div>
+      <div class="gate-status">${statusText}</div>
+    `;
+    card.onclick = () => {
+      if (!isUnlocked) {
+        SoundFX.wrong();
+        card.classList.remove('shake-anim');
+        void card.offsetWidth;
+        card.classList.add('shake-anim');
+        return;
+      }
+      startStage(st.id);
+    };
+    container.appendChild(card);
+  });
+
+  // Badges Shelf
+  const shelf = document.getElementById('badges-shelf');
+  const p = getActivePlayer();
+  shelf.innerHTML = STAGES_META.map(st => {
+    const earned = p.badges.includes(st.badge);
+    return `
+      <div style="padding:10px 16px; border-radius:16px; border:2px solid ${earned ? '#fbbf24' : '#475569'};
+                  background:${earned ? 'rgba(251,191,36,0.2)' : 'rgba(30,41,59,0.6)'};
+                  opacity:${earned ? '1' : '0.45'}; font-weight:800; display:flex; align-items:center; gap:8px;">
+        <span style="font-size:1.6rem;">${st.badgeIcon}</span>
+        <span>${st.badge}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ================= STAGE ROUTER ================= */
+function startStage(stageId) {
+  if (!gameState.unlockedStages.includes(stageId)) return;
+  SoundFX.click();
+  gameState.currentStage = stageId;
+  saveState();
+  showScreen('screen-stage');
+
+  if (stageId === 1) renderStage1();
+  else if (stageId === 2) renderStage2();
+  else if (stageId === 3) renderStage3();
+  else if (stageId === 4) renderStage4();
+  else if (stageId === 5) renderStage5();
+}
+
+function renderCubeUnits(count, crossedCount = 0) {
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    const isCrossed = i >= (count - crossedCount);
+    html += `<div class="cube-unit pop-in ${isCrossed ? 'crossed' : ''}" style="animation-delay:${i * 0.03}s">١</div>`;
+  }
+  return html;
+}
+
+function renderTenRods(count, draggable = false) {
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    html += `
+      <div class="rod-ten" ${draggable ? `draggable="true" ondragstart="onRodDragStart(event)" onclick="triggerDecomposeAction()"` : ''} title="${draggable ? 'اسحب أو انقر لتفكيك العشرة' : ''}">
+        ${'<div class="rod-segment"></div>'.repeat(9)}
+      </div>
+    `;
+  }
+  return html;
+}
+
+/* =========================================================================
+   STAGE 1 — لغز الآحاد المفقودة
+   ========================================================================= */
+function renderStage1() {
+  let mistakes = 0;
+  const box = document.getElementById('stage-container');
+  box.className = 'stage-box stage-theme-1';
+  box.innerHTML = `
+    <div class="stage-header-bar">
+      <h2 class="stage-badge-title">🔍 المرحلة الأولى: لغز الآحاد المفقودة</h2>
+      <button class="hud-btn" onclick="renderStage1()">🔄 إعادة المرحلة</button>
+    </div>
+
+    <div class="anchor-question-box">
+      السؤال المحوري: كيف نطرح عددًا أكبر من الآحاد المتاحة لدينا في جدول المنازل دون أن ننقص شيئًا خطأ؟
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:20px; align-items:center;">
+      <div class="pv-board">
+        <div class="pv-equation-strip">٣٤ − ٦</div>
+        <div class="pv-header"><div>الآحاد</div><div>العشرات</div></div>
+        <div class="pv-columns">
+          <div class="pv-col ones-zone" id="s1-ones">${renderCubeUnits(4)}</div>
+          <div class="pv-col tens-zone" id="s1-tens">${renderTenRods(3)}</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="background:#fee2e2; border-right:6px solid #ef4444; padding:14px; border-radius:14px; margin-bottom:14px;">
+          <div style="font-size:1.35rem; font-weight:900; color:#991b1b;">هل نستطيع طرح ٦ من ٤ مباشرة؟</div>
+          <div style="font-size:1.05rem; font-weight:700; color:#7f1d1d; margin-top:4px;">لاحظ خانة الآحاد: يوجد ٤ مكعبات فقط!</div>
+        </div>
+
+        <div class="choice-grid" style="grid-template-columns:1fr;">
+          <button class="choice-btn" id="s1-opt-a" onclick="checkStage1('a')">أ. نعم، نطرح ٦ من ٤ مباشرة.</button>
+          <button class="choice-btn" id="s1-opt-b" onclick="checkStage1('b')">ب. نفك عشرة واحدة إلى ١٠ آحاد.</button>
+          <button class="choice-btn" id="s1-opt-c" onclick="checkStage1('c')">ج. نحذف عمود العشرات كاملًا.</button>
+        </div>
+
+        <div class="feedback-banner" id="s1-feedback"></div>
+      </div>
+    </div>
+  `;
+
+  window.checkStage1 = (choice) => {
+    const fb = document.getElementById('s1-feedback');
+    if (choice === 'b') {
+      SoundFX.correct();
+      document.getElementById('s1-opt-b').classList.add('correct');
+      // Animate decomposing 1 ten into 10 ones visually
+      document.getElementById('s1-tens').innerHTML = renderTenRods(2);
+      document.getElementById('s1-ones').innerHTML = renderCubeUnits(14);
+      awardPoints('s1_q1_' + getActivePlayer().id, 100, true);
+
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = `<span>رائع! تم تفكيك عشرة واحدة إلى ١٠ آحاد فأصبح لدينا ١٤ آحادًا!</span>`;
+      setTimeout(() => completeStage(1, mistakes === 0), 1500);
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      document.getElementById(`s1-opt-${choice}`).classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = `<span>💡 تلميح: انظر إلى أعمدة العشرات، هل يمكن تحويل أحدها إلى آحاد؟</span>`;
+    }
+  };
+}
+
+/* =========================================================================
+   STAGE 2 — سر العشرة المتفككة (Drag & Drop + 3 Sequential Questions)
+   ========================================================================= */
+function renderStage2() {
+  let mistakes = 0;
+  let decomposed = false;
+  let stepIndex = 0; // 0: drag rod, 1: how many ones, 2: 14-6, 3: remaining tens
+
+  const box = document.getElementById('stage-container');
+  box.className = 'stage-box stage-theme-2';
+  box.innerHTML = `
+    <div class="stage-header-bar">
+      <h2 class="stage-badge-title">🧩 المرحلة الثانية: سر العشرة المتفككة</h2>
+      <button class="hud-btn" onclick="renderStage2()">🔄 إعادة المرحلة</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px; align-items:start;">
+      <div>
+        <div class="pv-board">
+          <div class="pv-equation-strip" id="s2-eq">٣٤ − ٦ = ؟</div>
+          <div class="pv-header">
+            <div>الآحاد: <span id="s2-ones-count">٤</span></div>
+            <div>العشرات: <span id="s2-tens-count">٣</span></div>
+          </div>
+          <div class="pv-columns">
+            <div class="pv-col ones-zone" id="s2-ones">${renderCubeUnits(4)}</div>
+            <div class="pv-col tens-zone" id="s2-tens">${renderTenRods(3, true)}</div>
+          </div>
+        </div>
+
+        <div class="decompose-dropzone" id="s2-dropzone" style="margin-top:14px;"
+             ondragover="event.preventDefault(); this.classList.add('drag-over');"
+             ondragleave="this.classList.remove('drag-over');"
+             ondrop="handleStage2Drop(event)"
+             onclick="triggerDecomposeAction()">
+          <div style="font-size:2rem;">⚡</div>
+          <div style="font-size:1.2rem; font-weight:900; color:#0369a1;">منطقة التفكيك السحرية</div>
+          <div style="font-size:1rem; font-weight:700; color:#334155;">اسحب عمود عشرات واحدًا إلى هنا (أو انقر عليه)</div>
+        </div>
+      </div>
+
+      <div id="s2-interaction-panel" style="background:#fff; padding:20px; border-radius:20px; border:3px solid #bae6fd;">
+        <h3 style="margin-top:0; color:#0369a1; font-size:1.35rem;">الخطوة ١: إعادة التجميع</h3>
+        <p style="font-size:1.15rem; font-weight:700;">لدينا ٣ عشرات و٤ آحاد. اسحب عمود عشرات واحدًا إلى منطقة التفكيك لتحويله إلى ١٠ آحاد!</p>
+        <div class="feedback-banner" id="s2-feedback"></div>
+      </div>
+    </div>
+  `;
+
+  window.onRodDragStart = (e) => {
+    e.dataTransfer.setData('text/plain', 'ten-rod');
+  };
+
+  window.handleStage2Drop = (e) => {
+    e.preventDefault();
+    document.getElementById('s2-dropzone').classList.remove('drag-over');
+    triggerDecomposeAction();
+  };
+
+  window.triggerDecomposeAction = () => {
+    if (decomposed) return;
+    decomposed = true;
+    SoundFX.star();
+    document.getElementById('s2-tens').innerHTML = renderTenRods(2, false);
+    document.getElementById('s2-ones').innerHTML = renderCubeUnits(14);
+    document.getElementById('s2-tens-count').textContent = '٢';
+    document.getElementById('s2-ones-count').textContent = '١٤';
+    document.getElementById('s2-dropzone').innerHTML = `
+      <div style="font-size:1.25rem; font-weight:900; color:#047857;">✨ تم تفكيك عشرة واحدة إلى ١٠ آحاد بنجاح!</div>
+    `;
+    awardPoints('s2_decompose_' + getActivePlayer().id, 100, true);
+    renderStage2Question(1);
+  };
+
+  function renderStage2Question(qNum) {
+    stepIndex = qNum;
+    const panel = document.getElementById('s2-interaction-panel');
+    if (qNum === 1) {
+      panel.innerHTML = `
+        <h3 style="margin-top:0; color:#0369a1; font-size:1.35rem;">السؤال ١: كم أصبح لدينا من الآحاد بعد التفكيك؟</h3>
+        <div class="choice-grid">
+          ${[12, 13, 14, 15].map(n => `<button class="choice-btn" onclick="answerStage2(1, ${n}, this)">${toArabicNum(n)}</button>`).join('')}
+        </div>
+        <div class="feedback-banner" id="s2-feedback"></div>
+      `;
+    } else if (qNum === 2) {
+      panel.innerHTML = `
+        <h3 style="margin-top:0; color:#0369a1; font-size:1.35rem;">السؤال ٢: اطرح ٦ آحاد من ١٤ آحادًا.</h3>
+        <div class="choice-grid">
+          ${[6, 7, 8, 9].map(n => `<button class="choice-btn" onclick="answerStage2(2, ${n}, this)">${toArabicNum(n)}</button>`).join('')}
+        </div>
+        <div class="feedback-banner" id="s2-feedback"></div>
+      `;
+    } else if (qNum === 3) {
+      panel.innerHTML = `
+        <h3 style="margin-top:0; color:#0369a1; font-size:1.35rem;">السؤال ٣: كم بقي من العشرات؟</h3>
+        <div class="choice-grid">
+          ${[1, 2, 3, 4].map(n => `<button class="choice-btn" onclick="answerStage2(3, ${n}, this)">${toArabicNum(n)}</button>`).join('')}
+        </div>
+        <div class="feedback-banner" id="s2-feedback"></div>
+      `;
+    }
+  }
+
+  window.answerStage2 = (qNum, val, btn) => {
+    const fb = document.getElementById('s2-feedback');
+    const correctMap = { 1: 14, 2: 8, 3: 2 };
+    if (val === correctMap[qNum]) {
+      SoundFX.correct();
+      btn.classList.add('correct');
+      awardPoints(`s2_q${qNum}_` + getActivePlayer().id, 100, true);
+
+      if (qNum === 1) {
+        fb.className = 'feedback-banner show ok';
+        fb.innerHTML = '<span>أحسنت! ٤ + ١٠ = ١٤ آحادًا.</span>';
+        setTimeout(() => renderStage2Question(2), 1000);
+      } else if (qNum === 2) {
+        document.getElementById('s2-ones').innerHTML = renderCubeUnits(14, 6);
+        fb.className = 'feedback-banner show ok';
+        fb.innerHTML = '<span>رائع! ١٤ − ٦ = ٨ آحاد متبقية.</span>';
+        setTimeout(() => renderStage2Question(3), 1100);
+      } else if (qNum === 3) {
+        document.getElementById('s2-ones').innerHTML = renderCubeUnits(8);
+        document.getElementById('s2-ones-count').textContent = '٨';
+        document.getElementById('s2-eq').textContent = '٣٤ − ٦ = ٢٨';
+        fb.className = 'feedback-banner show ok';
+        fb.innerHTML = '<span>عبقري! الناتج النهائي: ٣٤ − ٦ = ٢٨</span>';
+        setTimeout(() => completeStage(2, mistakes === 0), 1500);
+      }
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      btn.classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = '<span>💡 تلميح: عشرة آحاد جديدة أضيفت إلى الآحاد الأربعة.</span>';
+    }
+  };
+}
+
+/* =========================================================================
+   STAGE 3 — محقق الأخطاء
+   ========================================================================= */
+function renderStage3() {
+  let mistakes = 0;
+  const box = document.getElementById('stage-container');
+  box.className = 'stage-box stage-theme-3';
+  box.innerHTML = `
+    <div class="stage-header-bar">
+      <h2 class="stage-badge-title">🕵️ المرحلة الثالثة: محقق الأخطاء</h2>
+      <button class="hud-btn" onclick="renderStage3()">🔄 إعادة المرحلة</button>
+    </div>
+    <div id="s3-body"></div>
+  `;
+
+  function showCard1() {
+    document.getElementById('s3-body').innerHTML = `
+      <div style="background:#fef9c3; border:4px solid #eab308; border-radius:20px; padding:20px; text-align:center; max-width:650px; margin:0 auto;">
+        <div style="font-size:1.1rem; font-weight:800; color:#854d0e;">بطاقة التحقيق الأولى</div>
+        <div style="font-size:2.8rem; font-weight:900; color:#0f172a; margin:10px 0;">٣٤ − ٦ = ٣٢</div>
+        <p style="font-size:1.3rem; font-weight:800;">محقق صغير كتب هذه الإجابة، هل طريقته صحيحة؟</p>
+        <div class="choice-grid">
+          <button class="choice-btn" onclick="s3CheckCard1(true, this)">✅ صحيحة</button>
+          <button class="choice-btn" onclick="s3CheckCard1(false, this)">❌ غير صحيحة</button>
+        </div>
+        <div class="feedback-banner" id="s3-fb"></div>
+      </div>
+    `;
+  }
+
+  window.s3CheckCard1 = (ans, btn) => {
+    const fb = document.getElementById('s3-fb');
+    if (ans === false) {
+      SoundFX.correct();
+      btn.classList.add('correct');
+      awardPoints('s3_c1_bool_' + getActivePlayer().id, 100, true);
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = '<span>اكتشفت الدليل! الآن حدد سبب الخطأ:</span>';
+      setTimeout(showCard1Reason, 900);
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      btn.classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = '<span>راجع خانة الآحاد! هل يمكن أن يكون الناتج ٣٢ عند طرح ٦ من ٣٤؟</span>';
+    }
+  };
+
+  function showCard1Reason() {
+    document.getElementById('s3-body').innerHTML = `
+      <div style="background:#fef9c3; border:4px solid #eab308; border-radius:20px; padding:20px; max-width:720px; margin:0 auto;">
+        <div style="font-size:2.2rem; font-weight:900; text-align:center; color:#b91c1c; background:#fee2e2; padding:8px; border-radius:12px;">
+          🔍 موضع الخطأ: ٣٤ − ٦ = ٣٢
+        </div>
+        <p style="font-size:1.3rem; font-weight:800; text-align:center;">لماذا أخطأ المحقق الصغير في هذه المسألة؟</p>
+        <div class="choice-grid" style="grid-template-columns:1fr;">
+          <button class="choice-btn" onclick="s3CheckReason1(true, this)">طرح ٦ من ٤ دون إعادة تجميع.</button>
+          <button class="choice-btn" onclick="s3CheckReason1(false, this)">حوّل عشرة إلى آحاد أولًا.</button>
+          <button class="choice-btn" onclick="s3CheckReason1(false, this)">طرح ٦ من ١٤.</button>
+        </div>
+        <div class="feedback-banner" id="s3-fb"></div>
+      </div>
+    `;
+  }
+
+  window.s3CheckReason1 = (isRight, btn) => {
+    const fb = document.getElementById('s3-fb');
+    if (isRight) {
+      SoundFX.correct();
+      btn.classList.add('correct');
+      awardPoints('s3_c1_why_' + getActivePlayer().id, 100, true);
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = '<span>ممتاز! ننتقل الآن إلى بطاقة التحقيق الثانية.</span>';
+      setTimeout(showCard2, 1100);
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      btn.classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = '<span>هناك دليل لم تلاحظه بعد! انظر كيف حصل على الرقم ٢ في الآحاد.</span>';
+    }
+  };
+
+  function showCard2() {
+    document.getElementById('s3-body').innerHTML = `
+      <div style="background:#fef9c3; border:4px solid #eab308; border-radius:20px; padding:20px; max-width:720px; margin:0 auto;">
+        <div style="font-size:1.1rem; font-weight:800; text-align:center; color:#854d0e;">بطاقة التحقيق الثانية</div>
+        <div style="font-size:2.5rem; font-weight:900; text-align:center; color:#0f172a; margin:8px 0;">٥٢ − ١٧ = ٤٥</div>
+        <p style="font-size:1.3rem; font-weight:800; text-align:center;">أين الخطأ في هذه المحاولة؟</p>
+        <div class="choice-grid" style="grid-template-columns:1fr;">
+          <button class="choice-btn" onclick="s3CheckCard2(true, this)">لم يُعد تجميع عشرة إلى آحاد.</button>
+          <button class="choice-btn" onclick="s3CheckCard2(false, this)">طرح الآحاد بعد إعادة التجميع.</button>
+          <button class="choice-btn" onclick="s3CheckCard2(false, this)">أبقى العشرات بعد الطرح صحيحة.</button>
+        </div>
+        <div class="feedback-banner" id="s3-fb"></div>
+      </div>
+    `;
+  }
+
+  window.s3CheckCard2 = (isRight, btn) => {
+    const fb = document.getElementById('s3-fb');
+    if (isRight) {
+      SoundFX.correct();
+      btn.classList.add('correct');
+      awardPoints('s3_c2_why_' + getActivePlayer().id, 100, true);
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = '<span>رائع! الآن أعد بناء العملية وصححها بنفسك!</span>';
+      setTimeout(showInteractiveFix, 1100);
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      btn.classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = '<span>💡 تلميح: هل يمكنك طرح ٧ من ٢ دون إعادة التجميع؟</span>';
+    }
+  };
+
+  function showInteractiveFix() {
+    let reg = false;
+    document.getElementById('s3-body').innerHTML = `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:20px; align-items:center;">
+        <div class="pv-board">
+          <div class="pv-equation-strip" id="s3-fix-eq">٥٢ − ١٧ = ؟</div>
+          <div class="pv-header">
+            <div>الآحاد: <span id="s3-o-cnt">٢</span></div>
+            <div>العشرات: <span id="s3-t-cnt">٥</span></div>
+          </div>
+          <div class="pv-columns">
+            <div class="pv-col ones-zone" id="s3-o-zone">${renderCubeUnits(2)}</div>
+            <div class="pv-col tens-zone" id="s3-t-zone">${renderTenRods(5, true)}</div>
+          </div>
+        </div>
+
+        <div style="background:#fff; padding:20px; border-radius:20px; border:3px solid #eab308;">
+          <h3 style="margin-top:0; color:#854d0e;">🛠️ مساحة التصحيح التفاعلية</h3>
+          <div id="s3-fix-step">
+            <p style="font-size:1.15rem; font-weight:800;">١. انقر على عمود عشرات واحد لتفكيكه إلى ١٠ آحاد:</p>
+            <button class="hud-btn warn" style="font-size:1.15rem; padding:12px 20px;" onclick="triggerDecomposeAction()">⚡ فك عشرة واحدة (استلاف)</button>
+          </div>
+          <div class="feedback-banner" id="s3-fix-fb"></div>
+        </div>
+      </div>
+    `;
+
+    window.triggerDecomposeAction = () => {
+      if (reg) return;
+      reg = true;
+      SoundFX.star();
+      document.getElementById('s3-t-zone').innerHTML = renderTenRods(4, false);
+      document.getElementById('s3-o-zone').innerHTML = renderCubeUnits(12);
+      document.getElementById('s3-t-cnt').textContent = '٤';
+      document.getElementById('s3-o-cnt').textContent = '١٢';
+
+      document.getElementById('s3-fix-step').innerHTML = `
+        <p style="font-size:1.15rem; font-weight:800; color:#047857;">أصبح لدينا ٤ عشرات و ١٢ آحادًا!</p>
+        <p style="font-size:1.15rem; font-weight:800;">٢. الآن اطرح: (١٢ − ٧ = ٥) و (٤ − ١ = ٣). ما الناتج الصحيح؟</p>
+        <div class="choice-grid">
+          ${[35, 45, 25].map(n => `<button class="choice-btn" onclick="finishS3Fix(${n}, this)">${toArabicNum(n)}</button>`).join('')}
+        </div>
+      `;
+    };
+
+    window.finishS3Fix = (val, btn) => {
+      const fb = document.getElementById('s3-fix-fb');
+      if (val === 35) {
+        SoundFX.correct();
+        btn.classList.add('correct');
+        document.getElementById('s3-fix-eq').textContent = '٥٢ − ١٧ = ٣٥';
+        awardPoints('s3_fix_' + getActivePlayer().id, 100, true);
+        fb.className = 'feedback-banner show ok';
+        fb.innerHTML = '<span>عبقري! تم تصحيح المسألة بنجاح: ٥٢ − ١٧ = ٣٥</span>';
+        setTimeout(() => completeStage(3, mistakes === 0), 1400);
+      } else {
+        mistakes++;
+        resetStreak();
+        SoundFX.wrong();
+        btn.classList.add('wrong');
+        fb.className = 'feedback-banner show err';
+        fb.innerHTML = '<span>اطرح الآحاد: ١٢ − ٧ = ٥، ثم العشرات: ٤ − ١ = ٣.</span>';
+      }
+    };
+  }
+
+  showCard1();
+}
+
+/* =========================================================================
+   STAGE 4 — سباق النتائج وبناء الأبراج (3 Rounds + 20s Timer)
+   ========================================================================= */
+function renderStage4() {
+  const rounds = [
+    { eq: '٣٤ − ٦', ans: 28, opts: [28, 32, 22], hint: 'لدينا ٤ آحاد ونحتاج إلى طرح ٦.' },
+    { eq: '٥٢ − ١٧', ans: 35, opts: [45, 35, 25], hint: 'أعد تجميع عشرة واحدة قبل طرح الآحاد.' },
+    { eq: '٣٤ − ٢٦', ans: 8, opts: [18, 12, 8], hint: 'انظر إلى الآحاد أولًا، هل تحتاج إلى إعادة تجميع؟' }
+  ];
+  let currentRound = 0;
+  let totalMistakes = 0;
+  let roundMistakes = 0;
+
+  const box = document.getElementById('stage-container');
+  box.className = 'stage-box stage-theme-4';
+  box.innerHTML = `
+    <div class="stage-header-bar">
+      <h2 class="stage-badge-title">🏗️ المرحلة الرابعة: سباق النتائج وبناء الأبراج</h2>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <div class="timer-pill" id="s4-timer">⏱️ ٢٠ ثانية</div>
+        <button class="hud-btn" onclick="renderStage4()">🔄 إعادة المرحلة</button>
+      </div>
+    </div>
+
+    <div class="tower-arena" id="s4-towers">
+      <div class="tower-pillar" id="tower-0"></div>
+      <div class="tower-pillar" id="tower-1"></div>
+      <div class="tower-pillar" id="tower-2"></div>
+    </div>
+
+    <div id="s4-round-box" style="text-align:center; max-width:680px; margin:0 auto;"></div>
+  `;
+
+  function startRoundTimer() {
+    clearStageTimer();
+    stageTimeLeft = 20;
+    updateTimerDisplay();
+    stageTimerInterval = setInterval(() => {
+      if (gameState.paused) return;
+      stageTimeLeft--;
+      updateTimerDisplay();
+      if (stageTimeLeft <= 5 && stageTimeLeft > 0) SoundFX.tick(true);
+      if (stageTimeLeft <= 0) {
+        clearStageTimer();
+        const fb = document.getElementById('s4-fb');
+        if (fb) {
+          fb.className = 'feedback-banner show err';
+          fb.innerHTML = `<span>⏰ انتهى الوقت! حاول مرة أخرى: ${rounds[currentRound].hint}</span>`;
+        }
+        startRoundTimer();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const el = document.getElementById('s4-timer');
+    if (!el) return;
+    el.textContent = `⏱️ ${toArabicNum(stageTimeLeft)} ثانية`;
+    el.classList.toggle('urgent', stageTimeLeft <= 5);
+  }
+
+  function renderRound() {
+    roundMistakes = 0;
+    const r = rounds[currentRound];
+    document.getElementById('s4-round-box').innerHTML = `
+      <div style="font-size:1.15rem; font-weight:800; color:#86198f;">الجولة ${toArabicNum(currentRound + 1)} من ٣</div>
+      <div style="font-size:3rem; font-weight:900; color:#0f172a; margin:10px 0;">${r.eq} = ؟</div>
+      <div class="choice-grid">
+        ${r.opts.map(opt => `<button class="choice-btn" style="justify-content:center; font-size:1.6rem;" onclick="checkStage4(${opt}, this)">${toArabicNum(opt)}</button>`).join('')}
+      </div>
+      <div class="feedback-banner" id="s4-fb"></div>
+    `;
+    startRoundTimer();
+  }
+
+  window.checkStage4 = (val, btn) => {
+    const r = rounds[currentRound];
+    const fb = document.getElementById('s4-fb');
+    if (val === r.ans) {
+      clearStageTimer();
+      SoundFX.correct();
+      btn.classList.add('correct');
+
+      // Build tower block
+      const pillar = document.getElementById(`tower-${currentRound}`);
+      pillar.innerHTML = `
+        <div class="tower-block">${toArabicNum(r.ans)}</div>
+        <div class="tower-block">🧱</div>
+        <div class="tower-block">⭐</div>
+      `;
+
+      const firstTryBonus = roundMistakes === 0 ? 50 : 0;
+      awardPoints(`s4_r${currentRound}_` + getActivePlayer().id, 100 + firstTryBonus, true);
+
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = `<span>رائع! تم بناء البرج ${toArabicNum(currentRound + 1)}!</span>`;
+
+      currentRound++;
+      if (currentRound < rounds.length) {
+        setTimeout(renderRound, 1100);
+      } else {
+        setTimeout(() => completeStage(4, totalMistakes === 0), 1300);
+      }
+    } else {
+      roundMistakes++;
+      totalMistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      btn.classList.add('wrong');
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = `<span>💡 تلميح: ${r.hint}</span>`;
+    }
+  };
+
+  renderRound();
+}
+
+/* =========================================================================
+   STAGE 5 — معركة الفرق الكبرى (Debate & Proof with Cubes)
+   ========================================================================= */
+function renderStage5() {
+  let selectedMethod = null;
+  let regroupDone = false;
+  let mistakes = 0;
+
+  const team1Name = gameState.players[0]?.name || 'فريق العشرات';
+  const team2Name = gameState.players[1]?.name || 'فريق الآحاد';
+
+  const box = document.getElementById('stage-container');
+  box.className = 'stage-box stage-theme-5';
+  box.innerHTML = `
+    <div class="stage-header-bar">
+      <h2 class="stage-badge-title">⚔️ المرحلة الخامسة: معركة الفرق الكبرى (رأيك ضد رأيي)</h2>
+      <button class="hud-btn" onclick="renderStage5()">🔄 إعادة المرحلة</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-around; align-items:center; flex-wrap:wrap; gap:10px; background:#064e3b; color:#fff; padding:12px; border-radius:16px; margin-bottom:14px;">
+      <div style="font-size:1.2rem; font-weight:900;">🛡️ ${team1Name}</div>
+      <div style="font-size:1.6rem; font-weight:900; color:#fde047;">المسألة المشتركة: ٥٢ − ١٧</div>
+      <div style="font-size:1.2rem; font-weight:900;">⚡ ${team2Name}</div>
+    </div>
+
+    <p style="font-size:1.3rem; font-weight:900; text-align:center; color:#0f172a; margin:0 0 10px;">
+      أي الطريقتين صحيحة؟ اختر الطريقة ثم أثبت الدليل بالمكعبات!
+    </p>
+
+    <div class="debate-grid">
+      <div class="method-card" id="m-card-1" onclick="selectDebateMethod(1)">
+        <h3 style="margin-top:0; color:#0f172a; font-size:1.35rem;">الطريقة الأولى</h3>
+        <ul style="font-size:1.1rem; font-weight:700; line-height:1.8; padding-right:20px;">
+          <li>نفكك عشرة واحدة.</li>
+          <li>تصبح الآحاد ١٢.</li>
+          <li>نطرح ٧ من ١٢ فيتبقى ٥.</li>
+          <li>نطرح ١ من ٤ فيتبقى ٣.</li>
+          <li>الناتج ٣٥.</li>
+        </ul>
+      </div>
+
+      <div class="method-card" id="m-card-2" onclick="selectDebateMethod(2)">
+        <h3 style="margin-top:0; color:#0f172a; font-size:1.35rem;">الطريقة الثانية</h3>
+        <ul style="font-size:1.1rem; font-weight:700; line-height:1.8; padding-right:20px;">
+          <li>نطرح ٢ من ٧ مباشرة.</li>
+          <li>نطرح ١ من ٥.</li>
+          <li>الناتج ٤٥.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="s5-proof-area" style="display:none; background:#fff; border:3px solid #10b981; border-radius:20px; padding:18px; margin-top:14px;">
+      <h3 style="margin-top:0; color:#047857;">🧱 إثبات الدليل بالمكعبات للعدد ٥٢:</h3>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; align-items:center;">
+        <div class="pv-board">
+          <div class="pv-header">
+            <div>الآحاد: <span id="s5-o-cnt">٢</span></div>
+            <div>العشرات: <span id="s5-t-cnt">٥</span></div>
+          </div>
+          <div class="pv-columns">
+            <div class="pv-col ones-zone" id="s5-o-zone">${renderCubeUnits(2)}</div>
+            <div class="pv-col tens-zone" id="s5-t-zone">${renderTenRods(5, false)}</div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:1.15rem; font-weight:800;">نفذ إعادة التجميع بالمكعبات لإثبات صحة اختيارك:</p>
+          <button class="hud-btn green" style="font-size:1.15rem; padding:12px 20px; margin-bottom:12px;" onclick="performStage5Proof()">
+            ⚡ فك عشرة واحدة إلى ١٠ آحاد
+          </button>
+          <div id="s5-justify-wrap" style="display:none;">
+            <p style="font-size:1.1rem; font-weight:800; color:#065f46;">اختر جملة التبرير الرياضي:</p>
+            <button class="choice-btn" style="width:100%;" onclick="submitStage5Final(true)">
+              يجب إعادة تجميع عشرة واحدة إلى عشرة آحاد قبل طرح ٧ من ٢.
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feedback-banner" id="s5-fb"></div>
+  `;
+
+  window.selectDebateMethod = (m) => {
+    SoundFX.select();
+    selectedMethod = m;
+    document.getElementById('m-card-1').classList.toggle('selected', m === 1);
+    document.getElementById('m-card-2').classList.toggle('selected', m === 2);
+    const fb = document.getElementById('s5-fb');
+
+    if (m === 1) {
+      awardPoints('s5_choice_' + getActivePlayer().id, 100, true);
+      fb.className = 'feedback-banner show ok';
+      fb.innerHTML = '<span>اختيار رائع! الآن أثبت دليلك بترتيب مكعبات الآحاد والعشرات بالأسفل.</span>';
+      document.getElementById('s5-proof-area').style.display = 'block';
+    } else {
+      mistakes++;
+      resetStreak();
+      SoundFX.wrong();
+      fb.className = 'feedback-banner show err';
+      fb.innerHTML = '<span>⚠️ اعترض الفريق المنافس! هل يجوز طرح ٢ من ٧ في خانة الآحاد؟ راجع الطريقة الأولى.</span>';
+      document.getElementById('s5-proof-area').style.display = 'none';
+    }
+  };
+
+  window.performStage5Proof = () => {
+    if (regroupDone) return;
+    regroupDone = true;
+    SoundFX.star();
+    document.getElementById('s5-t-zone').innerHTML = renderTenRods(4, false);
+    document.getElementById('s5-o-zone').innerHTML = renderCubeUnits(12);
+    document.getElementById('s5-t-cnt').textContent = '٤';
+    document.getElementById('s5-o-cnt').textContent = '١٢';
+    awardPoints('s5_regroup_' + getActivePlayer().id, 200, true);
+    document.getElementById('s5-justify-wrap').style.display = 'block';
+  };
+
+  window.submitStage5Final = () => {
+    SoundFX.correct();
+    awardPoints('s5_justify_' + getActivePlayer().id, 100, true);
+    const fb = document.getElementById('s5-fb');
+    fb.className = 'feedback-banner show ok';
+    fb.innerHTML = '<span>👑 اكتمل الدليل! الطريقة الأولى صحيحة والناتج ٣٥.</span>';
+    setTimeout(() => completeStage(5, mistakes === 0), 1400);
+  };
+}
+
+/* ================= VICTORY & LEADERBOARD ================= */
+function buildLeaderboardHTML() {
+  const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+  const activeId = getActivePlayer().id;
+  return `
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>الترتيب</th>
+          <th>الاسم</th>
+          <th>النقاط</th>
+          <th>النجوم</th>
+          <th>الشارات</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sorted.map((pl, idx) => `
+          <tr class="${pl.id === activeId ? 'active-row' : ''}">
+            <td>${idx === 0 ? '🏆 ' : ''}${toArabicNum(idx + 1)}</td>
+            <td>${pl.name}</td>
+            <td>${toArabicNum(pl.score)}</td>
+            <td>⭐ ${toArabicNum(pl.stars)}</td>
+            <td>🏅 ${toArabicNum(pl.badges.length)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function showVictoryScreen() {
+  SoundFX.victory();
+  launchConfetti();
+  showScreen('screen-victory');
+
+  const p = getActivePlayer();
+  const sorted = [...gameState.players].sort((a, b) => b.score - a.score);
+  const rank = sorted.findIndex(x => x.id === p.id) + 1;
+
+  document.getElementById('victory-stats').innerHTML = `
+    <div class="hud-pill gold" style="font-size:1.3rem;">🏆 النقاط: ${toArabicNum(p.score)}</div>
+    <div class="hud-pill" style="font-size:1.3rem;">⭐ النجوم: ${toArabicNum(p.stars)}</div>
+    <div class="hud-pill" style="font-size:1.3rem;">🥇 الترتيب: ${toArabicNum(rank)}</div>
+  `;
+
+  document.getElementById('victory-badges').innerHTML = STAGES_META.map(st => `
+    <div style="background:#fef3c7; border:3px solid #f59e0b; padding:10px 16px; border-radius:16px; font-weight:900; color:#78350f;">
+      ${st.badgeIcon} ${st.badge}
+    </div>
+  `).join('');
+
+  document.getElementById('victory-leaderboard-wrap').innerHTML = buildLeaderboardHTML();
+}
+
+function openLeaderboard() {
+  SoundFX.click();
+  document.getElementById('leaderboard-content').innerHTML = buildLeaderboardHTML();
+  openModal('modal-leaderboard');
+}
+
+/* ================= GLOBAL CONTROLS & MODALS ================= */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toggleSound() {
+  gameState.soundEnabled = !gameState.soundEnabled;
+  saveState();
+  updateHUD();
+  if (gameState.soundEnabled) SoundFX.click();
+}
+
+function togglePause() {
+  SoundFX.click();
+  gameState.paused = !gameState.paused;
+  if (gameState.paused) openModal('modal-pause');
+  else closeModal('modal-pause');
+}
+
+function toggleFullscreen() {
+  SoundFX.click();
+  try {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function confirmResetGame() {
+  SoundFX.click();
+  openModal('modal-reset');
+}
+
+function executeFullReset() {
+  SoundFX.wrong();
+  closeModal('modal-reset');
+  clearStageTimer();
+  gameState = createDefaultState();
+  saveState();
+  updateHUD();
+  showScreen('screen-start');
+}
+
+function clearStageTimer() {
+  if (stageTimerInterval) {
+    clearInterval(stageTimerInterval);
+    stageTimerInterval = null;
+  }
+}
+
+/* ================= CONFETTI CELEBRATION ================= */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#fbbf24', '#38bdf8', '#10b981', '#f43f5e', '#a855f7'];
+  const pieces = Array.from({ length: 90 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * -canvas.height,
+    w: 10 + Math.random() * 8,
+    h: 6 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    vy: 3 + Math.random() * 4,
+    vx: (Math.random() - 0.5) * 3,
+    rot: Math.random() * 360
+  }));
+
+  let frames = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.y += p.vy;
+      p.x += p.vx;
+      p.rot += 4;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 140) requestAnimationFrame(animate);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+
+window.addEventListener('resize', () => {
+  const canvas = document.getElementById('confetti-canvas');
+  if (canvas) {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+});
+
+// Initialize HUD on boot
+updateHUD();
+</script>
+</body>
+</html>
