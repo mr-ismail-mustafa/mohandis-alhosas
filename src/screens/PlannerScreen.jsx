@@ -18,6 +18,8 @@ import HookPanel from '../ui/HookPanel.jsx';
 import ActivityPanel from '../ui/ActivityPanel.jsx';
 import DeckPanel from '../ui/DeckPanel.jsx';
 import GamesPanel from '../ui/GamesPanel.jsx';
+import GamePlayer from '../ui/GamePlayer.jsx';
+import { readGame, saveGame, clearGame } from '../lib/game-step.js';
 import FullscreenButton from '../ui/FullscreenButton.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { SCENARIOS, buildReadyPrompt, generateWithRetry, isAiDown } from '../lib/fallback.js';
@@ -71,6 +73,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const [actOpen, setActOpen] = useState(false);
   const [deckOpen, setDeckOpen] = useState(false);
   const [gamesOpen, setGamesOpen] = useState(false);
+  const [game, setGame] = useState(readGame);
+  const [playerOpen, setPlayerOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(false);
   const [historyId, setHistoryId] = useState(null);
   const [scn, setScn] = useState('');
@@ -131,6 +135,14 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   /* خطوة تصميم الألعاب تظهر في التنقل بعد وجود خطة فقط */
   useEffect(() => { steps?.setHasPlan?.(Boolean(plan.trim())); }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { onView?.(view); }, [view]); // eslint-disable-line
+
+  /* لعبة الدرس: تُحفظ على الجهاز فتظهر وجهتها في الخطة، وتُزال بنفس الطريق */
+  const onGame = (payload) => {
+    if (!payload) { clearGame(); setGame(null); setPlayerOpen(false); return { ok: true }; }
+    const res = saveGame(payload.html, payload.name);
+    if (res.ok) setGame(readGame());
+    return res;
+  };
 
   const show = (text) => {
     const raw = stripEmoji(stripLeak(text));
@@ -390,6 +402,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                 <Button variant="primary" icon="image" onClick={() => setActOpen(true)}>{tr('٥ · النشاط التابع للفيديو')}</Button>
                 <Button variant="primary" icon="presentation" onClick={() => { setHookOpen(false); setActOpen(false); setGamesOpen(false); setDeckOpen(true); }}>{tr('٦ · تصميم العرض التقديمي')}</Button>
                 <Button variant="primary" icon="games" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(true); }}>{tr('٧ · تصميم الألعاب')}</Button>
+                {game?.html && <Button variant="primary" icon="play" onClick={() => { setHookOpen(false); setActOpen(false); setDeckOpen(false); setGamesOpen(false); setPlayerOpen(true); }}>{tr('العب اللعبة')}</Button>}
                 <Button variant="primary" icon="print" onClick={() => window.print()}>{tr('طباعة / PDF')}</Button>
                 <FullscreenButton />
                 <Button icon="copy" onClick={copy}>{tr('نسخ')}</Button>
@@ -405,7 +418,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
       <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} form={f} />
       <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} />
       <DeckPanel open={deckOpen} onClose={() => setDeckOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
-      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
+      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} game={game} onGame={onGame} onPlay={() => { setGamesOpen(false); setPlayerOpen(true); }} />
+      <GamePlayer open={playerOpen} onClose={() => setPlayerOpen(false)} game={game} toast={toast} />
     </div>
   );
 }
