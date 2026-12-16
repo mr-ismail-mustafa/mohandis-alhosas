@@ -343,3 +343,11 @@ body.modal-open { overflow: hidden; }
 .game-name { font-size: 15px; color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-frame { flex: 1 1 auto; width: 100%; border: 0; border-radius: 16px; background: #0b1d5c; }
 @media (max-width: 560px) { .game-bar-actions .tiny { display: none; } }
+.game-title-tx { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.game-maker { color: #cfd8f5; font-size: 12px; }
+.game-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.game-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--input-border); }
+.game-row-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.game-row-tx b { font-size: 14px; overflow-wrap: anywhere; }
+.game-row-tx small { color: var(--muted); font-size: 12.5px; }
+.game-row-actions { display: inline-flex; gap: 8px; flex: none; }
