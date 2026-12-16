@@ -5,9 +5,14 @@
  *   → {ok:false, error:'unauthorized'|'revoked'|'all_revoked'|'invalid_input'|'not_configured'|'rate_limited'|'quota'|'busy'|'model_unavailable'}
  *
  * Provider order: PROVIDER_ORDER env (comma-separated) overrides the default
- * ['groq','gemini','openrouter'] — Groq first (fastest, paid tier available),
- * then Google AI Studio, then OpenRouter. A provider without its API key env
- * is skipped; if none are configured → not_configured.
+ * ['gemini','groq','openrouter'] — Google AI Studio first, because its two Flash
+ * Lite models carry the real free capacity (about 500 requests a day each per
+ * project, measured 16 Dec 2026) and they served every request in the capacity
+ * test without stopping. Groq is a small middle station, not a main one: its
+ * real limit is 100 requests a day per model and one key is shared with
+ * مهندس الألعاب. OpenRouter is the last resort (50 requests a day for the whole
+ * account, and its gemma models are down at the provider). A provider without
+ * its API key env is skipped; if none are configured → not_configured.
  * Text vs photo lessons: parts with inlineData route to each provider's
  * vision models (*_VISION_MODELS envs), everything else to its text models
  * (GEMINI_MODELS / GROQ_MODELS / OPENROUTER_MODELS, comma-separated).
@@ -30,11 +35,13 @@ const PROVIDERS = {
   gemini: { kind: 'gemini', keyEnv: null, textEnv: 'GEMINI_MODELS', textDefault: DEFAULT_MODELS, visionEnv: null, visionDefault: null },
   openrouter: {
     kind: 'openai', base: 'https://openrouter.ai/api/v1',
-    keyEnv: 'OPENROUTER_API_KEY', textEnv: 'OPENROUTER_MODELS', textDefault: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'],
-    visionEnv: 'OPENROUTER_VISION_MODELS', visionDefault: ['google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.5-super-vl:free'],
+    /* gemma-4-31b / gemma-4-26b removed 16 Dec 2026: the provider itself refuses them
+       (upstream 429) and they never served a request. Only the model that works is left. */
+    keyEnv: 'OPENROUTER_API_KEY', textEnv: 'OPENROUTER_MODELS', textDefault: ['nvidia/nemotron-3-ultra-550b-a55b:free'],
+    visionEnv: 'OPENROUTER_VISION_MODELS', visionDefault: ['nvidia/nemotron-3.5-super-vl:free'],
   },
 };
-const DEFAULT_ORDER = ['groq', 'gemini', 'openrouter'];
+const DEFAULT_ORDER = ['gemini', 'groq', 'openrouter'];
 
 /* مفتّاح القاطع لكل مزود (ذاكرة النسخة الدافئة فقط): فشلان متتاليان = تخطٍّ لدقيقة */
 const breaker = {};
