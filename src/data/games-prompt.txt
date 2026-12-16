@@ -1,0 +1,1312 @@
+اعتمد على الملفات المرفقة بالفعل في هذه المحادثة:
+
+- ملف الدرس الأصلي.
+- Attention Spark Plan الخاصة بنفس الدرس.
+
+لا تطلب مني إعادة رفع الملفات.
+لا تطلب مني إعادة كتابة بيانات موجودة بالفعل داخلها.
+لا تطلب مني إعادة اختيار الـTrigger أو السيناريوهات أو الـMicro Games.
+
+تعامل مع:
+
+ملف الدرس = المرجع الأساسي والنهائي لكل المحتوى التعليمي:
+المفاهيم، المعلومات، الأهداف، الأسئلة، الإجابات، الأمثلة، المصطلحات والدقة العلمية أو اللغوية.
+
+Attention Spark Plan = المرجع الأساسي والنهائي لكل:
+Triggers
+Scenarios
+Micro Games
+Re-Hook
+Refocus
+Attention Moments
+أنماط التفاعل
+والأفكار المختارة بالفعل للدرس.
+
+مهمتك الآن ليست إنشاء اللعبة بنفسك.
+
+مهمتك هي:
+
+إنشاء أمر احترافي ومتكامل ومخصص بالكامل للدرس، جاهز للنسخ إلى Claude أو Gemini، ليقوم بإنشاء لعبة HTML تفاعلية واحدة تجمع الـMicro Games الموجودة في Attention Spark Plan، بحيث تتحول كل Micro Game إلى STAGE مختلفة داخل مغامرة واحدة مترابطة.
+
+━━━━━━━━━━━━━━━━━━
+1 | حلّل الملفات أولًا
+━━━━━━━━━━━━━━━━━━
+
+استخرج تلقائيًا:
+
+- اسم الدرس
+- المادة
+- المرحلة العمرية / الصف
+- لغة التنفيذ
+- أهداف الدرس
+- المفاهيم الأساسية
+- Anchor Question إذا تم تحديده
+- Hero Product إذا تم تحديده سابقًا
+- جميع الـTriggers الموجودة في Attention Spark Plan
+- جميع الـMicro Games المختارة أو المناسبة الموجودة في الخطة
+- Re-Hook
+- Refocus
+- نوع المشاركة المناسب
+- تسلسل الحصة
+- مستوى الطلاب المتوقع
+
+إذا كان Hero Product أو Anchor Question قد تم تحديدهما بالفعل في نفس المحادثة:
+حافظ عليهما كما هما.
+
+لا تستبدلهما بفكرة جديدة.
+
+━━━━━━━━━━━━━━━━━━
+2 | الفكرة الرئيسية للعبة
+━━━━━━━━━━━━━━━━━━
+
+حوّل الـMicro Games الموجودة في Attention Spark Plan إلى:
+
+ONE INTERACTIVE MULTI-STAGE ATTENTION GAME
+
+أي:
+
+لا تنشئ عدة ألعاب HTML منفصلة.
+
+أنشئ لعبة واحدة فقط.
+
+كل Micro Game تصبح مرحلة مستقلة:
+
+STAGE 1
+STAGE 2
+STAGE 3
+STAGE 4
+...إلخ
+
+حسب العدد الحقيقي للـMicro Games الموجودة في الخطة.
+
+لا تفرض عدد مراحل ثابتًا.
+
+كل مرحلة يجب أن تختلف عن المرحلة السابقة في:
+
+- شكل التحدي
+- أسلوب اللعب
+- الألوان
+- الحركة
+- المؤثرات
+- نوع التفكير المطلوب
+
+لكن كل المراحل تظل مرتبطة بنفس الدرس ونفس الرحلة التعليمية.
+
+━━━━━━━━━━━━━━━━━━
+3 | أنشئ GAME STORY قصيرة
+━━━━━━━━━━━━━━━━━━
+
+أنشئ سيناريو رئيسيًا قصيرًا جدًا ومثيرًا يربط جميع المراحل.
+
+لا أريد قصة طويلة أو نصوصًا كثيرة.
+
+أريد Mission واضحة تجعل الطالب يريد فتح المرحلة التالية.
+
+ابنِ السيناريو من:
+
+مفهوم الدرس
++
+Hero Product
++
+Anchor Question
++
+Triggers الموجودة في Attention Spark Plan.
+
+يمكن أن تكون الفكرة مثل:
+
+Unlock the Mystery
+Activate the System
+Restore the Missing Parts
+Recover the Evidence
+Break the Code
+Complete the Hero Product
+Reach the Final Reveal
+
+لكن لا تستخدم هذه الأمثلة تلقائيًا.
+
+اختر فكرة أصلية مرتبطة فعليًا بالدرس.
+
+كل Stage يجب أن تمنح الطالب:
+
+Clue
+أو
+Key
+أو
+Energy
+أو
+Badge
+أو
+Missing Piece
+
+وفي النهاية تتجمع الإنجازات لفتح:
+
+FINAL STAGE.
+
+━━━━━━━━━━━━━━━━━━
+4 | كل Micro Game = Stage حقيقية
+━━━━━━━━━━━━━━━━━━
+
+لكل Micro Game موجودة في Attention Spark Plan:
+
+حوّلها إلى Stage فعلية.
+
+حدد لكل Stage:
+
+- اسم جذاب
+- لون وهوية مستقلة
+- هدف المرحلة
+- Challenge Type
+- Visual Scene
+- Student Action
+- الأسئلة الفعلية
+- الاختيارات الفعلية
+- الإجابات الصحيحة
+- Feedback
+- Reward
+- الانتقال للمرحلة التالية
+
+لا تكتب مجرد وصف مثل:
+“هنا نستخدم لعبة Find the Error”.
+
+بل حدد بالضبط:
+
+ماذا سيظهر على الشاشة؟
+ماذا سيقرأ الطالب؟
+ماذا سيضغط؟
+ما اللغز؟
+ما الخيارات؟
+ما الإجابة؟
+ماذا يحدث عند النجاح؟
+
+━━━━━━━━━━━━━━━━━━
+5 | ألوان المراحل — قوية جدًا ومختلفة
+━━━━━━━━━━━━━━━━━━
+
+أريد اللعبة شديدة الحيوية بصريًا.
+
+اجعل كل مرحلة لها Color Identity مختلفة وواضحة جدًا.
+
+استخدم Palette قوية مثل:
+
+STAGE 1
+RED ENERGY
+أحمر قوي + أبيض + لمسات كحلي
+
+STAGE 2
+ELECTRIC BLUE
+أزرق كهربائي + سماوي + أبيض
+
+STAGE 3
+POWER YELLOW
+أصفر ساطع + كحلي / أسود للتباين
+
+STAGE 4
+FUCHSIA BLAST
+فوشيا قوي + بنفسجي + أبيض
+
+STAGE 5
+GREEN BOOST
+أخضر قوي + تركواز + أبيض
+
+إذا كان عدد المراحل أكبر:
+استخدم أيضًا:
+
+ORANGE
+PURPLE
+CYAN
+
+ولكن حافظ على أن تكون كل Stage مختلفة جدًا بصريًا عن الأخرى.
+
+مهم:
+
+لا تستخدم لون المرحلة فقط كخلفية مسطحة.
+
+وظف اللون في:
+
+Panels
+Buttons
+Light streaks
+Highlights
+Borders
+Stage badge
+Progress indicator
+Feedback
+Animated accents
+
+مع الحفاظ على readability قوية جدًا.
+
+━━━━━━━━━━━━━━━━━━
+6 | VISUAL STYLE
+━━━━━━━━━━━━━━━━━━
+
+الهوية العامة للعبة:
+
+HIGH-ENERGY
+3D
+COLORFUL
+BOLD
+WOW
+MODERN
+CLEAN
+ATTENTION-FIRST
+PREMIUM EDUCATIONAL GAMING
+
+استخدم:
+
+3D visual elements
+large icons
+strong gradients
+floating elements
+animated buttons
+sparkles
+light streaks
+energy effects
+pop-up cards
+comic impact shapes عند الحاجة
+dynamic transitions
+
+لكن لا تجعل الشاشة مزدحمة.
+
+كل Stage يجب أن تحتوي على:
+
+ONE CLEAR VISUAL SCENE.
+
+ممنوع Collage.
+
+إذا كان Hero Product موجودًا:
+حافظ على نفس شكله وهويته في كل المراحل.
+
+━━━━━━━━━━━━━━━━━━
+7 | نوع التحديات
+━━━━━━━━━━━━━━━━━━
+
+نوع كل Challenge يجب أن يأتي أولًا من الـMicro Game الموجودة في الخطة.
+
+لكن حافظ على تنوع Mechanics بين المراحل قدر الإمكان.
+
+يمكن أن تتضمن اللعبة حسب ما يناسب محتوى الدرس:
+
+SPOT THE ERROR
+
+FIND THE MISSING PIECE
+
+PREDICT BEFORE REVEAL
+
+UNLOCK THE CODE
+
+CHOOSE THE STRONGEST EVIDENCE
+
+MATCH
+
+SORT
+
+SEQUENCE
+
+DRAG & DROP
+
+FAST DECISION
+
+VISUAL PUZZLE
+
+MYSTERY CLUE
+
+WHICH ONE DOESN'T BELONG?
+
+FIX THE SCENE
+
+CHOOSE THE DOOR
+
+FIND THE CLUE
+
+MOVE TO THE ANSWER
+
+WHO IS RIGHT?
+
+COMPLETE THE PATTERN
+
+BUILD THE SEQUENCE
+
+REVEAL THE HIDDEN PART
+
+لا تحول جميع المراحل إلى Multiple Choice.
+
+━━━━━━━━━━━━━━━━━━
+8 | قاعدة ذهبية لأي اختيار
+━━━━━━━━━━━━━━━━━━
+
+إذا كانت أي Stage تستخدم:
+
+أبوابًا
+صناديق
+بطاقات
+مفاتيح
+مسارات
+شخصيات
+أزرار
+دوائر
+A / B / C
+
+فممنوع أن تكون مجرد عناصر شكلية أو فارغة.
+
+كل اختيار يجب أن يمثل:
+
+- تفسيرًا
+- احتمالًا
+- سببًا
+- نتيجة
+- دليلًا
+- خطوة
+- مفهومًا
+- أو إجابة محتملة
+
+من محتوى ملف الدرس.
+
+ويجب أن يحتوي كل اختيار بصريًا على:
+
+صورة
+أو
+رمز
+أو
+كلمة
+أو
+عبارة قصيرة
+
+بحيث يفهم الطالب:
+
+“أنا أختار بناءً على إيه؟”
+
+ممنوع أن يختار الطالب الباب لأنه أحمر أو أزرق فقط.
+
+الاختيارات الخاطئة يجب أن تكون Plausible وتعكس أخطاء تفكير حقيقية، وليست سخيفة.
+
+━━━━━━━━━━━━━━━━━━
+9 | التدرج في مستوى التفكير
+━━━━━━━━━━━━━━━━━━
+
+نظم المراحل بحيث تتصاعد تدريجيًا.
+
+البداية:
+QUICK WIN
+
+ثم:
+NOTICE
+→ CHOOSE
+→ CONNECT
+→ ANALYZE
+→ APPLY
+
+مثال مبدأ:
+
+Stage 1:
+اكتشاف بصري سريع
+
+Stage 2:
+اختيار وتوقع
+
+Stage 3:
+ربط بين معلومات
+
+Stage 4:
+تحليل لغز أو خطأ
+
+Final Stage:
+تطبيق أو حل نهائي
+
+لكن عدل التدرج طبقًا لأهداف الدرس والـMicro Games الفعلية.
+
+━━━━━━━━━━━━━━━━━━
+10 | نظام النقاط
+━━━━━━━━━━━━━━━━━━
+
+أنشئ Score System واضحًا وممتعًا.
+
+مثلاً:
+
+Correct Answer:
++100
+
+First Attempt:
++50 Bonus
+
+Fast Answer عند وجود Timer:
++25 Bonus
+
+Stage Completed:
++200
+
+Final Stage:
++300
+
+يمكن تعديل القيم لتصبح متوازنة.
+
+اعرض Score بشكل واضح دائمًا.
+
+اجعل زيادة النقاط Animated:
+
++100
++200
+BONUS!
+
+بخط كبير وملون.
+
+━━━━━━━━━━━━━━━━━━
+11 | نظام التحفيز
+━━━━━━━━━━━━━━━━━━
+
+أضف نظام تحفيز متنوع يشمل:
+
+⭐ Stars
+⚡ Energy
+🏆 Badges
+🔥 Streak
+🎁 Bonus Rewards
+
+لكن بشكل منظم وغير مزدحم.
+
+يمكن لكل Stage منح Badge مختلفة مثل:
+
+Clue Hunter
+Fast Thinker
+Sharp Eye
+Puzzle Solver
+Evidence Master
+Final Spark
+
+اكتب أسماء Badges باللغة المناسبة للخطة والمرحلة العمرية.
+
+━━━━━━━━━━━━━━━━━━
+12 | الكلمات التحفيزية
+━━━━━━━━━━━━━━━━━━
+
+عند النجاح، أظهر كلمات تحفيزية كبيرة وملونة ومتغيرة.
+
+لا تستخدم دائمًا نفس الكلمة.
+
+مثلاً بالعربية:
+
+رائع!
+ممتاز!
+إجابة قوية!
+اكتشفت الدليل!
+أحسنت التفكير!
+تم فتح المرحلة!
+عبقري!
+قريب جدًا من الحل!
+
+لكن اختر اللغة والصياغة المناسبة للمرحلة.
+
+الكلمة تظهر مع:
+
+Animation
+Pop
+Spark
+Confetti
+Score increase
+Sound Effect
+
+لا تستخدم كتابة بيضاء صغيرة وباهتة.
+
+━━━━━━━━━━━━━━━━━━
+13 | عند الإجابة غير الصحيحة
+━━━━━━━━━━━━━━━━━━
+
+لا تجعل اللعبة محبطة.
+
+لا تكتفِ بـ:
+
+Wrong ❌
+
+استخدم Feedback مثل:
+
+حاول مرة أخرى
+راجع الدليل
+اقتربت
+انظر للتفصيلة مرة أخرى
+هناك شيء فاتك
+قارن الاختيارات
+
+إذا احتاج الطالب Hint:
+اعرض Hint صغيرًا من محتوى الدرس دون إعطاء الإجابة.
+
+يمكن خصم Bonus فقط، وليس إيقاف اللعبة.
+
+━━━━━━━━━━━━━━━━━━
+14 | STAGE UNLOCK SYSTEM
+━━━━━━━━━━━━━━━━━━
+
+في بداية اللعبة:
+
+Stage 1 = OPEN
+
+باقي المراحل:
+LOCKED.
+
+بعد النجاح:
+
+Lock shakes
+→ light pulse
+→ lock opens
+→ burst animation
+→ strong whoosh
+→ تظهر:
+
+STAGE UNLOCKED
+
+ثم تصبح المرحلة التالية Available.
+
+اجعل فتح المرحلة نفسها Moment جذابة للانتباه.
+
+━━━━━━━━━━━━━━━━━━
+15 | PROGRESS MAP
+━━━━━━━━━━━━━━━━━━
+
+أضف مسارًا بصريًا واضحًا للمراحل.
+
+مثلاً:
+
+1 → 2 → 3 → 4 → FINAL
+
+كل Stage تظهر بلونها الخاص.
+
+الحالات:
+
+LOCKED
+ACTIVE
+COMPLETED
+
+أضف:
+
+Progress Bar
+أو
+Progress Percentage
+
+لكن بدون ازدحام.
+
+يمكن لـHero Product أن يتحرك على المسار مع تقدم الطلاب.
+
+━━━━━━━━━━━━━━━━━━
+16 | HERO PRODUCT داخل اللعبة
+━━━━━━━━━━━━━━━━━━
+
+إذا تم تحديد Hero Product سابقًا:
+
+استخدمه كعنصر رئيسي داخل اللعبة.
+
+ليس Mascot للزينة.
+
+اجعله يتفاعل مع التقدم.
+
+يمكن أن:
+
+- يتحرك إلى المرحلة التالية
+- يطير
+- يقفز
+- يدور
+- يجمع أجزاء
+- يفتح بوابة
+- يضيء
+- يكتسب Energy
+- يحمل Badge
+- يكشف Clue
+- يتغير تدريجيًا مع تقدم الطلاب
+
+وفي Final Stage:
+يصل إلى حالته النهائية أو يكشف الجزء الأخير من السيناريو.
+
+━━━━━━━━━━━━━━━━━━
+17 | INDIVIDUAL / TEAM MODE
+━━━━━━━━━━━━━━━━━━
+
+في الشاشة الرئيسية:
+
+اسمح للمعلم باختيار:
+
+INDIVIDUAL MODE
+
+أو:
+
+TEAM MODE
+
+في Team Mode:
+
+اسمح بإضافة أسماء الفرق قبل البداية.
+
+مثلاً:
+Team 1
+Team 2
+Team 3
+Team 4
+
+مع إمكانية تعديل الأسماء.
+
+أظهر:
+
+Current Team
+
+وزر:
+
+NEXT TEAM
+
+بعد كل دور.
+
+في Individual Mode:
+اسمح بإضافة اسم اللاعب أو الطالب عند الحاجة.
+
+━━━━━━━━━━━━━━━━━━
+18 | LEADERBOARD
+━━━━━━━━━━━━━━━━━━
+
+أضف Leaderboard فعليًا.
+
+يحتوي على:
+
+Rank
+Player / Team Name
+Score
+Stars
+Badges
+
+ويتم تحديثه تلقائيًا.
+
+أضف زر:
+
+🏆 LEADERBOARD
+
+يمكن فتحه أثناء اللعب وإغلاقه دون فقد التقدم.
+
+وفي النهاية:
+اعرض Final Leaderboard.
+
+━━━━━━━━━━━━━━━━━━
+19 | TIMER
+━━━━━━━━━━━━━━━━━━
+
+استخدم Timer فقط في المراحل التي تحتاج سرعة.
+
+مثلاً:
+
+15 sec
+20 sec
+30 sec
+
+استخرج المدة الأنسب حسب التحدي.
+
+إذا لم تحتج Stage إلى Timer:
+لا تضفه لمجرد الشكل.
+
+عند استخدام Timer:
+
+أضف:
+Pause
+Restart
+
+ومؤثرًا بصريًا واضحًا في آخر 5 ثوانٍ.
+
+━━━━━━━━━━━━━━━━━━
+20 | SOUND DESIGN
+━━━━━━━━━━━━━━━━━━
+
+أريد Sound Effects قوية وممتعة جدًا.
+
+استخدم:
+
+Button Click
+Whoosh
+Pop
+Correct Impact
+Soft Try-Again
+Score Rise
+Coin / Star
+Badge Earned
+Stage Unlock
+Countdown
+Riser
+Final Victory
+Confetti Pop
+Sparkle
+Screen Impact
+
+الصوت يجب أن يتزامن مع الحركة.
+
+مثلاً:
+
+زر → Click
+
+اختيار → Pop
+
+إجابة صحيحة → Impact + Sparkles
+
+نقاط → Rising tone
+
+فتح مرحلة → Whoosh + Unlock
+
+Badge → Shine sound
+
+Final Victory → Strong celebration sound
+
+أضف زرًا واضحًا:
+
+🔊 SOUND ON / OFF
+
+ويعمل فعليًا.
+
+━━━━━━━━━━━━━━━━━━
+21 | ANIMATIONS
+━━━━━━━━━━━━━━━━━━
+
+أريد Animations كثيرة بما يكفي لجذب الانتباه، لكن منظمة.
+
+مثل:
+
+buttons bounce subtly
+cards flip
+doors open
+objects fly
+Hero Product moves
+score pops
+badges burst
+locks open
+progress lights up
+confetti
+sparkles
+floating particles
+
+تجنب الحركة المستمرة المزعجة.
+
+كل Animation يجب أن يكون لها وظيفة.
+
+━━━━━━━━━━━━━━━━━━
+22 | FULL SCREEN
+━━━━━━━━━━━━━━━━━━
+
+أضف زر:
+
+⛶ FULL SCREEN
+
+ويعمل فعليًا باستخدام Fullscreen API إذا كان المتصفح يدعمها.
+
+عند الدخول Full Screen:
+اللعبة تتوسع لتناسب الشاشة والـSmart Board.
+
+أضف إمكانية الخروج من Full Screen.
+
+━━━━━━━━━━━━━━━━━━
+23 | أزرار اللعبة الأساسية
+━━━━━━━━━━━━━━━━━━
+
+يجب أن تتضمن اللعبة أزرارًا حقيقية تعمل مثل:
+
+▶ START GAME
+
+⛶ FULL SCREEN
+
+🔊 SOUND ON / OFF
+
+🏆 LEADERBOARD
+
+🏠 STAGE MAP / HOME
+
+↻ RESET GAME
+
+⏸ PAUSE عند الحاجة
+
+NEXT STAGE
+
+REPLAY STAGE
+
+NEXT TEAM في Team Mode
+
+BACK TO MAP
+
+جميع الأزرار يجب أن تعمل فعليًا.
+
+━━━━━━━━━━━━━━━━━━
+24 | RESET GAME
+━━━━━━━━━━━━━━━━━━
+
+زر Reset يجب أن:
+
+- يعيد Score
+- يعيد المراحل Locked
+- يصفر Stars
+- يصفر Badges
+- يصفر Streak
+- يعيد Progress
+- يعيد Leaderboard عند التأكيد
+
+اطلب Confirmation قبل حذف التقدم.
+
+━━━━━━━━━━━━━━━━━━
+25 | FINAL CHALLENGE
+━━━━━━━━━━━━━━━━━━
+
+بعد إكمال جميع الـMicro Games:
+
+افتح FINAL STAGE.
+
+هذه المرحلة لا تكون مجرد سؤال عادي.
+
+أنشئ Final Challenge يدمج أكثر من مفهوم أساسي من الدرس.
+
+يمكن أن تكون:
+
+Final Mystery
+Secret Code
+Complete the Hero Product
+Build the Correct Sequence
+Repair the System
+Choose the Final Evidence
+Unlock the Last Door
+Solve the Final Case
+
+لكن يجب أن تأتي الفكرة والمحتوى من ملف الدرس.
+
+━━━━━━━━━━━━━━━━━━
+26 | FINAL REVEAL
+━━━━━━━━━━━━━━━━━━
+
+بعد النجاح في Final Challenge:
+
+نفذ Final Reveal قوية جدًا.
+
+Hero Product يعود أو يكتمل أو يضيء أو ينطلق.
+
+استخدم:
+
+Large animation
+Energy burst
+Confetti
+Stars
+Sparkles
+Powerful SFX
+
+ثم اعرض:
+
+MISSION COMPLETE
+
+أو صياغة مناسبة للغة اللعبة.
+
+ثم:
+
+Final Score
+Stars
+Badges
+Leaderboard
+
+ويمكن إضافة:
+
+PLAY AGAIN
+
+━━━━━━━━━━━━━━━━━━
+27 | الترابط مع Attention Spark Workflow
+━━━━━━━━━━━━━━━━━━
+
+اللعبة ليست منفصلة عن الحصة.
+
+يجب أن يشعر الطلاب أنها امتداد لما سبق.
+
+استخدم نفس:
+
+Hero Product
+Anchor Question
+Visual Symbols
+Main Concept
+Terminology
+Color accents عند الحاجة
+
+واجعل اللعبة تكمل ما بدأ في:
+
+Hook Video
+→ Post-Video Micro Task
+→ PowerPoint
+→ Interactive Game
+
+لا تبدأ قصة مختلفة تمامًا.
+
+━━━━━━━━━━━━━━━━━━
+28 | اللغة
+━━━━━━━━━━━━━━━━━━
+
+استخدم لغة التنفيذ الموجودة بالفعل في الملفات.
+
+إذا كانت:
+
+العربية:
+اجعل اللعبة RTL بالكامل.
+
+English:
+LTR.
+
+Français:
+LTR.
+
+لا تخلط لغات واجهة اللعبة إلا إذا كان الدرس نفسه يحتاج ذلك.
+
+يجب أن تكون:
+
+العناوين
+الأزرار
+الأسئلة
+Feedback
+Leaderboard
+Rules
+
+كلها باللغة المناسبة.
+
+━━━━━━━━━━━━━━━━━━
+29 | الخطوط
+━━━━━━━━━━━━━━━━━━
+
+الخطوط جزء أساسي من التصميم.
+
+استخدم Typography:
+
+BIG
+BOLD
+CLEAR
+FUN
+MODERN
+HIGHLY READABLE
+
+العناوين:
+ضخمة.
+
+الأسئلة:
+كبيرة جدًا وواضحة.
+
+الاختيارات:
+Bold وقابلة للقراءة من آخر الفصل.
+
+الكلمات التحفيزية:
+كبيرة، ملونة، ومتحركة.
+
+لا تستخدم Tiny Text.
+
+━━━━━━━━━━━━━━━━━━
+30 | SMART BOARD
+━━━━━━━━━━━━━━━━━━
+
+صمم اللعبة أساسًا لتعمل على:
+
+Smart Board
+Projector
+Laptop
+Tablet
+
+استخدم:
+
+Large touch targets
+Large buttons
+High contrast
+Clear spacing
+
+يجب أن يستطيع المعلم والطلاب الضغط بسهولة.
+
+━━━━━━━━━━━━━━━━━━
+31 | المحتوى الفعلي
+━━━━━━━━━━━━━━━━━━
+
+جميع:
+
+الأسئلة
+الألغاز
+الاختيارات
+الإجابات
+الأدلة
+التسلسلات
+التحديات
+
+يجب أن تستخرج من ملف الدرس نفسه.
+
+ممنوع إضافة معلومات تعليمية من مصادر خارجية.
+
+ممنوع استخدام Placeholder Questions.
+
+لا تكتب:
+
+Question 1
+Question 2
+Insert question here
+Sample answer
+
+أريد المحتوى الحقيقي داخل أمر اللعبة النهائي.
+
+━━━━━━━━━━━━━━━━━━
+32 | HTML GAME REQUIREMENTS
+━━━━━━━━━━━━━━━━━━
+
+اطلب من Claude أو Gemini إنشاء اللعبة كالتالي:
+
+ONE COMPLETE HTML FILE
+
+يحتوي داخله على:
+
+HTML
+CSS
+JavaScript
+
+ويعمل محليًا قدر الإمكان دون Server.
+
+لا يعتمد على Backend.
+
+لا يحتاج Login.
+
+لا يحتاج Installation.
+
+يفتح مباشرة في Browser.
+
+Responsive.
+
+ويعمل باللمس والماوس.
+
+حاول قدر الإمكان عدم الاعتماد على ملفات خارجية حتى يسهل تشغيل اللعبة في المدرسة.
+
+━━━━━━━━━━━━━━━━━━
+33 | FUNCTIONALITY — مهم جدًا
+━━━━━━━━━━━━━━━━━━
+
+لا أريد Game Mockup.
+
+لا أريد مجرد UI جميل.
+
+كل شيء يجب أن يعمل فعلًا:
+
+Start Game
+Stage selection
+Locked stages
+Unlocking
+Questions
+Interactions
+Drag & Drop إذا استخدم
+Score
+Bonuses
+Stars
+Badges
+Streak
+Timer
+Leaderboard
+Team Mode
+Individual Mode
+Next Team
+Sound
+Animations
+Full Screen
+Reset
+Progress
+Final Challenge
+Victory Screen
+
+━━━━━━━━━━━━━━━━━━
+34 | جودة الـCode
+━━━━━━━━━━━━━━━━━━
+
+اطلب من Claude / Gemini:
+
+- كتابة Code منظم
+- عدم ترك Functions ناقصة
+- عدم وجود Buttons غير فعالة
+- اختبار منطق Score
+- اختبار Stage Unlock
+- اختبار Reset
+- اختبار Team Switching
+- اختبار Full Screen
+- اختبار Sound Toggle
+- منع ظهور undefined / NaN
+- دعم شاشات مختلفة
+- دعم العربية RTL عند الحاجة
+
+━━━━━━━━━━━━━━━━━━
+35 | لا أريد مجرد خطة للعبة
+━━━━━━━━━━━━━━━━━━
+
+المطلوب منك أنت الآن ليس تصميم اللعبة.
+
+أنت ستبني Prompt إنتاج نهائي لـClaude أو Gemini.
+
+لذلك يجب أولًا أن تحدد بنفسك:
+
+- الـMicro Games المستخرجة
+- ترتيب المراحل
+- سيناريو كل مرحلة
+- المحتوى الفعلي
+- الألوان
+- نوع التحدي
+- الأسئلة
+- الإجابات
+- Reward
+- Transition
+
+ثم تضع كل ذلك داخل FINAL PROMPT.
+
+لا تترك Claude أو Gemini ليخمنوا محتوى المراحل من الصفر.
+
+━━━━━━━━━━━━━━━━━━
+المخرج النهائي المطلوب منك
+━━━━━━━━━━━━━━━━━━
+
+أخرج النتيجة بهذا الترتيب فقط:
+
+1. GAME TITLE
+اكتب اسمًا إبداعيًا قصيرًا ومثيرًا للعبة، مرتبطًا بمفهوم الدرس.
+
+2. GAME STORY
+3–5 أسطر فقط توضح Mission الرئيسية.
+
+3. STAGE MAP
+
+أنشئ جدولًا واضحًا يحتوي على:
+
+Stage
+Stage Name
+Micro Game
+Color Identity
+Challenge Mechanic
+Learning Focus
+Student Action
+Reward
+Unlock / Transition
+
+4. MOTIVATION SYSTEM
+
+لخص:
+Score
+Stars
+Badges
+Streak
+Bonus
+Leaderboard
+
+5. ثم:
+
+FINAL CLAUDE / GEMINI HTML GAME PROMPT
+
+وهنا اكتب أمرًا واحدًا كاملًا، شديد التفصيل، مخصصًا بالكامل لهذا الدرس، جاهزًا للنسخ إلى Claude أو Gemini.
+
+يجب أن يحتوي FINAL PROMPT بالفعل على:
+
+- اسم اللعبة الحقيقي
+- Game Story
+- Hero Product
+- Anchor Question إذا كان مناسبًا
+- عدد المراحل الحقيقي
+- اسم كل مرحلة
+- لون كل مرحلة
+- تصميم كل مرحلة
+- Micro Game الخاصة بها
+- الأسئلة الفعلية
+- الألغاز الفعلية
+- الاختيارات الفعلية
+- الإجابات الصحيحة
+- Hints
+- Feedback
+- Rewards
+- Score values
+- Badges
+- Stars
+- Streak
+- Bonus
+- Progress Map
+- Stage Unlock Logic
+- Individual Mode
+- Team Mode
+- Leaderboard
+- Current Team
+- Next Team
+- Timer في المراحل المناسبة فقط
+- Sound Effects
+- Animation behavior
+- Hero Product animations
+- Full Screen
+- Reset Game
+- Sound Toggle
+- Final Challenge
+- Final Reveal
+- Victory Screen
+- HTML/CSS/JavaScript requirements
+- RTL/LTR حسب اللغة
+- Responsive Smart Board layout
+
+ممنوع أن يحتوي FINAL CLAUDE / GEMINI HTML GAME PROMPT على:
+
+(متغير)
+(ضع هنا)
+(اختر)
+(السؤال)
+(Placeholder)
+أو أي جزء يحتاج مني إكماله يدويًا.
+
+كل التفاصيل يجب أن تكون مملوءة بالفعل من:
+
+ملف الدرس
++
+Attention Spark Plan.
+
+━━━━━━━━━━━━━━━━━━
+النتيجة المستهدفة
+━━━━━━━━━━━━━━━━━━
+
+أريد لعبة تجعل الطلاب يشعرون أنهم يدخلون Challenge جديدًا باستمرار:
+
+STAGE 1
+لون مختلف
++
+تحدٍ مختلف
+
+ثم:
+
+UNLOCK!
+
+STAGE 2
+لون جديد
++
+Mechanic جديدة
++
+Reward جديد
+
+ثم:
+
+STAGE 3...
+
+إلى أن يصلوا إلى:
+
+FINAL CHALLENGE.
+
+القاعدة الأساسية:
+
+ONE LESSON
+→ ONE BIG INTERACTIVE GAME
+→ MULTIPLE MICRO-GAME STAGES
+→ DIFFERENT COLORS
+→ DIFFERENT CHALLENGES
+→ THINKING BEFORE CLICKING
+→ REWARDS
+→ LEADERBOARD
+→ FINAL MISSION
+
+الأولوية القصوى:
+
+ATTENTION FIRST.
+
+VERY COLORFUL.
+
+RED • BLUE • YELLOW • FUCHSIA • GREEN.
+
+BIG BOLD TEXT.
+
+WOW 3D VISUALS.
+
+STRONG ANIMATIONS.
+
+POWERFUL SOUND EFFECTS.
+
+NO RANDOM CHOICES.
+
+NO EMPTY DOORS.
+
+NO BORING QUIZ SCREENS.
+
+NO PASSIVE STUDENTS.
+
+ACTUALLY PLAYABLE.
+
+READY FOR SMART BOARD.
