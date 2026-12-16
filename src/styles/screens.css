@@ -335,3 +335,11 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 719px) { .deck-prompt { max-height: 300px; font-size: 12.5px; padding: 12px; } }
 /* كل سطر من أمر الألعاب فقرة مستقلة باتجاهها: العربي من اليمين والإنجليزي من اليسار */
 .games-prompt .gp-line { display: block; unicode-bidi: isolate; min-height: 1.85em; }
+/* وجهة اللعبة: إطار معزول يملأ الشاشة، وشريط علوي للرجوع والاسم وملء الشاشة */
+.game-player { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: #06122e; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.game-bar .btn { flex: none; }
+.game-bar-actions { display: inline-flex; align-items: center; gap: 8px; }
+.game-name { font-size: 15px; color: #fff; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-frame { flex: 1 1 auto; width: 100%; border: 0; border-radius: 16px; background: #0b1d5c; }
+@media (max-width: 560px) { .game-bar-actions .tiny { display: none; } }
