@@ -449,5 +449,18 @@ const EN = {
   'أُزيلت اللعبة': 'The game was removed',
   'الصق كود اللعبة أولاً': 'Paste the game code first',
   '{n} كيلوبايت': '{n} KB',
+
+  // the lesson games list, each with the AI that made it
+  'ألعاب الدرس': 'The lesson games',
+  'اختر لعبة لتلعبها الآن': 'Pick a game to play now',
+  'العب': 'Play',
+  'الألعاب ({n})': 'Games ({n})',
+  'من أنشأ اللعبة؟': 'Who made the game?',
+  'جيميناي': 'Gemini',
+  'صُممت من كلود': 'Made with Claude',
+  'صُممت من جيميناي': 'Made with Gemini',
+  'التطبيق لا يعرف من أنشأ الملف، فتكتبه أنت ويظهر تحت اسم اللعبة': 'The app cannot tell which AI made a file, so you name it and it shows under the game name',
+  'أُضيفت اللعبة، ويمكنك لعبها من الخطة': 'The game was added; you can play it from the plan',
+  'ملف HTML واحد لكل لعبة، حتى ٢ ميجابايت. الألعاب تُحفظ على جهازك وتُلعب بلا إنترنت.': 'One HTML file per game, up to 2 MB each. Games are saved on your device and play offline.',
 };
 export default EN;
