@@ -7,7 +7,7 @@ import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
-import { GAMES_SOURCES, GAMES_TARGETS } from '../lib/games-step.js';
+import { GAMES_SOURCES, GAMES_TARGETS, lineDirection } from '../lib/games-step.js';
 import GAMES_PROMPT from '../data/games-prompt.txt?raw';
 
 /* الخطوة السابعة في سلسلة الحصة: تصميم الألعاب.
@@ -89,7 +89,11 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
                 <b>{tr('الأمر (كما أرسلته، دون أي تغيير)')}</b>
                 <small className="muted">{tr('انسخه كاملاً، والصقه في المحادثة مع الملفين')}</small>
               </div>
-              <pre className="deck-prompt games-prompt" dir="auto" tabIndex={0} aria-label={tr('الأمر الأصلي')}>{prompt}</pre>
+              <pre className="deck-prompt games-prompt" dir="auto" tabIndex={0} aria-label={tr('الأمر الأصلي')}>
+                {prompt.split('\n').map((line, i) => (
+                  <span key={i} className="gp-line" dir={lineDirection(line)}>{line}</span>
+                ))}
+              </pre>
               <div className="pp-actions">
                 {GAMES_SOURCES.map((s) => (
                   <a key={s.id} className="btn primary" href={s.url} target="_blank" rel="noopener noreferrer"><Icon name={s.icon || 'sparkles'} size={19} />{tr('فتح {app}', { app: tr(s.name) })}</a>
