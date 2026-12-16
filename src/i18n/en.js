@@ -431,5 +431,23 @@ const EN = {
   'أمرك': 'Your prompt',
   'الأمر الأصلي وحده، كما أرسلته': 'Your original prompt alone, as you sent it',
   'لا توجد خطة بعد': 'No plan yet',
+
+  // the lesson game: received in step 7 and played from the plan
+  'لعبة الدرس': 'The lesson game',
+  'العب اللعبة': 'Play the game',
+  'استبدال اللعبة': 'Replace the game',
+  'أضف ملف اللعبة': 'Add the game file',
+  'أو الصق كود اللعبة': 'Or paste the game code',
+  'الصق هنا كود HTML كاملاً…': 'Paste the full HTML code here…',
+  'كود اللعبة': 'The game code',
+  'حفظ اللعبة': 'Save the game',
+  'ملف اللعبة': 'The game file',
+  'ملف HTML واحد، حتى ٢ ميجابايت. اللعبة تُحفظ على جهازك وتُلعب بلا إنترنت.': 'One HTML file, up to 2 MB. The game is saved on your device and plays offline.',
+  'خذ الملف من Claude أو Gemini، وأضفه هنا، ثم العبها من الخطة نفسها': 'Take the file from Claude or Gemini, add it here, then play it from the plan itself',
+  'محفوظة على هذا الجهاز، وتُفتح من زر اللعبة في الخطة': 'Saved on this device; it opens from the game button in the plan',
+  'حُفظت اللعبة، ويمكنك لعبها من الخطة': 'The game is saved; you can play it from the plan',
+  'أُزيلت اللعبة': 'The game was removed',
+  'الصق كود اللعبة أولاً': 'Paste the game code first',
+  '{n} كيلوبايت': '{n} KB',
 };
 export default EN;
