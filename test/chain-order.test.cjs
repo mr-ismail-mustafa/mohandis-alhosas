@@ -125,3 +125,14 @@ test('صورة الدرس: مفيش موديل gemma في مسار الصور ك
   assert.equal(r.ok, true);
   assert.ok(!f.calls.some((c) => /gemma/i.test(c.model)));
 });
+
+test('قايمة المفاتيح ما بتقفزش اسم: GEMINI_API_KEY_3 بيتقرا', () => {
+  const keysMod = require('../api/_gemini-keys');
+  assert.deepEqual(keysMod.OWN.concat(keysMod.LEGACY), [
+    'GEMINI_API_KEY_3', 'GEMINI_API_KEY_4', 'GEMINI_API_KEY_5', 'GEMINI_API_KEY_6',
+    'GEMINI_API_KEY_7', 'GEMINI_API_KEY_8', 'GEMINI_API_KEY', 'GEMINI_API_KEY_2',
+  ]);
+  process.env.GEMINI_API_KEY_3 = 'K3';
+  try { assert.ok(keysMod.ownKeys().indexOf('K3') >= 0, 'المفتاح الثالث لازم يتقرا'); }
+  finally { delete process.env.GEMINI_API_KEY_3; }
+});
