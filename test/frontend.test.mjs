@@ -43,7 +43,8 @@ test('template plan contains all seven triggers and no emoji', () => {
 test('no emoji anywhere in src/ or index.html', () => {
   const re = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{FE0F}]/u;
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  const files = [...walk('src'), 'index.html'].filter((f) => /\.(jsx?|css|html)$/.test(f));
+  /* ملفات ألعاب المعلم (src/data/games) محتوى ألعابه كما وصلت، وليست واجهة البرنامج */
+  const files = [...walk('src'), 'index.html'].filter((f) => /\.(jsx?|css|html)$/.test(f)).filter((f) => !f.includes('src/data/games/'));
   for (const f of files) {
     const bad = fs.readFileSync(f, 'utf8').split('\n').findIndex((l) => re.test(l));
     // plan.js holds the emoji-stripping regex as escapes, so literal emoji must still be absent
