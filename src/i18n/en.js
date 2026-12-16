@@ -410,5 +410,25 @@ const EN = {
   'المتصفح لا يدعم ملء الشاشة هنا. استخدم قائمة المتصفح أو أضف الصفحة إلى الشاشة الرئيسية.': 'This browser does not support fullscreen here. Use the browser menu, or add the page to your home screen.',
   'المتصفح رفض ملء الشاشة. جرّب مرة أخرى بلمسة مباشرة على الزر.': 'The browser refused fullscreen. Try again with a direct tap on the button.',
 
+
+  // games design: the seventh step (prompt to copy, then ChatGPT, then Claude or Gemini)
+  '٧': '7', 'الألعاب': 'Games', 'تصميم الألعاب': 'Games design',
+  'من الخطة وملف الدرس، والأمر كما هو': 'From the plan and the lesson file, with the prompt as it is',
+  '٧ تصميم الألعاب': '7 Games design',
+  '٧ · تصميم الألعاب': '7 · Games design',
+  'الطريقة: أربع خطوات': 'How: four steps',
+  'انسخ الأمر.': 'Copy the prompt.',
+  'ضعه في ChatGPT في نفس المحادثة التي تحتوي على ملف الخطة وملف الدرس.': 'Paste it into ChatGPT in the same chat that holds the plan file and the lesson file.',
+  'ستحصل على أمر احترافي لتصميم الألعاب وتجميعها.': 'You get a professional prompt for designing the games and assembling them.',
+  'خذ الأمر الناتج وضعه في Claude أو Gemini للحصول على اللعبة.': 'Take the resulting prompt and put it into Claude or Gemini to get the game.',
+  'الأمر طويل بقصد، فانسخه كاملاً دون اختصار.': 'The prompt is long on purpose, so copy it in full, without shortening it.',
+  'الأمر (كما أرسلته، دون أي تغيير)': 'The prompt (as you sent it, with no change)',
+  'انسخه كاملاً، والصقه في المحادثة مع الملفين': 'Copy it in full and paste it into the chat with the two files',
+  'الأمر الأصلي': 'The original prompt',
+  'نسخ الأمر': 'Copy the prompt',
+  'تم نسخ الأمر': 'Prompt copied',
+  'أمرك': 'Your prompt',
+  'الأمر الأصلي وحده، كما أرسلته': 'Your original prompt alone, as you sent it',
+  'لا توجد خطة بعد': 'No plan yet',
 };
 export default EN;
