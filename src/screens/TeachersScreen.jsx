@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { auth } from '../lib/api.js';
 import { toAr } from '../lib/constants.js';
-import { groupTeachers, stageName, UNSPECIFIED, filterTeachers, scopeOptions, SCOPE_ALL } from '../lib/teachers.js';
-import { Card, Button, Badge, Empty, Input, Notice, Modal, Select, PasswordInput } from '../ui/index.jsx';
+import { groupTeachers, stageName, UNSPECIFIED, filterTeachers, filterOptions, FILTER_ALL } from '../lib/teachers.js';
+import { Card, Button, Badge, Empty, Field, Input, Notice, Modal, Select, PasswordInput } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
 import { useToast } from '../state/toast.jsx';
 import { useSession } from '../state/session.jsx';
@@ -24,7 +24,9 @@ export default function TeachersScreen() {
   const [error, setError] = useState('');
   const [delFor, setDelFor] = useState(null);
   const [q, setQ] = useState('');
-  const [scope, setScope] = useState(SCOPE_ALL);
+  const [school, setSchool] = useState(FILTER_ALL);
+  const [stage, setStage] = useState(FILTER_ALL);
+  const [section, setSection] = useState(FILTER_ALL);
   const [fold, setFold] = useState(() => new Set());
   const toggleFold = (k) => setFold((f) => { const n = new Set(f); if (n.has(k)) n.delete(k); else n.add(k); return n; });
 
@@ -63,11 +65,11 @@ export default function TeachersScreen() {
     else if (r) toast(r.error === 'weak_password' ? tr('كلمة المرور ضعيفة') : tr('تعذر التغيير'), true);
   };
 
-  const scopeOpts = useMemo(() => scopeOptions(teachers || []), [teachers]);
-  const activeScope = scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL;
-  const searching = !!(q.trim() || activeScope);
-  const shown = useMemo(() => filterTeachers(teachers || [], { query: q, scope: activeScope }), [teachers, q, activeScope]);
-  const isFolded = (k) => !searching && fold.has(k);
+  const filtering = !!(q.trim() || school || stage || section);
+  const shown = useMemo(() => filterTeachers(teachers || [], { query: q, school, stage, section }), [teachers, q, school, stage, section]);
+  const opts = useMemo(() => filterOptions(teachers || [], { query: q, school, stage, section }), [teachers, q, school, stage, section]);
+  const clearFilters = () => { setQ(''); setSchool(FILTER_ALL); setStage(FILTER_ALL); setSection(FILTER_ALL); };
+  const isFolded = (k) => !filtering && fold.has(k);
   const forgot = (teachers || []).filter((u) => u.resetRequested);
   const tabs = [['pending', tr('طلبات التسجيل') + (pending?.length ? ' (' + toAr(pending.length) + ')' : '')], ['teachers', tr('المعلمون')], ['forgot', tr('نسيان كلمة المرور') + (forgot.length ? ' (' + toAr(forgot.length) + ')' : '')], ['logs', tr('السجل')]];
   return (
@@ -118,16 +120,38 @@ export default function TeachersScreen() {
         <>
           {allRevoked && <Notice icon="pause">{tr('الدخول موقوف للجميع حالياً')}</Notice>}
           {teachers && !!teachers.length && (
-            <div className="teacher-search" role="search">
-              <Input type="search" aria-label={tr('بحث عن معلم')} placeholder={tr('ابحث بالاسم أو البريد…')} value={q} onChange={(e) => setQ(e.target.value)} />
-              <Select aria-label={tr('نطاق البحث')} value={scopeOpts.some((o) => o.value === scope) ? scope : SCOPE_ALL} onChange={(e) => setScope(e.target.value)}>
-                {scopeOpts.map((o) => <option key={o.value || 'all'} value={o.value}>{(o.value === SCOPE_ALL ? tr(o.label) : o.label.split(' ← ').map((p) => tr(p)).join(' ← ')) + ' (' + toAr(o.count) + ')'}</option>)}
-              </Select>
-              {searching && <div className="muted tiny">{shown.length ? tr('النتائج: {n} من {total}', { n: toAr(shown.length), total: toAr(teachers.length) }) : ''} <button type="button" className="link-btn" onClick={() => { setQ(''); setScope(SCOPE_ALL); }}>{tr('مسح البحث')}</button></div>}
+            <div className="teacher-search" role="search" aria-label={tr('فلترة المعلمين')}>
+              <Field className="tf-search" label={tr('بحث')}>
+                <Input type="search" aria-label={tr('بحث عن معلم')} placeholder={tr('ابحث بالاسم أو البريد…')} value={q} onChange={(e) => setQ(e.target.value)} />
+              </Field>
+              <Field className="tf-school" label={tr('المدرسة')}>
+                <Select aria-label={tr('المدرسة')} value={school} onChange={(e) => setSchool(e.target.value)}>
+                  <option value={FILTER_ALL}>{tr('كل المدارس') + ' (' + toAr(opts.all.school) + ')'}</option>
+                  {opts.school.map((o) => <option key={o.value} value={o.value}>{tr(o.label) + ' (' + toAr(o.count) + ')'}</option>)}
+                </Select>
+              </Field>
+              <Field label={tr('المرحلة')}>
+                <Select aria-label={tr('المرحلة')} value={stage} onChange={(e) => setStage(e.target.value)}>
+                  <option value={FILTER_ALL}>{tr('كل المراحل') + ' (' + toAr(opts.all.stage) + ')'}</option>
+                  {opts.stage.map((o) => <option key={o.value} value={o.value}>{tr(o.label) + ' (' + toAr(o.count) + ')'}</option>)}
+                </Select>
+              </Field>
+              <Field label={tr('القسم')}>
+                <Select aria-label={tr('القسم')} value={section} onChange={(e) => setSection(e.target.value)}>
+                  <option value={FILTER_ALL}>{tr('بنين وبنات') + ' (' + toAr(opts.all.section) + ')'}</option>
+                  {opts.section.map((o) => <option key={o.value} value={o.value}>{tr(o.label) + ' (' + toAr(o.count) + ')'}</option>)}
+                </Select>
+              </Field>
+              {filtering && (
+                <div className="tf-note muted tiny">
+                  <span>{tr('النتائج: {n} من {total}', { n: toAr(shown.length), total: toAr(teachers.length) })}</span>
+                  <button type="button" className="link-btn" onClick={clearFilters}>{tr('مسح الفلاتر')}</button>
+                </div>
+              )}
             </div>
           )}
           {teachers && !teachers.length && <Empty icon="users">{tr('لا يوجد معلمون بعد')}</Empty>}
-          {teachers && !!teachers.length && searching && !shown.length && <Empty icon="users">{tr('لا توجد نتائج مطابقة')}</Empty>}
+          {teachers && !!teachers.length && filtering && !shown.length && <Empty icon="users">{tr('لا توجد نتائج مطابقة')}</Empty>}
           {teachers && groupTeachers(shown).map((sc) => (
             <div key={sc.school}>
               <button type="button" className="list-row folder-row" aria-expanded={!isFolded(sc.school)} onClick={() => toggleFold(sc.school)}>

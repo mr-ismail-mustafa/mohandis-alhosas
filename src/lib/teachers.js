@@ -65,9 +65,9 @@ export function normalizeAr(t) {
     .trim();
 }
 
-export const SCOPE_ALL = '';
-/** مفتاح مجلد: مدرسة، أو مدرسة/قسم، أو مدرسة/قسم/مرحلة (القيم كما في التجميع، «غير محدد» للقديم). */
-export const scopeKey = (...parts) => parts.join('\u241F');
+/** فلترة المعلمين: ثلاثة حقول مستقلة (المدرسة، المرحلة، القسم) تُطبَّق معاً مع كلمة البحث. */
+export const FILTER_ALL = '';
+export const FILTER_KEYS = ['school', 'stage', 'section'];
 
 const fieldsOf = (u) => ({
   school: u.school || UNSPECIFIED,
@@ -75,13 +75,11 @@ const fieldsOf = (u) => ({
   stage: u.stage || UNSPECIFIED,
 });
 
-export function inScope(u, scope) {
-  if (!scope) return true;
+export function matchesFilters(u, { school = FILTER_ALL, stage = FILTER_ALL, section = FILTER_ALL } = {}) {
   const f = fieldsOf(u);
-  const p = scope.split('\u241F');
-  if (p[0] !== f.school) return false;
-  if (p.length > 1 && p[1] !== f.section) return false;
-  if (p.length > 2 && p[2] !== f.stage) return false;
+  if (school && f.school !== school) return false;
+  if (stage && f.stage !== stage) return false;
+  if (section && f.section !== section) return false;
   return true;
 }
 
@@ -93,21 +91,40 @@ export function matchesQuery(u, query) {
   return tokens.every((tk) => hay.includes(tk));
 }
 
-export function filterTeachers(users, { query = '', scope = SCOPE_ALL } = {}) {
-  return (users || []).filter((u) => inScope(u, scope) && matchesQuery(u, query));
+export function filterTeachers(users, { query = '', school = FILTER_ALL, stage = FILTER_ALL, section = FILTER_ALL } = {}) {
+  return (users || []).filter((u) => matchesFilters(u, { school, stage, section }) && matchesQuery(u, query));
 }
 
-/** خيارات قائمة النطاق: «كل الأقسام» ثم كل مجلد موجود فعلاً مع عدده. */
-export function scopeOptions(users) {
-  const opts = [{ value: SCOPE_ALL, label: 'كل الأقسام', count: (users || []).length }];
-  for (const sc of groupTeachers(users)) {
-    opts.push({ value: scopeKey(sc.school), label: sc.school, count: sc.count, depth: 0 });
-    for (const sec of sc.sections) {
-      opts.push({ value: scopeKey(sc.school, sec.section), label: `${sc.school} ← ${sec.section}`, count: sec.count, depth: 1 });
-      for (const st of sec.stages) {
-        opts.push({ value: scopeKey(sc.school, sec.section, st.stage), label: `${sc.school} ← ${sec.section} ← ${stageName(st.stage)}`, count: st.count, depth: 2 });
-      }
+const rankOf = (key, v) => {
+  if (v === UNSPECIFIED) return 1e6;
+  if (key === 'stage') return stageRank(v);
+  if (key === 'section') { const i = SECTIONS.indexOf(v); return i < 0 ? 1e6 : i; }
+  const i = SCHOOLS.indexOf(v);
+  return i < 0 ? 100 : i;
+};
+const sortValues = (key, list) => list.sort((a, b) => rankOf(key, a.value) - rankOf(key, b.value) || String(a.value).localeCompare(String(b.value), 'ar'));
+
+/**
+ * خيارات القوائم الثلاث: كل قيمة موجودة فعلاً تبقى ظاهرة دائماً حتى لا تختفي مدرسة من القائمة،
+ * والعدد بجانب كل قيمة هو عدد من سيطابقها لو اختارها (بقية الفلاتر وكلمة البحث محسوبة)،
+ * و«الكل» يحمل عدد من يطابق بقية الفلاتر. القيمة المختارة تبقى ظاهرة بعدد ٠ إن لم يطابقها أحد.
+ */
+export function filterOptions(users, filters = {}) {
+  const { query = FILTER_ALL, school = FILTER_ALL, stage = FILTER_ALL, section = FILTER_ALL } = filters;
+  const chosen = { school, stage, section };
+  const base = (users || []).filter((u) => matchesQuery(u, query));
+  const out = { all: {} };
+  for (const key of FILTER_KEYS) {
+    const others = { ...chosen, [key]: FILTER_ALL };
+    const counts = new Map();
+    for (const u of base) {
+      const v = fieldsOf(u)[key];
+      if (!counts.has(v)) counts.set(v, 0);
+      if (matchesFilters(u, others)) counts.set(v, counts.get(v) + 1);
     }
+    if (chosen[key] && !counts.has(chosen[key])) counts.set(chosen[key], 0);
+    out[key] = sortValues(key, [...counts.entries()].map(([value, count]) => ({ value, count, label: key === 'stage' ? stageName(value) : value })));
+    out.all[key] = out[key].reduce((n, o) => n + o.count, 0);
   }
-  return opts;
+  return out;
 }

@@ -24,6 +24,7 @@ const EN = {
   'أحدد له كلمة مرور': 'Set a password for him', 'رُفض الطلب': 'Request rejected', 'كلمة مرور جديدة (٨+)': 'New password (8+)',
   'حفظ': 'Save', 'الدخول موقوف للجميع حالياً': 'Login is currently suspended for everyone', 'بحث عن معلم': 'Search for a teacher',
   'ابحث بالاسم أو البريد…': 'Search by name or email…', 'نطاق البحث': 'Search scope', 'النتائج: {n} من {total}': 'Results: {n} of {total}',
+  'فلترة المعلمين': 'Teacher filters', 'بحث': 'Search', 'كل المدارس': 'All schools', 'كل المراحل': 'All stages', 'بنين وبنات': 'Boys and girls', 'مسح الفلاتر': 'Clear filters',
   'مسح البحث': 'Clear search', 'لا يوجد معلمون بعد': 'No teachers yet', 'لا توجد نتائج مطابقة': 'No matching results',
   'معلم': 'teacher', 'معلمان': 'teachers', 'معلمين': 'teachers', 'معلماً': 'teachers', 'قسم {name}': '{name} section',
   'موقوف': 'Suspended', 'مرفوض': 'Rejected', 'بانتظار الموافقة': 'Waiting for approval', 'طلب نسيان كلمة المرور': 'Forgot-password request',

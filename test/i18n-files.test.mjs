@@ -142,9 +142,11 @@ test('derived lesson mode: online only when all three phases are online', async 
   assert.ok(r.ok); assert.equal(r.project.mode, 'online'); assert.deepEqual(r.project.phaseModes, {}); assert.deepEqual(r.project.phases, {});
 });
 
-test('teacher scope labels all translate', async () => {
-  const { scopeOptions } = await import('../src/lib/teachers.js');
+test('teacher filter labels all translate', async () => {
+  const { filterOptions } = await import('../src/lib/teachers.js');
   const U = (school, section, stage) => ({ name: 'x', email: 'x@y.z', status: 'active', school, section, stage });
-  const o = scopeOptions([U('مدارس الرقي', 'بنين', 'ابتدائية'), U('', '', ''), U('مدارس الرقي', 'بنات', 'ثانوية')]);
-  for (const x of o) for (const p of x.label.split(' ← ')) assert.ok(p in EN || !/[؀-ۿ]/.test(p) || p.length === 0, 'untranslated: ' + p);
+  const o = filterOptions([U('مدارس الرقي', 'بنين', 'ابتدائية'), U('', '', ''), U('مدارس الرقي', 'بنات', 'ثانوية')]);
+  const labels = [...o.school, ...o.stage, ...o.section].map((x) => x.label);
+  for (const l of labels) assert.ok(l in EN || !/[؀-ۿ]/.test(l), 'untranslated: ' + l);
+  for (const l of ['كل المدارس', 'كل المراحل', 'بنين وبنات', 'مسح الفلاتر', 'فلترة المعلمين', 'المدرسة', 'المرحلة']) assert.ok(l in EN, 'missing: ' + l);
 });
