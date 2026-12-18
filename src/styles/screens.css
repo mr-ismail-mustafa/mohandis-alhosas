@@ -331,6 +331,26 @@ body.modal-open { overflow: hidden; }
 .sample-clip::-webkit-media-controls, .sample-clip::-webkit-media-controls-enclosure,
 .sample-clip::-webkit-media-controls-overlay-play-button, .sample-clip::-internal-media-controls-overlay-cast-button { display: none !important; }
 
+/* الخطوة السابعة (برنامج الشرح): شارات ما يخرج من البرنامج، ولوحة تخصيص بخمسة اختيارات */
+.explain-badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.explain-badges .chip { cursor: default; font-size: 12.5px; min-height: 34px; padding: 6px 11px; }
+.explain-badges .chip .ic { color: var(--gold-ink); }
+.explain-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.explain-fields .field label { font-size: 12.5px; color: var(--muted); }
+.explain-fields .explain-school, .explain-fields .explain-lesson { grid-column: span 2; }
+@media (max-width: 719px) { .explain-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explain-fields .explain-school, .explain-fields .explain-lesson { grid-column: 1 / -1; } }
+@media (max-width: 460px) { .explain-fields { grid-template-columns: 1fr; } }
+/* أمثلة برنامج الشرح: صورة حقيقية من داخل البرنامج، وتحتها الاسم والوصف وزر التنزيل */
+.ex-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.ex-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 16px; background: var(--input-bg); border: 1px solid var(--input-border); }
+.ex-shot { display: block; border-radius: 12px; overflow: hidden; border: 2px solid var(--glass-border); background: var(--bar-bg); }
+.ex-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.ex-title { font-size: 15px; line-height: 1.4; }
+.ex-desc { font-size: 12.5px; line-height: 1.6; }
+.ex-meta { font-size: 11.5px; color: var(--gold-ink); }
+.ex-dl { margin-top: auto; justify-content: center; text-decoration: none; }
+@media (min-width: 620px) { .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 880px) { .ex-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* الخطوة السادسة: البرومبت يُعرض كاملاً كما أُرسل، بأسطر محفوظة واتجاه لكل فقرة */
 .deck-prompt { max-height: 420px; overflow: auto; margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--input-bg); border: 1px solid var(--input-border); font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; font-family: inherit; }
 .deck-prompt:focus-visible { outline: 2px solid var(--gold-line); outline-offset: 2px; }
