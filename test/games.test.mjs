@@ -74,8 +74,8 @@ test('the step sits after the presentation step and opens from the shell', () =>
   assert.ok(nav.includes("panel: 'games'"));
   assert.ok(planner.includes("steps.request === 'games'"));
   assert.ok(planner.includes('<GamesPanel'));
-  assert.ok(planner.includes("tr('٧ · تصميم الألعاب')"), 'reaches the plan screen toolbar');
-  assert.ok(panel.includes("tr('٧ تصميم الألعاب')"), 'numbered seventh in the chain');
+  assert.ok(planner.includes("tr('٨ · تصميم الألعاب')"), 'reaches the plan screen toolbar');
+  assert.ok(panel.includes("tr('٨ تصميم الألعاب')"), 'numbered eighth in the chain, after the explainer step');
 });
 
 test('the step is hidden until a lesson plan exists', () => {
