@@ -134,6 +134,9 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
             <Field className="explain-school" label={tr('المدرسة')}>
               <Input value={sel.school} onChange={set('school')} placeholder={tr('اسم المدرسة من حسابك')} autoComplete="off" maxLength={80} />
             </Field>
+            <Field className="explain-teacher" label={tr('المعلم')}>
+              <Input value={sel.teacher} onChange={set('teacher')} placeholder={tr('اسم المعلم من حسابك')} autoComplete="off" maxLength={60} />
+            </Field>
             <Field className="explain-lesson" label={tr('اسم الدرس')}>
               <Input value={sel.lesson} onChange={set('lesson')} placeholder={tr('مثال: جمع ثلاثة أعداد')} autoComplete="off" />
             </Field>
