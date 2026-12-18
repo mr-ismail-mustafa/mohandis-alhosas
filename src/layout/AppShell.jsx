@@ -11,6 +11,7 @@ export const NAV = [
   { id: 'video', icon: 'video', label: 'فيديو الانتباه (٤)', panel: 'video', tab: 'فيديو' },
   { id: 'activity', icon: 'image', label: 'النشاط التابع للفيديو', panel: 'activity', tab: 'النشاط' },
   { id: 'deck', icon: 'presentation', label: 'تصميم العرض التقديمي', panel: 'deck', tab: 'العرض' },
+  { id: 'explainer', icon: 'screen', label: 'برنامج الشرح', panel: 'explainer', tab: 'البرنامج' },
   { id: 'games', icon: 'games', label: 'تصميم الألعاب', panel: 'games', tab: 'الألعاب', needsPlan: true },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
