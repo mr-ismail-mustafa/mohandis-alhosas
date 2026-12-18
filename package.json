@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs test/hook.test.mjs test/activity.test.mjs test/deck.test.mjs test/games.test.mjs test/game.test.mjs test/fullscreen.test.mjs test/model-quota.test.mjs test/prompt-guard.test.mjs test/history-store.test.mjs test/extraction.test.mjs",
+    "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs test/hook.test.mjs test/activity.test.mjs test/deck.test.mjs test/explainer.test.mjs test/games.test.mjs test/game.test.mjs test/fullscreen.test.mjs test/model-quota.test.mjs test/prompt-guard.test.mjs test/history-store.test.mjs test/extraction.test.mjs",
     "test": "node test/run-tests.cjs && node --test test/slide.test.cjs test/download.test.cjs test/grant.test.cjs test/quota.test.cjs test/login-limit.test.cjs"
   },
   "dependencies": {
