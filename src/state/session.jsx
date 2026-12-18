@@ -31,7 +31,7 @@ export function SessionProvider({ children }) {
     if (!s) { setChecking(false); return; }
     auth({ action: 'me', token: s.token })
       .then((r) => {
-        if (r.ok) { const n = { ...s, role: r.role, name: r.name, email: r.email || s.email }; saveSession(n); setSession(n); }
+        if (r.ok) { const n = { ...s, role: r.role, name: r.name, email: r.email || s.email, school: r.school || s.school || '', stage: r.stage || s.stage || '', section: r.section || s.section || '' }; saveSession(n); setSession(n); }
         /* خطأ من الخادم (٥٠٠ أو رد غير مفهوم) لا يعني انتهاء الجلسة: نبقيه حتى لا يُطرد المعلم من شاشته */
         else if (r.error === 'unauthorized') clearSession();
         else setSession(s);
