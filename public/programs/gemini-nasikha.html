@@ -1,0 +1,3337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدرس التفاعلي الابتكاري: الحروف الناسخة (إنَّ وأخواتها) - الصف السادس</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Amiri -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- SheetJS (xlsx) for Excel import -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- jsPDF for PDF Certificate Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .certificate-font {
+      font-family: 'Amiri', serif;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #db2777 0%, #be185d 100%);
+      color: white;
+      box-shadow: 0 10px 15px -3px rgba(219, 39, 119, 0.35);
+      transform: translateY(-2px);
+      border-color: transparent;
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+    /* Venn Diagram Overlapping Visual Styling */
+    .venn-circle-right {
+      background: radial-gradient(circle at 30% 30%, rgba(252, 231, 243, 0.92), rgba(244, 114, 182, 0.25));
+      border: 4px solid #ec4899;
+    }
+    .venn-circle-left {
+      background: radial-gradient(circle at 70% 30%, rgba(224, 242, 254, 0.92), rgba(56, 189, 248, 0.25));
+      border: 4px solid #0284c7;
+    }
+    .venn-center-zone {
+      background: linear-gradient(135deg, rgba(220, 252, 231, 0.96) 0%, rgba(187, 247, 208, 0.96) 100%);
+      border: 4px solid #16a34a;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 selection:bg-pink-600 selection:text-white">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-600 to-rose-700 flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-book-open-reader text-2xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-800">لغتي الجميلة - الصف السادس الابتدائي</h1>
+            <span class="hidden sm:inline-block bg-pink-100 text-pink-800 text-xs font-black px-2.5 py-0.5 rounded-full border border-pink-200">الوظيفة النحوية</span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-pink-600">الدرس التفاعلي الابتكاري: الحروف الناسخة (إنَّ وأخواتها)</p>
+        </div>
+      </div>
+
+      <!-- Controls & Stats Badge -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- User / Role Badge (Shown when entered) -->
+        <div id="userHeaderBadge" class="hidden items-center gap-2 bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-full text-amber-900 font-bold text-xs shadow-sm">
+          <i id="userRoleIcon" class="fa-solid fa-chalkboard-user text-amber-600"></i>
+          <span id="userHeaderName">زائر مبدع</span>
+        </div>
+
+        <button onclick="goToPage('hub')" id="hubNavBtn" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-extrabold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" title="صفحة أقسام الدرس">
+          <i class="fa-solid fa-table-cells-large text-pink-600"></i>
+          <span>أقسام الدرس</span>
+        </button>
+
+        <button onclick="goToPage('welcome')" id="welcomeNavBtn" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1" title="صفحة الدخول">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">صفحة الدخول</span>
+        </button>
+
+        <div class="hidden lg:flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700">
+          <i class="fa-solid fa-database text-pink-600"></i>
+          <span>بنك الأسئلة: <strong id="remainingPoolBadge" class="text-pink-600 font-black">80 سؤالاً</strong></span>
+        </div>
+
+        <button id="voiceToggleBtn" onclick="toggleVoice()" class="flex items-center gap-1.5 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 font-bold text-xs px-3.5 py-2 rounded-xl transition">
+          <i id="voiceToggleIcon" class="fa-solid fa-volume-high text-pink-600"></i>
+          <span id="voiceToggleText">الصوت مفعل</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== PAGE 1: WELCOME / LOGIN PAGE (OPTIONAL) ==================== -->
+    <section id="welcomePage" class="max-w-3xl mx-auto my-4 bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="bg-gradient-to-r from-pink-600 via-rose-600 to-pink-700 p-8 sm:p-10 text-center text-white relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-44 h-44 bg-white/10 rounded-full blur-xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-44 h-44 bg-amber-400/20 rounded-full blur-xl"></div>
+        <div class="w-24 h-24 bg-white/20 backdrop-blur-sm rounded-3xl mx-auto flex items-center justify-center mb-4 animate-float border border-white/30 shadow-inner">
+          <i class="fa-solid fa-book-open-reader text-5xl text-amber-300"></i>
+        </div>
+        <span class="px-4 py-1 rounded-full bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/30">
+          لغتي الجميلة - الصف السادس الابتدائي - الوظيفة النحوية
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-black mt-3 mb-2">مرحباً بك في درس «الحروف الناسخة (إنَّ وأخواتها)»</h2>
+        <p class="text-pink-100 font-semibold text-sm sm:text-base">رحلة تفاعلية مبتكرة تشمل الشرح، الأمثلة، الإعراب، مخطط فن، الألعاب، ومسابقة الطلاب</p>
+      </div>
+
+      <div class="p-6 sm:p-10 space-y-6">
+        <!-- Role Selection (Student or Teacher) -->
+        <div>
+          <label class="block text-slate-700 font-extrabold text-base mb-3 text-center">
+            <i class="fa-solid fa-user-check text-pink-600 ml-1"></i> اختر صفة الدخول (اختياري):
+          </label>
+          <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+            <button type="button" id="roleTeacherBtn" onclick="selectRole('teacher')" class="p-4 rounded-2xl border-2 border-pink-600 bg-pink-50 text-pink-900 font-black flex flex-col items-center gap-2 transition shadow-sm">
+              <i class="fa-solid fa-chalkboard-user text-3xl text-pink-600"></i>
+              <span>دخول المعلّم / المعلّمة</span>
+            </button>
+            <button type="button" id="roleStudentBtn" onclick="selectRole('student')" class="p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-black flex flex-col items-center gap-2 transition">
+              <i class="fa-solid fa-user-graduate text-3xl text-amber-500"></i>
+              <span>دخول الطالب / الطالبة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Name Input -->
+        <div class="max-w-lg mx-auto">
+          <label for="visitorNameInput" class="block text-slate-700 font-extrabold text-sm sm:text-base mb-2">
+            <i class="fa-solid fa-id-card text-pink-600 ml-1"></i> الاسم الكريم <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">(اختياري - غير إجباري)</span>:
+          </label>
+          <input type="text" id="visitorNameInput" placeholder="اكتب اسمك هنا أو اتركه فارغاً للدخول المباشر..."
+            class="w-full px-5 py-3.5 text-lg font-bold rounded-2xl border-2 border-slate-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-500/20 outline-none transition text-slate-800 placeholder:text-slate-400 placeholder:font-normal"
+            onkeypress="if(event.key === 'Enter') enterAppFromWelcome()">
+        </div>
+
+        <!-- Action Buttons: Enter or Skip Directly -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto pt-2">
+          <button onclick="enterAppFromWelcome()" class="w-full py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black text-lg rounded-2xl shadow-lg shadow-pink-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+            <span>دخول إلى أقسام الدرس</span>
+            <i class="fa-solid fa-rocket text-xl"></i>
+          </button>
+
+          <button onclick="enterAppFromWelcome(true)" class="w-full py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-200 font-extrabold text-base rounded-2xl transition flex items-center justify-center gap-2">
+            <span>تخطي والدخول السريع بدون اسم</span>
+            <i class="fa-solid fa-forward"></i>
+          </button>
+        </div>
+
+        <!-- Designer Credit Badge on Welcome Page -->
+        <div class="pt-5 border-t border-slate-100 text-center">
+          <span class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pink-50 text-pink-900 font-extrabold text-sm border border-pink-200 shadow-sm">
+            <i class="fa-solid fa-chalkboard-user text-pink-600"></i>
+            صُمم باستخدام معلم لغتي الاستاذ : أحمد جابر
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: LESSON SECTIONS & COMPETITIONS HUB PAGE ==================== -->
+    <section id="hubPage" class="hidden space-y-8">
+      <div class="bg-gradient-to-r from-slate-900 via-pink-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div class="space-y-2 text-center md:text-right">
+            <span class="px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-extrabold text-xs">
+              <i class="fa-solid fa-compass ml-1"></i> الصفحة الثانية: الفهرس التفاعلي للدرس والمسابقات
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black">أقسام درس «الحروف الناسخة» والمسابقات التفاعلية</h2>
+            <p class="text-slate-300 font-semibold text-sm sm:text-base">اختر القسم الذي ترغب في استعراضه، أو ابدأ من القسم الأول وتنقّل بالتسلسل عبر زر (القسم التالي)</p>
+          </div>
+          <button onclick="openSectionFromHub(1)" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black px-7 py-4 rounded-2xl shadow-lg transition shrink-0 flex items-center gap-2 text-base">
+            <i class="fa-solid fa-play"></i>
+            <span>ابدأ الدرس بالتسلسل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid of 6 Sections & Competitions -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Card 1 -->
+        <div onclick="openSectionFromHub(1)" class="card-hover cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-pink-200 hover:border-pink-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-pink-600 text-white font-black text-xl flex items-center justify-center shadow-md">١</span>
+              <span class="bg-pink-50 text-pink-700 text-xs font-extrabold px-3 py-1 rounded-full border border-pink-200">الشرح والمحاكي</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">الحروف الناسخة ومعانيها وعملها</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              تعرّف على الحروف الناسخة الأربعة المقررة (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ) ومعانيها، مع محاكي الجمل الاسمية التفاعلي من الكتاب المدرسي.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-pink-600 font-black text-sm">
+            <span>افتح القسم الأول</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div onclick="openSectionFromHub(2)" class="card-hover cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-indigo-200 hover:border-indigo-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-black text-xl flex items-center justify-center shadow-md">٢</span>
+              <span class="bg-indigo-50 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full border border-indigo-200">تحليل ومناقشة</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">الأمثلة التفاعلية ومناقشتها</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              مناقشة أمثلة الكتاب المدرسي وتدريباته في حالات (المفرد، المثنى، جمع المذكر، جمع المؤنث، جمع التكسير، والأسماء الخمسة).
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-indigo-600 font-black text-sm">
+            <span>افتح القسم الثاني</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div onclick="openSectionFromHub(3)" class="card-hover cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-teal-200 hover:border-teal-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-teal-600 text-white font-black text-xl flex items-center justify-center shadow-md">٣</span>
+              <span class="bg-teal-50 text-teal-700 text-xs font-extrabold px-3 py-1 rounded-full border border-teal-200">القاعدة النحوية</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">القاعدة وعلامات الإعراب ونماذج الكتاب</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              خريطة علامات نصب اسم إنَّ وعلامات رفع خبرها في الحالات الست المقررة، مع نماذج الإعراب المحلولة من الكتاب.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-teal-600 font-black text-sm">
+            <span>افتح القسم الثالث</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div onclick="openSectionFromHub(4)" class="card-hover cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-sky-200 hover:border-sky-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-sky-600 text-white font-black text-xl flex items-center justify-center shadow-md">٤</span>
+              <span class="bg-sky-50 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full border border-sky-200">مقارنة بصرية</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">مخطط فِنّ للمقارنة (إنَّ وكانَ)</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              مقارنة شاملة بواسطة شكل فن بين الحروف الناسخة والأفعال الناسخة وأوجه الشبه بينهما والقاعدة الذهبية.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-sky-600 font-black text-sm">
+            <span>افتح القسم الرابع</span>
+            <i class="fa-solid fa-arrow-left"></i>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div onclick="openSectionFromHub(5)" class="card-hover cursor-pointer bg-white rounded-3xl p-6 shadow-md border-2 border-purple-200 hover:border-purple-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-purple-600 text-white font-black text-xl flex items-center justify-center shadow-md">٥</span>
+              <span class="bg-purple-50 text-purple-700 text-xs font-extrabold px-3 py-1 rounded-full border border-purple-200">لعبة تفاعلية</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">لعبة تصنيف شكل فِنّ التفاعلية</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              تحدٍّ ممتع لفرز البطاقات والخصائص والأمثلة ووضعها في مكانها الصحيح داخل دوائر مخطط فن الثلاث.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-purple-600 font-black text-sm">
+            <span>العب الآن في القسم الخامس</span>
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div onclick="openSectionFromHub(6)" class="card-hover cursor-pointer bg-gradient-to-b from-amber-50/70 to-white rounded-3xl p-6 shadow-md border-2 border-amber-400 hover:border-amber-500 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-amber-500 text-white font-black text-xl flex items-center justify-center shadow-md">٦</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 rounded-full border border-amber-300">المسابقة والشهادات</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-800 mb-2">مسابقة الطلاب والتقويم الختامي</h3>
+            <p class="text-sm text-slate-600 font-semibold leading-relaxed">
+              إدارة قائمة الطلاب (يدوي، نص، إكسل)، اختيار الطلاب للمشاركة بأسئلة متجددة وسؤال إعراب خاص لكل طالب مع إصدار الشهادة.
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-amber-200 flex justify-between items-center text-amber-700 font-black text-sm">
+            <span>انطلق إلى مسابقة الطلاب</span>
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: LESSON SECTIONS CONTAINER ==================== -->
+    <div id="lessonViewContainer" class="hidden space-y-6">
+
+      <!-- Top Bar inside Lesson View: Back to Hub + Quick Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+        <button onclick="goToPage('hub')" class="bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-table-cells-large text-amber-400"></i>
+          <span>العودة لصفحة أقسام الدرس والمسابقات</span>
+        </button>
+        <span class="text-xs font-bold text-slate-500 hidden sm:inline">
+          يمكنك التنقل بين الأقسام من الشريط أدناه أو عبر زر (الانتقال للقسم التالي) أسفل كل قسم
+        </span>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-white p-2 rounded-3xl shadow-md border border-slate-200/90 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn active py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-100 border border-slate-100">
+          <i class="fa-solid fa-Sparkles text-amber-400"></i>
+          <span>١. الحروف ومعانيها</span>
+        </button>
+        <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-100 border border-slate-100">
+          <i class="fa-solid fa-flask-vial text-pink-500"></i>
+          <span>٢. الأمثلة ومناقشتها</span>
+        </button>
+        <button onclick="switchTab(3)" id="tabBtn3" class="tab-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-100 border border-slate-100">
+          <i class="fa-solid fa-scale-balanced text-teal-600"></i>
+          <span>٣. القاعدة والإعراب</span>
+        </button>
+        <button onclick="switchTab(4)" id="tabBtn4" class="tab-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-100 border border-slate-100">
+          <i class="fa-solid fa-circle-nodes text-sky-600"></i>
+          <span>٤. مخطط فن للمقارنة</span>
+        </button>
+        <button onclick="switchTab(5)" id="tabBtn5" class="tab-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-700 hover:bg-slate-100 border border-slate-100">
+          <i class="fa-solid fa-gamepad text-purple-600"></i>
+          <span>٥. لعبة شكل فن</span>
+        </button>
+        <button onclick="switchTab(6)" id="tabBtn6" class="tab-btn py-3 px-3 rounded-2xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300">
+          <i class="fa-solid fa-trophy text-amber-500"></i>
+          <span>٦. مسابقة الطلاب والتقويم</span>
+        </button>
+      </nav>
+
+    <!-- ==================== TAB 1: الحروف الناسخة ومعانيها وعملها ==================== -->
+    <section id="section1" class="tab-content space-y-8">
+      <!-- Intro Hero Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-100 text-pink-800 font-bold text-xs sm:text-sm">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i> أَبْنِي تَعَلُّمِي الجَدِيدَ (ص ٩١ - ٩٣)
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 leading-tight">
+              ما هي <span class="text-pink-600 underline decoration-amber-400 decoration-wavy">الحروف الناسخة</span> (إنَّ وأخواتها)؟
+            </h2>
+            <p class="text-base sm:text-lg text-slate-600 font-semibold leading-relaxed bg-slate-50 p-5 rounded-2xl border-r-8 border-pink-600">
+              <strong class="text-pink-700">(إِنَّ، كَأَنَّ، لَعَلَّ، لَيْتَ)</strong> حروفٌ ناسخةٌ تدخل على <strong class="text-slate-800">الجملة الاسمية</strong> فتنصب المبتدأ ويسمى <strong class="text-rose-600">اسمها</strong>، وترفع الخبر ويسمى <strong class="text-emerald-700">خبرها</strong>.
+              <br>
+              <span class="text-xs sm:text-sm text-slate-500 mt-1 block">💡 <strong>أَتَذَكَّرُ أَنَّ النَّسْخَ:</strong> إزالة حكم المبتدأ والخبر وتغييره لفظاً ومعنى، والحروف الناسخة تحتاج إلى اسم وخبر.</span>
+            </p>
+
+            <!-- Textbook Opening Paragraph Highlight -->
+            <div class="bg-amber-50/80 border-2 border-amber-200 p-4 rounded-2xl text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+              <span class="text-xs font-black text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-md inline-block mb-1.5">فقرة الانطلاق من الكتاب المدرسي (ص ٩١):</span>
+              <p>
+                « <span class="bg-yellow-200 px-1.5 rounded text-pink-700 font-black">إِنَّ</span> التَّقْنِيَةَ سِلَاحٌ ذُو حَدَّيْنِ، فَـ<span class="bg-yellow-200 px-1.5 rounded text-purple-700 font-black">لَيْتَ</span> المُرَبِّينَ مُدْرِكُونَ ذَلِكَ، وَ<span class="bg-yellow-200 px-1.5 rounded text-sky-700 font-black">لَعَلَّ</span> الآبَاءَ حَرِيصُونَ عَلَى مُتَابَعَةِ أَبْنَائِهِم، فَـ<span class="bg-yellow-200 px-1.5 rounded text-amber-700 font-black">كَأَنَّ</span> الآبَاءَ شُمُوعٌ تُضِيءُ طَرِيقَ الأَبْنَاءِ. »
+              </p>
+            </div>
+
+            <!-- Before & After Comparison Mini Cards (Textbook Example: الكتاب مفيد) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div class="bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl">
+                <span class="text-xs font-bold text-slate-500 block mb-1">١. قبل دخول الحرف الناسخ:</span>
+                <div class="text-2xl font-black text-slate-800 mb-2">الْكِتَابُ مُفِيدٌ</div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                  <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">الكتابُ: مبتدأ مرفوع بالضمة</span>
+                  <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">مفيدٌ: خبر مرفوع بالضمة</span>
+                </div>
+              </div>
+              <div class="bg-pink-50/70 border-2 border-pink-300 p-4 rounded-2xl">
+                <span class="text-xs font-bold text-pink-700 block mb-1">٢. بعد دخول الحرف الناسخ (إِنَّ):</span>
+                <div class="text-2xl font-black text-slate-800 mb-2"><span class="text-pink-600">إِنَّ</span> الْكِتَابَ مُفِيدٌ</div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                  <span class="bg-rose-100 text-rose-800 px-2.5 py-1 rounded-lg">الكتابَ: اسم إنَّ منصوب بالفتحة</span>
+                  <span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg">مفيدٌ: خبر إنَّ مرفوع بالضمة</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Transformation Machine -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-6 rounded-3xl shadow-xl border border-slate-700">
+            <div class="text-center mb-4">
+              <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/30 text-xs font-bold">
+                <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> محاكي جمل الكتاب المدرسي التفاعلي
+              </span>
+              <h3 class="text-xl font-black mt-2">جرّب إدخال الحرف الناسخ بنفسك!</h3>
+              <p class="text-xs text-slate-300 mt-1">اختر جملة من تدريبات الكتاب لترى أثر دخول الحرف الناسخ عليها:</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-4" id="simButtons">
+              <button onclick="runSim(0)" class="sim-btn bg-pink-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">الْكِتَابُ مُفِيدٌ</button>
+              <button onclick="runSim(1)" class="sim-btn bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">الصَّدِيقَانِ قَارِئَانِ</button>
+              <button onclick="runSim(2)" class="sim-btn bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">المُوَاطِنُونَ مُدْرِكُونَ</button>
+              <button onclick="runSim(3)" class="sim-btn bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">التِّلْمِيذَاتُ مُهْتَمَّاتٌ</button>
+              <button onclick="runSim(4)" class="sim-btn bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition">أَخُوكَ ذُو عِلْمٍ</button>
+            </div>
+
+            <div class="space-y-3 bg-slate-950/70 p-4 rounded-2xl border border-slate-700 text-center">
+              <div>
+                <span class="text-xs text-slate-400 font-bold">الجملة الاسمية قبل النسخ:</span>
+                <p id="simBefore" class="text-xl font-black text-amber-300 mt-0.5">الْكِتَابُ مُفِيدٌ</p>
+              </div>
+              <div class="text-pink-400 text-lg"><i class="fa-solid fa-arrow-down"></i> بعد دخول الحرف الناسخ <i class="fa-solid fa-arrow-down"></i></div>
+              <div class="bg-gradient-to-r from-pink-900/60 to-rose-900/60 p-3 rounded-xl border border-pink-500/40">
+                <p id="simAfter" class="text-2xl font-black text-white"><span class="text-pink-400">إِنَّ</span> الْكِتَابَ مُفِيدٌ</p>
+              </div>
+              <p id="simExplain" class="text-xs text-emerald-300 font-bold pt-1">
+                الكتابَ: اسم إنَّ منصوب بالفتحة | مفيدٌ: خبر إنَّ مرفوع بالضمة
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The 4 Prescribed Letters and Their Meanings -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-black text-pink-600 bg-pink-50 px-3 py-1 rounded-full border border-pink-200">أَسْتَنْتِجُ (ص ٩٣)</span>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">الحروف الناسخة الأربعة المقررة ومعانيها</h3>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+            <i class="fa-solid fa-volume-high text-pink-600 ml-1"></i> اضغط على أي بطاقة للاستماع إلى نطق المثال ومعناه
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- 1. إِنَّ -->
+          <div onclick="speakArabic('إِنَّ، حرف ناسخ يفيد التأكيد، ينصب المبتدأ ويرفع الخبر، مثل: إِنَّ التقنيةَ سلاحٌ، وإِنَّ القراءةَ مفيدةٌ')" class="card-hover cursor-pointer bg-gradient-to-b from-white to-pink-50/40 rounded-3xl p-6 border-2 border-pink-300 shadow-sm relative">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <span class="text-xs font-extrabold bg-pink-100 text-pink-800 px-3 py-1 rounded-full">الحرف الأول</span>
+                <h4 class="text-4xl font-black text-pink-700 mt-2">إِنَّ</h4>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-pink-200 mb-3">
+              <span class="text-xs text-slate-400 font-bold block">المعنى الذي تفيده:</span>
+              <strong class="text-lg font-black text-slate-800">التَّأْكِيد (تأكيد الجملة)</strong>
+            </div>
+            <div class="space-y-2 text-sm font-bold">
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-pink-400">إِنَّ</span> التَّقْنِيَةَ سِلَاحٌ.
+              </div>
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-pink-400">إِنَّ</span> القِرَاءَةَ مُفِيدَةٌ.
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. كَأَنَّ -->
+          <div onclick="speakArabic('كَأَنَّ، حرف ناسخ يفيد التشبيه، مثل: كأنَّ الآباءَ شموعٌ، وكأنَّ الورقتينِ جناحانِ')" class="card-hover cursor-pointer bg-gradient-to-b from-white to-amber-50/40 rounded-3xl p-6 border-2 border-amber-300 shadow-sm relative">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <span class="text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">الحرف الثاني</span>
+                <h4 class="text-4xl font-black text-amber-600 mt-2">كَأَنَّ</h4>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-masks-theater"></i>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-amber-200 mb-3">
+              <span class="text-xs text-slate-400 font-bold block">المعنى الذي تفيده:</span>
+              <strong class="text-lg font-black text-slate-800">التَّشْبِيه (تشبيه الاسم بالخبر)</strong>
+            </div>
+            <div class="space-y-2 text-sm font-bold">
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-amber-400">كَأَنَّ</span> الآبَاءَ شُمُوعٌ.
+              </div>
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-amber-400">كَأَنَّ</span> الوَرَقَتَيْنِ جَنَاحَانِ.
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. لَيْتَ -->
+          <div onclick="speakArabic('لَيْتَ، حرف ناسخ يفيد التمني، مثل: ليتَ المربينَ مدركونَ، وليتَ الشبابَ عائدٌ')" class="card-hover cursor-pointer bg-gradient-to-b from-white to-purple-50/40 rounded-3xl p-6 border-2 border-purple-300 shadow-sm relative">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <span class="text-xs font-extrabold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">الحرف الثالث</span>
+                <h4 class="text-4xl font-black text-purple-700 mt-2">لَيْتَ</h4>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-purple-600 text-white flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-cloud-moon"></i>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-purple-200 mb-3">
+              <span class="text-xs text-slate-400 font-bold block">المعنى الذي تفيده:</span>
+              <strong class="text-lg font-black text-slate-800">التَّمَنِّي (محبوب مستحيل أو صعب)</strong>
+            </div>
+            <div class="space-y-2 text-sm font-bold">
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-purple-400">لَيْتَ</span> المُرَبِّينَ مُدْرِكُونَ.
+              </div>
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-purple-400">لَيْتَ</span> الشَّبَابَ عَائِدٌ.
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. لَعَلَّ -->
+          <div onclick="speakArabic('لَعَلَّ، حرف ناسخ يفيد الترجي، مثل: لعلَّ الآباءَ حريصونَ، ولعلَّ المكتبتينِ قريبتانِ')" class="card-hover cursor-pointer bg-gradient-to-b from-white to-sky-50/40 rounded-3xl p-6 border-2 border-sky-300 shadow-sm relative">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <span class="text-xs font-extrabold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">الحرف الرابع</span>
+                <h4 class="text-4xl font-black text-sky-700 mt-2">لَعَلَّ</h4>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center text-2xl shadow-md">
+                <i class="fa-solid fa-seedling"></i>
+              </div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-sky-200 mb-3">
+              <span class="text-xs text-slate-400 font-bold block">المعنى الذي تفيده:</span>
+              <strong class="text-lg font-black text-slate-800">التَّرَجِّي (توقع أمر محبوب قريب)</strong>
+            </div>
+            <div class="space-y-2 text-sm font-bold">
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-sky-400">لَعَلَّ</span> الآبَاءَ حَرِيصُونَ.
+              </div>
+              <div class="bg-slate-800 text-white p-3 rounded-xl">
+                <span class="text-sky-400">لَعَلَّ</span> المَكْتَبَتَيْنِ قَرِيبَتَانِ.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section Navigation -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="goToPage('hub')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-table-cells-large"></i>
+          <span>فهرس الأقسام</span>
+        </button>
+        <button onclick="switchTab(2)" class="bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base sm:text-lg">
+          <span>الانتقال للقسم التالي: (٢. الأمثلة ومناقشتها)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: الأمثلة ومناقشتها التفاعلية ==================== -->
+    <section id="section2" class="tab-content hidden space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-100">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-100 text-pink-800 font-bold text-xs sm:text-sm mb-2">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> مناقشة أمثلة الكتاب المدرسي وتحليلها (ص ٩٤ - ٩٨)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">الأمثلة الشاملة للحالات الست المقررة للاسم والخبر</h2>
+          </div>
+          <!-- Filter Buttons -->
+          <div class="flex flex-wrap gap-2" id="exampleFilterBtns">
+            <button onclick="filterExamples('all', this)" class="ex-filter-btn bg-pink-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition">الكل (12 مثالاً)</button>
+            <button onclick="filterExamples('singular_taksir', this)" class="ex-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-extrabold transition">المفرد وجمع التكسير</button>
+            <button onclick="filterExamples('dual_plurals', this)" class="ex-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-extrabold transition">المثنى والجموع السالمة</button>
+            <button onclick="filterExamples('five_nouns', this)" class="ex-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-extrabold transition">الأسماء الخمسة</button>
+          </div>
+        </div>
+
+        <!-- Interactive Examples Container -->
+        <div id="examplesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Quick Discussion Interactive Check -->
+      <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-pink-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-xs font-bold">
+              <i class="fa-solid fa-comments ml-1"></i> سؤال المناقشة الصفي من الكتاب المدرسي (ص ٩٥ و ٩٧)
+            </span>
+            <h3 class="text-2xl font-black">لماذا نُصِبَت كلمة (المَكْتَبَاتِ) بالكسرة في جملة: «لَعَلَّ المَكْتَبَاتِ مُزْدَحِمَةٌ»؟</h3>
+            <p id="discussionAnswerBox" class="hidden text-emerald-300 font-bold bg-white/10 p-4 rounded-2xl border border-emerald-400/30 mt-3">
+              ✅ الإجابة النموذجية: لأن كلمة (المكتباتِ) جمع مؤنث سالم، وجمع المؤنث السالم يُنصَب وعلامة نصبه **الكسرة الظاهرة نيابةً عن الفتحة**، أما خبر لعلَّ (مزدحمةٌ) فهو مفرد مرفوع وعلامة رفعه الضمة الظاهرة.
+            </p>
+          </div>
+          <button onclick="document.getElementById('discussionAnswerBox').classList.toggle('hidden'); playSound('correct');" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-lg transition shrink-0 flex items-center gap-2">
+            <i class="fa-solid fa-eye"></i>
+            <span>إظهار / إخفاء نتيجة المناقشة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Section Navigation -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="switchTab(1)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>القسم السابق</span>
+        </button>
+        <button onclick="switchTab(3)" class="bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base sm:text-lg">
+          <span>الانتقال للقسم التالي: (٣. القاعدة والإعراب)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: القاعدة وعلامات الإعراب ونماذج الكتاب ==================== -->
+    <section id="section3" class="tab-content hidden space-y-8">
+      <!-- Signs of Nasb and Raf Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Table 1: Signs of Nasb (اسم إنّ) -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border-2 border-rose-200">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl font-black shadow">١</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-rose-800">علامات نصب اسم (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ)</h3>
+              <p class="text-xs font-bold text-slate-500">خريطة علامات نصب الأسماء (الكتاب ص ٩٢):</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-rose-50 text-rose-900 text-sm font-black border-b-2 border-rose-200">
+                  <th class="p-3 rounded-tr-xl">نوع الاسم</th>
+                  <th class="p-3">علامة النصب</th>
+                  <th class="p-3 rounded-tl-xl">مثال من الدرس</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm font-bold">
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">١. المفرد</td>
+                  <td class="p-3.5 text-rose-700 font-black">الفتحة الظاهرة</td>
+                  <td class="p-3.5 text-slate-800">إِنَّ <span class="text-rose-600 underline">القِرَاءَةَ</span> مُفِيدَةٌ</td>
+                </tr>
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">٢. جمع التكسير</td>
+                  <td class="p-3.5 text-rose-700 font-black">الفتحة الظاهرة</td>
+                  <td class="p-3.5 text-slate-800">إِنَّ <span class="text-rose-600 underline">الكُتُبَ</span> خَزَائِنُ العِلْمِ</td>
+                </tr>
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">٣. المثنى</td>
+                  <td class="p-3.5 text-rose-700 font-black">الياء</td>
+                  <td class="p-3.5 text-slate-800">كَأَنَّ <span class="text-rose-600 underline">الوَرَقَتَيْنِ</span> جَنَاحَانِ</td>
+                </tr>
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">٤. جمع المذكر السالم</td>
+                  <td class="p-3.5 text-rose-700 font-black">الياء</td>
+                  <td class="p-3.5 text-slate-800">لَيْتَ <span class="text-rose-600 underline">الزَّائِرِينَ</span> مُدْرِكُونَ</td>
+                </tr>
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">٥. جمع المؤنث السالم</td>
+                  <td class="p-3.5 text-rose-700 font-black">الكسرة (نيابة عن الفتحة)</td>
+                  <td class="p-3.5 text-slate-800">لَعَلَّ <span class="text-rose-600 underline">المَكْتَبَاتِ</span> مُزْدَحِمَةٌ</td>
+                </tr>
+                <tr class="hover:bg-rose-50/40">
+                  <td class="p-3.5 text-slate-800">٦. الأسماء الخمسة</td>
+                  <td class="p-3.5 text-rose-700 font-black">الألف</td>
+                  <td class="p-3.5 text-slate-800">إِنَّ <span class="text-rose-600 underline">أَبَا</span> حَفْصٍ كُنْيَةُ عُمَرَ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: Signs of Raf (خبر إنّ) -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border-2 border-emerald-200">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-black shadow">٢</div>
+            <div>
+              <h3 class="text-xl sm:text-2xl font-black text-emerald-800">علامات رفع خبر (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ)</h3>
+              <p class="text-xs font-bold text-slate-500">في الحالات الست المقررة للصف السادس:</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-emerald-50 text-emerald-900 text-sm font-black border-b-2 border-emerald-200">
+                  <th class="p-3 rounded-tr-xl">نوع الخبر</th>
+                  <th class="p-3">علامة الرفع</th>
+                  <th class="p-3 rounded-tl-xl">مثال من الدرس</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm font-bold">
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">١. المفرد</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الضمة الظاهرة</td>
+                  <td class="p-3.5 text-slate-800">لَعَلَّ رَمَضَانَ <span class="text-emerald-600 underline">قَرِيبٌ</span></td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">٢. جمع التكسير</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الضمة الظاهرة</td>
+                  <td class="p-3.5 text-slate-800">كَأَنَّ الآبَاءَ <span class="text-emerald-600 underline">شُمُوعٌ</span></td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">٣. جمع المؤنث السالم</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الضمة الظاهرة</td>
+                  <td class="p-3.5 text-slate-800">لَعَلَّ التِّلْمِيذَاتِ <span class="text-emerald-600 underline">مُهْتَمَّاتٌ</span></td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">٤. المثنى</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الألف</td>
+                  <td class="p-3.5 text-slate-800">لَعَلَّ المَكْتَبَتَيْنِ <span class="text-emerald-600 underline">قَرِيبَتَانِ</span></td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">٥. جمع المذكر السالم</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الواو</td>
+                  <td class="p-3.5 text-slate-800">إِنَّ الأَصْدِقَاءَ <span class="text-emerald-600 underline">مُجْتَمِعُونَ</span></td>
+                </tr>
+                <tr class="hover:bg-emerald-50/40">
+                  <td class="p-3.5 text-slate-800">٦. الأسماء الخمسة</td>
+                  <td class="p-3.5 text-emerald-700 font-black">الواو</td>
+                  <td class="p-3.5 text-slate-800">إِنَّ أَخَاكَ <span class="text-emerald-600 underline">ذُو</span> خُلُقٍ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Textbook I'rab Models (ص 96 - 97) + 4 Golden Steps of I'rab -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Textbook Solved I'rab Models -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-100">
+          <span class="text-xs font-extrabold bg-purple-100 text-purple-800 px-3 py-1 rounded-full">نماذج الإعراب من الكتاب المدرسي (ص ٩٦ - ٩٧)</span>
+          <h3 class="text-2xl font-black text-slate-800 mt-2 mb-4">أُعْرِبُ وأُشَارِكُ فِي الإِعْرَابِ:</h3>
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-black text-white bg-pink-600 px-2.5 py-0.5 rounded-md">النموذج الأول: إِنَّ القِرَاءَةَ مُفِيدَةٌ</span>
+              <ul class="mt-2 space-y-1 text-xs sm:text-sm font-bold text-slate-700">
+                <li>• <strong class="text-pink-700">إِنَّ:</strong> حرفٌ ناسخٌ يفيد التأكيد.</li>
+                <li>• <strong class="text-rose-700">القِرَاءَةَ:</strong> اسمُ إِنَّ منصوبٌ وعلامةُ نصبه الفتحة الظاهرة على آخره.</li>
+                <li>• <strong class="text-emerald-700">مُفِيدَةٌ:</strong> خبرُ إِنَّ مرفوعٌ وعلامةُ رفعه الضمة الظاهرة على آخره.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-black text-white bg-amber-600 px-2.5 py-0.5 rounded-md">النموذج الثاني: كَأَنَّ الوَرَقَتَيْنِ جَنَاحَانِ</span>
+              <ul class="mt-2 space-y-1 text-xs sm:text-sm font-bold text-slate-700">
+                <li>• <strong class="text-amber-700">كَأَنَّ:</strong> حرفٌ ناسخٌ يفيد التشبيه.</li>
+                <li>• <strong class="text-rose-700">الوَرَقَتَيْنِ:</strong> اسمُ كَأَنَّ منصوبٌ وعلامةُ نصبه الياءُ؛ لأنه مثنى.</li>
+                <li>• <strong class="text-emerald-700">جَنَاحَانِ:</strong> خبرُ كَأَنَّ مرفوعٌ وعلامةُ رفعه الألفُ؛ لأنه مثنى.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-black text-white bg-sky-600 px-2.5 py-0.5 rounded-md">النموذج الثالث: لَعَلَّ المَكْتَبَاتِ مُزْدَحِمَةٌ</span>
+              <ul class="mt-2 space-y-1 text-xs sm:text-sm font-bold text-slate-700">
+                <li>• <strong class="text-sky-700">لَعَلَّ:</strong> حرفٌ ناسخٌ يفيد الترجي.</li>
+                <li>• <strong class="text-rose-700">المَكْتَبَاتِ:</strong> اسمُ لَعَلَّ منصوبٌ وعلامةُ نصبه الكسرة الظاهرة نيابة عن الفتحة؛ لأنه جمع مؤنث سالم.</li>
+                <li>• <strong class="text-emerald-700">مُزْدَحِمَةٌ:</strong> خبرُ لَعَلَّ مرفوعٌ وعلامةُ رفعه الضمة الظاهرة على آخره.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Golden Steps of I'rab -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-extrabold bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full border border-amber-400/30">مهارة الإعراب المتقن</span>
+            <h3 class="text-2xl font-black mt-2 mb-4">خطوات إعراب جملة الحروف الناسخة:</h3>
+            <ol class="space-y-3 text-sm font-bold">
+              <li class="flex items-center gap-3 bg-white/10 p-3 rounded-xl">
+                <span class="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center font-black shrink-0">١</span>
+                <span>حدِّد <strong class="text-pink-300">الحرف الناسخ</strong> (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ).</span>
+              </li>
+              <li class="flex items-center gap-3 bg-white/10 p-3 rounded-xl">
+                <span class="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center font-black shrink-0">٢</span>
+                <span>حدِّد <strong class="text-rose-300">اسمه</strong> وهو <strong class="underline">منصوب دائماً</strong>.</span>
+              </li>
+              <li class="flex items-center gap-3 bg-white/10 p-3 rounded-xl">
+                <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black shrink-0">٣</span>
+                <span>حدِّد <strong class="text-emerald-300">خبره</strong> وهو <strong class="underline">مرفوع دائماً</strong>.</span>
+              </li>
+              <li class="flex items-center gap-3 bg-white/10 p-3 rounded-xl">
+                <span class="w-7 h-7 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center font-black shrink-0">٤</span>
+                <span>اذكر <strong class="text-amber-300">علامة الإعراب وسببها</strong> (مفرد، مثنى، جمع مذكر، جمع مؤنث، جمع تكسير، أسماء خمسة).</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section Navigation -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="switchTab(2)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>القسم السابق</span>
+        </button>
+        <button onclick="switchTab(4)" class="bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base sm:text-lg">
+          <span>الانتقال للقسم التالي: (٤. مخطط فن للمقارنة)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: شكل فن للمقارنة بين الحروف الناسخة والأفعال الناسخة ==================== -->
+    <section id="section4" class="tab-content hidden space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200">
+        <!-- Title Header Matching Attached Image -->
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <div class="inline-block bg-gradient-to-r from-sky-900 via-slate-800 to-sky-900 text-white px-8 py-4 rounded-3xl shadow-lg border-2 border-amber-400">
+            <h2 class="text-2xl sm:text-3xl font-black">مخطط فِنّ للمقارنة بين الأفعال الناسخة والحروف الناسخة</h2>
+          </div>
+          <p class="text-sm font-bold text-slate-500 mt-3">مقارنة بصرية دقيقة توضح أوجه الاختلاف وأوجه الشبه والقاعدة الذهبية</p>
+        </div>
+
+        <!-- Interactive Visual Venn Diagram -->
+        <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 items-stretch">
+          
+          <!-- Right Circle: الحروف الناسخة (إن وأخواتها) -->
+          <div class="lg:col-span-4 venn-circle-right rounded-[2.5rem] p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div class="bg-pink-500 text-white text-center py-3 px-4 rounded-2xl shadow">
+              <h3 class="text-xl sm:text-2xl font-black">الحروف الناسخة</h3>
+              <p class="text-sm font-bold text-pink-100">(إِنَّ وأخواتها)</p>
+            </div>
+
+            <div class="space-y-3 text-sm sm:text-base font-bold">
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-pink-300 shadow-sm">
+                <span class="text-pink-700 font-black">• نوعها:</span> حروف ناسخة.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-pink-300 shadow-sm">
+                <span class="text-pink-700 font-black">• أمثلتها المقررة:</span> إِنَّ – كَأَنَّ – لَيْتَ – لَعَلَّ.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-pink-300 shadow-sm">
+                <span class="text-pink-700 font-black">• عملها:</span> <strong class="text-rose-600">تنصب المبتدأ</strong> و<strong class="text-emerald-700">ترفع الخبر</strong>.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-pink-300 shadow-sm">
+                <span class="text-pink-700 font-black">• إعرابها:</span> اسمها منصوب وخبرها مرفوع.
+              </div>
+              <div class="bg-pink-600 text-white p-3.5 rounded-2xl text-center shadow">
+                <span class="font-black">مثال:</span> إِنَّ الْكِتَابَ مُفِيدٌ
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Overlap: أوجه الشبه -->
+          <div class="lg:col-span-3 venn-center-zone rounded-[2.5rem] p-6 shadow-lg flex flex-col justify-center space-y-4 relative">
+            <div class="bg-emerald-700 text-white text-center py-3 px-4 rounded-2xl shadow-md">
+              <h3 class="text-xl sm:text-2xl font-black"><i class="fa-solid fa-handshake ml-1"></i> أوجه الشبه</h3>
+            </div>
+
+            <ul class="space-y-3.5 text-sm sm:text-base font-extrabold text-emerald-950">
+              <li class="bg-white/90 p-3.5 rounded-2xl border border-emerald-300 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-xl shrink-0"></i>
+                <span>يدخلان على <strong>الجملة الاسمية</strong> فقط.</span>
+              </li>
+              <li class="bg-white/90 p-3.5 rounded-2xl border border-emerald-300 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-xl shrink-0"></i>
+                <span>يؤثران في <strong>المبتدأ والخبر</strong>.</span>
+              </li>
+              <li class="bg-white/90 p-3.5 rounded-2xl border border-emerald-300 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-xl shrink-0"></i>
+                <span>لكلٍّ منهما <strong>اسم وخبر</strong>.</span>
+              </li>
+              <li class="bg-white/90 p-3.5 rounded-2xl border border-emerald-300 flex items-center gap-2.5 shadow-sm">
+                <i class="fa-solid fa-circle-check text-emerald-600 text-xl shrink-0"></i>
+                <span>يُغيِّران العلامة الإعرابية لأحد ركني الجملة.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Left Circle: الأفعال الناسخة (كان وأخواتها) -->
+          <div class="lg:col-span-4 venn-circle-left rounded-[2.5rem] p-6 shadow-md flex flex-col justify-between space-y-4">
+            <div class="bg-sky-600 text-white text-center py-3 px-4 rounded-2xl shadow">
+              <h3 class="text-xl sm:text-2xl font-black">الأفعال الناسخة</h3>
+              <p class="text-sm font-bold text-sky-100">(كَانَ وأخواتها)</p>
+            </div>
+
+            <div class="space-y-3 text-sm sm:text-base font-bold">
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-sky-300 shadow-sm">
+                <span class="text-sky-700 font-black">• نوعها:</span> أفعال ناسخة.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-sky-300 shadow-sm">
+                <span class="text-sky-700 font-black">• أمثلتها:</span> كان – أصبح – أمسى – أضحى – ظل – بات – صار – ليس – ما زال – ما دام.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-sky-300 shadow-sm">
+                <span class="text-sky-700 font-black">• عملها:</span> <strong class="text-emerald-700">ترفع المبتدأ</strong> و<strong class="text-rose-600">تنصب الخبر</strong>.
+              </div>
+              <div class="bg-white/90 p-3.5 rounded-2xl border border-sky-300 shadow-sm">
+                <span class="text-sky-700 font-black">• إعرابها:</span> اسمها مرفوع وخبرها منصوب.
+              </div>
+              <div class="bg-sky-600 text-white p-3.5 rounded-2xl text-center shadow">
+                <span class="font-black">مثال:</span> كَانَ الطَّالِبُ مُجْتَهِدًا
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Golden Rule Banner at Bottom -->
+        <div class="mt-8 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 border-4 border-amber-400 rounded-3xl p-5 text-center shadow-md">
+          <div class="flex items-center justify-center gap-2 text-amber-800 font-black text-xl sm:text-2xl mb-2">
+            <i class="fa-solid fa-star text-amber-500"></i>
+            <span>القاعدة الذهبية</span>
+            <i class="fa-solid fa-star text-amber-500"></i>
+          </div>
+          <p class="text-lg sm:text-2xl font-black text-slate-800">
+            <span class="text-sky-700 bg-sky-100 px-3 py-1 rounded-xl border border-sky-300">كَانَ</span> ترفع الأوَّلَ وتنصب الثَّاني
+            <span class="mx-3 text-amber-500">✦</span>
+            <span class="text-pink-700 bg-pink-100 px-3 py-1 rounded-xl border border-pink-300">وَإِنَّ</span> تنصب الأوَّلَ وترفع الثَّاني
+          </p>
+        </div>
+      </div>
+
+      <!-- Bottom Section Navigation -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="switchTab(3)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>القسم السابق</span>
+        </button>
+        <button onclick="switchTab(5)" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base sm:text-lg">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>الانتقال للقسم التالي: (٥. لعبة تصنيف شكل فن)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: لعبة تفاعلية: شكل فن للمقارنة ==================== -->
+    <section id="section5" class="tab-content hidden space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+        <!-- Game Header -->
+        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-800 font-bold text-xs sm:text-sm">
+              <i class="fa-solid fa-puzzle-piece"></i> تحدي مخطط فن التفاعلي
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">صنِّف البطاقات في مكانها الصحيح داخل شكل فن!</h2>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-emerald-800 font-black text-sm">
+              البطاقات المتبقية: <span id="vennRemainingCount">12</span>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl text-amber-800 font-black text-sm">
+              النقاط: <span id="vennGameScore">0</span> / 12
+            </div>
+            <button onclick="initVennGame()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-right"></i> إعادة وتجديد اللعبة
+            </button>
+          </div>
+        </div>
+
+        <!-- Current Card to Classify -->
+        <div id="vennActivePlayArea" class="max-w-3xl mx-auto mb-8">
+          <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 sm:p-8 rounded-3xl shadow-xl text-center border-2 border-purple-400/40">
+            <span class="text-xs font-bold text-purple-300 uppercase tracking-wider">البطاقة الحالية للتصنيف</span>
+            <h3 id="vennCurrentCardText" class="text-2xl sm:text-4xl font-black my-4 text-amber-300 leading-snug">
+              ...
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 mb-6">إلى أي قسم في مخطط فن تنتمي هذه الخاصية أو الجملة؟ اضغط على القسم الصحيح:</p>
+
+            <!-- 3 Classification Target Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button onclick="classifyVennCard('inna')" class="py-4 px-4 rounded-2xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-black text-base shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-1 border-2 border-pink-300">
+                <i class="fa-solid fa-font text-2xl"></i>
+                <span>الحروف الناسخة</span>
+                <span class="text-xs font-normal text-pink-100">(إنَّ وأخواتها فقط)</span>
+              </button>
+
+              <button onclick="classifyVennCard('both')" class="py-4 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-1 border-2 border-emerald-300">
+                <i class="fa-solid fa-link text-2xl"></i>
+                <span>أوجه الشبه (كلاهما)</span>
+                <span class="text-xs font-normal text-emerald-100">(مشترك بين إنَّ وكانَ)</span>
+              </button>
+
+              <button onclick="classifyVennCard('kana')" class="py-4 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-black text-base shadow-lg transition transform hover:-translate-y-1 flex flex-col items-center gap-1 border-2 border-sky-300">
+                <i class="fa-solid fa-bolt text-2xl"></i>
+                <span>الأفعال الناسخة</span>
+                <span class="text-xs font-normal text-sky-100">(كانَ وأخواتها فقط)</span>
+              </button>
+            </div>
+
+            <div id="vennFeedbackMsg" class="hidden mt-4 p-3 rounded-xl font-bold text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Venn Game Victory Banner -->
+        <div id="vennVictoryBanner" class="hidden max-w-2xl mx-auto mb-8 bg-emerald-50 border-2 border-emerald-400 rounded-3xl p-6 text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-500 text-white flex items-center justify-center text-3xl mx-auto mb-3 shadow">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+          <h3 class="text-2xl font-black text-emerald-900">أحسنت! أتممت بناء مخطط فن التفاعلي بنجاح!</h3>
+          <p class="text-emerald-700 font-bold mt-1">حصلت على <span id="vennFinalScoreText" class="font-black">12</span> من 12</p>
+          <button onclick="initVennGame()" class="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 py-2.5 rounded-xl shadow transition">
+            اللعب مرة أخرى ببطاقات جديدة
+          </button>
+        </div>
+
+        <!-- Live Populated Venn Zones -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="venn-circle-right rounded-3xl p-5 min-h-[240px]">
+            <h4 class="text-center font-black text-pink-800 text-lg border-b border-pink-300 pb-2 mb-3">
+              <i class="fa-solid fa-circle-dot ml-1"></i> منطقة الحروف الناسخة (إنَّ)
+            </h4>
+            <div id="vennZoneInna" class="space-y-2 text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <div class="venn-center-zone rounded-3xl p-5 min-h-[240px]">
+            <h4 class="text-center font-black text-emerald-900 text-lg border-b border-emerald-400 pb-2 mb-3">
+              <i class="fa-solid fa-handshake ml-1"></i> منطقة أوجه الشبه (المشترك)
+            </h4>
+            <div id="vennZoneBoth" class="space-y-2 text-xs sm:text-sm font-bold"></div>
+          </div>
+
+          <div class="venn-circle-left rounded-3xl p-5 min-h-[240px]">
+            <h4 class="text-center font-black text-sky-900 text-lg border-b border-sky-300 pb-2 mb-3">
+              <i class="fa-solid fa-circle-dot ml-1"></i> منطقة الأفعال الناسخة (كانَ)
+            </h4>
+            <div id="vennZoneKana" class="space-y-2 text-xs sm:text-sm font-bold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section Navigation -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="switchTab(4)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>القسم السابق</span>
+        </button>
+        <button onclick="switchTab(6)" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-black px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base sm:text-lg">
+          <i class="fa-solid fa-trophy"></i>
+          <span>الانتقال للقسم التالي: (٦. مسابقة الطلاب والتقويم الختامي)</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: مسابقة الطلاب والتقويم الختامي والشهادات ==================== -->
+    <section id="section6" class="tab-content hidden space-y-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- RIGHT PANEL: STUDENT ROSTER & MANAGEMENT (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-xl border border-slate-200 space-y-5">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shadow">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <div>
+                <h3 class="text-xl font-black text-slate-800">قائمة الطلاب المشاركين</h3>
+                <p class="text-xs font-bold text-slate-500">أضف الطلاب ثم اضغط <span class="text-teal-600">"مشاركة"</span> لبدء اختبار الطالب</p>
+              </div>
+            </div>
+            <span id="studentCountBadge" class="bg-slate-100 text-slate-800 font-black text-xs px-3 py-1.5 rounded-full border border-slate-200">0 طلاب</span>
+          </div>
+
+          <!-- 1. Manual Single Student Add -->
+          <div class="space-y-2">
+            <label class="text-xs font-extrabold text-slate-600 block">إضافة طالب يدوياً:</label>
+            <div class="flex gap-2">
+              <input type="text" id="manualStudentInput" placeholder="اكتب اسم الطالب الثلاثي هنا..." 
+                class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 outline-none text-sm font-bold"
+                onkeypress="if(event.key === 'Enter') addManualStudent()">
+              <button onclick="addManualStudent()" class="bg-pink-600 hover:bg-pink-700 text-white font-black px-4 py-2.5 rounded-xl text-sm transition flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>إضافة</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Bulk Add Buttons: Text Paste or Excel/CSV Upload -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="toggleBulkTextModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-paste text-indigo-600"></i>
+              <span>إضافة بنص (قائمة أسماء)</span>
+            </button>
+
+            <label class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
+              <span>استيراد ملف إكسل / نص</span>
+              <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.txt" class="hidden" onchange="handleFileUpload(event)">
+            </label>
+          </div>
+
+          <!-- Bulk Text Area Collapse -->
+          <div id="bulkTextContainer" class="hidden bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+            <label class="text-xs font-extrabold text-slate-700 block">الصق قائمة أسماء الطلاب (كل طالب في سطر أو مفصولين بفاصلة):</label>
+            <textarea id="bulkStudentTextarea" rows="4" placeholder="محمد أحمد العتيبي&#10;عبدالله خالد الحربي&#10;فهد سعد القحطاني" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-bold focus:border-indigo-500 outline-none"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="toggleBulkTextModal()" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+              <button onclick="addBulkTextStudents()" class="px-4 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-black">إضافة الجميع للقائمة</button>
+            </div>
+          </div>
+
+          <!-- Quick Action Toolbar: Random Pick + Delete All -->
+          <div class="flex justify-between items-center pt-1">
+            <button onclick="pickRandomUnplayedStudent()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-shuffle text-amber-600"></i>
+              <span>اختيار طالب عشوائي لم يشارك</span>
+            </button>
+
+            <button onclick="requestClearAllStudents()" id="clearAllBtn" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>حذف الجميع</span>
+            </button>
+          </div>
+
+          <!-- Inline Confirmation for Delete All (No browser confirm() used!) -->
+          <div id="deleteConfirmBanner" class="hidden bg-rose-50 border-2 border-rose-300 p-3.5 rounded-2xl flex items-center justify-between">
+            <span class="text-xs font-black text-rose-800">هل أنت متأكد من حذف جميع الطلاب؟</span>
+            <div class="flex gap-2">
+              <button onclick="confirmClearAllStudents()" class="bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-lg">نعم، احذف الكل</button>
+              <button onclick="document.getElementById('deleteConfirmBanner').classList.add('hidden')" class="bg-white text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1 rounded-lg">تراجع</button>
+            </div>
+          </div>
+
+          <!-- Student Roster List -->
+          <div id="studentsListContainer" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- LEFT PANEL: ACTIVE QUIZ & CERTIFICATE ARENA (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- State A: Waiting to select a student -->
+          <div id="arenaWaitingBox" class="bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-200 text-center space-y-5">
+            <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-4xl mx-auto shadow-lg animate-float">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <h3 class="text-2xl sm:text-3xl font-black text-slate-800">منصة المسابقة الفردية والتقويم الختامي</h3>
+            <p class="text-slate-600 font-semibold max-w-lg mx-auto leading-relaxed">
+              اضغط على زر <span class="bg-teal-100 text-teal-800 font-black px-2.5 py-0.5 rounded-lg border border-teal-300">مشاركة</span> بجانب أي طالب من القائمة اليمنى؛ لتبدأ مسابقته الخاصة!
+            </p>
+            <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 text-right max-w-lg mx-auto space-y-2 text-xs sm:text-sm font-bold text-slate-700">
+              <div class="text-pink-700 font-black mb-1"><i class="fa-solid fa-shield-halved ml-1"></i> مميزات نظام الأسئلة الذكي لهذا الدرس:</div>
+              <div>✅ <strong>عدم تكرار الأسئلة إطلاقاً:</strong> كل طالب يحصل على باقة أسئلة جديدة تماماً لا تتكرر مع غيره.</div>
+              <div>✅ <strong>سؤال إعراب أساسي فريد لكل طالب:</strong> يتضمن اختبار كل طالب سؤال إعراب خاصاً به لا يتكرر لأي طالب آخر.</div>
+              <div>✅ <strong>توزيع عشوائي للخيارات:</strong> يتم خلط الخيارات في كل مرة بحيث لا يكون الخيار الأول هو الصحيح دائماً.</div>
+              <div>✅ <strong>شهادة تفوق فورية:</strong> تُصدر شهادة باسم الطالب ودرجته فور إنهاء مشاركته.</div>
+            </div>
+          </div>
+
+          <!-- State B: Active Quiz for Selected Student -->
+          <div id="arenaQuizBox" class="hidden bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <!-- Quiz Top Bar -->
+            <div class="bg-gradient-to-r from-slate-900 via-pink-950 to-slate-900 p-6 text-white">
+              <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-user-graduate"></i>
+                  </span>
+                  <div>
+                    <span class="text-xs text-pink-300 font-bold block">الطالب المشارك الآن:</span>
+                    <h4 id="activeQuizStudentName" class="text-xl font-black text-white">...</h4>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span id="questionCategoryBadge" class="px-3 py-1 rounded-full bg-pink-500/30 text-pink-200 border border-pink-400/30 font-extrabold text-xs">
+                    سؤال تطبيقي
+                  </span>
+                  <span class="font-black text-base text-amber-400 bg-white/10 px-3.5 py-1 rounded-xl">
+                    السؤال <span id="currentQNum">1</span> من <span id="totalQNum">4</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+                <div id="quizProgress" class="h-full bg-gradient-to-r from-pink-500 to-amber-400 transition-all duration-500" style="width: 25%;"></div>
+              </div>
+            </div>
+
+            <!-- Question Body -->
+            <div class="p-6 sm:p-8">
+              <div id="irabSpecialBanner" class="hidden mb-4 bg-amber-50 border-r-4 border-amber-500 p-3 rounded-xl text-amber-900 text-xs font-black flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-500 text-base"></i>
+                <span>سؤال الإعراب الأساسي المخصص للطالب (سؤال فريد غير مكرر)</span>
+              </div>
+
+              <h3 id="questionText" class="text-xl sm:text-2xl font-black text-slate-800 mb-6 leading-relaxed">
+                نص السؤال يظهر هنا...
+              </h3>
+
+              <!-- Options Grid -->
+              <div id="optionsContainer" class="grid grid-cols-1 gap-3.5 mb-6">
+                <!-- Populated by JS with randomized option order -->
+              </div>
+
+              <!-- Feedback Box -->
+              <div id="feedbackBox" class="hidden p-4 rounded-2xl mb-5 font-bold text-sm flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span id="encouragementTitle" class="text-base font-black"></span>
+                  <button onclick="repeatLastSpeech()" class="text-xs bg-white/80 hover:bg-white px-2.5 py-1 rounded-lg shadow-sm flex items-center gap-1 font-extrabold">
+                    <i class="fa-solid fa-volume-high"></i> استمع
+                  </button>
+                </div>
+                <span id="feedbackText" class="text-sm font-semibold"></span>
+              </div>
+
+              <!-- Next Question Button -->
+              <button id="nextQuestionBtn" onclick="nextQuestion()" class="hidden w-full py-4 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white font-black text-lg rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                <span>السؤال التالي</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- State C: Certificate & Results for the Student -->
+          <div id="arenaCertificateBox" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-xl border border-slate-200 text-center">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-sm mb-2">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i> تم رصد النتيجة وعلامة المشاركة الخضراء أمام اسم الطالب!
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-800">
+                ألف مبروك يا <span id="resultStudentName" class="text-pink-600"></span>!
+              </h3>
+              <p class="text-base font-bold text-slate-600 mt-1">
+                النتيجة: <span id="finalScoreText" class="text-2xl font-black text-amber-600 mx-1">4 / 4</span>
+                (<span id="finalGradeText" class="text-emerald-700 font-black">ممتاز ومتميز</span>)
+              </p>
+
+              <!-- Certificate Export & Next Student Actions -->
+              <div class="flex flex-wrap justify-center gap-3 mt-5">
+                <button onclick="downloadCertificateImage()" class="bg-teal-600 hover:bg-teal-700 text-white font-extrabold px-5 py-3 rounded-2xl shadow transition flex items-center gap-2 text-sm">
+                  <i class="fa-solid fa-image"></i>
+                  <span>تنزيل الشهادة (صورة PNG)</span>
+                </button>
+                <button onclick="downloadCertificatePDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-3 rounded-2xl shadow transition flex items-center gap-2 text-sm">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span>تنزيل الشهادة (ملف PDF)</span>
+                </button>
+                <button onclick="pickRandomUnplayedStudent()" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-5 py-3 rounded-2xl shadow transition flex items-center gap-2 text-sm">
+                  <i class="fa-solid fa-user-check"></i>
+                  <span>اختيار طالب آخر للمشاركة</span>
+                </button>
+              </div>
+              <p id="exportStatus" class="text-xs text-teal-600 font-bold mt-2 hidden">جاري تجهيز وتنزيل الشهادة بدقة عالية...</p>
+            </div>
+
+            <!-- Native 2D Canvas Certificate -->
+            <div class="bg-white p-3 sm:p-4 rounded-3xl shadow-2xl border border-amber-300">
+              <canvas id="certificateDrawingCanvas" width="1600" height="1130" class="w-full h-auto rounded-xl shadow-md block mx-auto"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Section Navigation for Section 6 -->
+      <div class="flex flex-wrap justify-between items-center gap-4 bg-white p-4 rounded-3xl shadow-md border border-slate-200">
+        <button onclick="switchTab(5)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-right"></i>
+          <span>القسم السابق: لعبة شكل فن</span>
+        </button>
+        <button onclick="goToPage('hub')" class="bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-white font-extrabold px-8 py-4 rounded-2xl shadow-lg transition flex items-center gap-3 text-base">
+          <i class="fa-solid fa-table-cells-large text-amber-400"></i>
+          <span>العودة إلى صفحة أقسام الدرس والمسابقات</span>
+        </button>
+      </div>
+    </section>
+
+    </div><!-- End of lessonViewContainer -->
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-white py-6 border-t-4 border-pink-600 mt-12">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-center">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-graduation-cap text-amber-400 text-xl"></i>
+        <span class="font-bold text-slate-200 text-sm sm:text-base">الدرس التفاعلي الابتكاري: الحروف الناسخة (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ) - لغتي الصف السادس</span>
+      </div>
+      <div class="bg-slate-800 px-5 py-2 rounded-full border border-pink-500/40 text-amber-300 font-extrabold text-sm shadow-inner">
+        <i class="fa-solid fa-feather-pointed ml-1 text-pink-400"></i>
+        صُمم باستخدام معلم لغتي الاستاذ : أحمد جابر
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE, MULTI-PAGE NAVIGATION & VOICE ENGINE
+    // =========================================================================
+    let voiceEnabled = true;
+    let lastSpokenText = "";
+    let selectedUserRole = "teacher"; // 'teacher' or 'student'
+    let loggedVisitorName = "";
+
+    function selectRole(role) {
+      selectedUserRole = role;
+      const teacherBtn = document.getElementById('roleTeacherBtn');
+      const studentBtn = document.getElementById('roleStudentBtn');
+
+      if (role === 'teacher') {
+        teacherBtn.className = "p-4 rounded-2xl border-2 border-pink-600 bg-pink-50 text-pink-900 font-black flex flex-col items-center gap-2 transition shadow-sm";
+        studentBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-black flex flex-col items-center gap-2 transition";
+      } else {
+        studentBtn.className = "p-4 rounded-2xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-black flex flex-col items-center gap-2 transition shadow-sm";
+        teacherBtn.className = "p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-black flex flex-col items-center gap-2 transition";
+      }
+    }
+
+    function enterAppFromWelcome(skipName = false) {
+      const inputVal = document.getElementById('visitorNameInput').value.trim();
+      if (!skipName && inputVal) {
+        loggedVisitorName = inputVal;
+      } else {
+        loggedVisitorName = selectedUserRole === 'teacher' ? 'معلم المادة' : 'طالب مبدع';
+      }
+
+      // If student entered their name on page 1, automatically add them to the competition roster if not already there
+      if (selectedUserRole === 'student' && inputVal) {
+        const exists = studentsList.some(s => s.name === inputVal);
+        if (!exists) {
+          studentsList.unshift({
+            id: 'st_' + Date.now(),
+            name: inputVal,
+            participated: false,
+            score: null,
+            total: 4
+          });
+          renderStudentsRoster();
+        }
+      }
+
+      // Update Header Badge
+      const badge = document.getElementById('userHeaderBadge');
+      const icon = document.getElementById('userRoleIcon');
+      const nameSpan = document.getElementById('userHeaderName');
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+      icon.className = selectedUserRole === 'teacher'
+        ? "fa-solid fa-chalkboard-user text-pink-600"
+        : "fa-solid fa-user-graduate text-amber-600";
+      nameSpan.textContent = loggedVisitorName;
+
+      playSound('correct');
+      speakArabic(`أهلاًوسهلاً بك يا ${loggedVisitorName} في أقسام درس الحروف الناسخة`);
+      goToPage('hub');
+    }
+
+    function goToPage(pageName) {
+      const welcomePage = document.getElementById('welcomePage');
+      const hubPage = document.getElementById('hubPage');
+      const lessonContainer = document.getElementById('lessonViewContainer');
+      const hubNavBtn = document.getElementById('hubNavBtn');
+      const welcomeNavBtn = document.getElementById('welcomeNavBtn');
+
+      welcomePage.classList.add('hidden');
+      hubPage.classList.add('hidden');
+      lessonContainer.classList.add('hidden');
+
+      if (pageName === 'welcome') {
+        welcomePage.classList.remove('hidden');
+        hubNavBtn.classList.add('hidden');
+        welcomeNavBtn.classList.add('hidden');
+      } else if (pageName === 'hub') {
+        hubPage.classList.remove('hidden');
+        hubNavBtn.classList.add('hidden');
+        welcomeNavBtn.classList.remove('hidden');
+      } else if (pageName === 'lesson') {
+        lessonContainer.classList.remove('hidden');
+        hubNavBtn.classList.remove('hidden');
+        welcomeNavBtn.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSectionFromHub(tabNum) {
+      goToPage('lesson');
+      switchTab(tabNum);
+    }
+
+    function toggleVoice() {
+      voiceEnabled = !voiceEnabled;
+      const icon = document.getElementById('voiceToggleIcon');
+      const text = document.getElementById('voiceToggleText');
+      if (voiceEnabled) {
+        icon.className = "fa-solid fa-volume-high text-pink-600";
+        text.textContent = "الصوت مفعل";
+      } else {
+        icon.className = "fa-solid fa-volume-xmark text-slate-400";
+        text.textContent = "الصوت مكتوم";
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakArabic(text, force = false) {
+      lastSpokenText = text;
+      if (!voiceEnabled && !force) return;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'ar-SA';
+          utterance.rate = 0.95;
+          const voices = window.speechSynthesis.getVoices();
+          const arabicVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+          if (arabicVoice) utterance.voice = arabicVoice;
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {}
+      }
+    }
+
+    function repeatLastSpeech() {
+      if (lastSpokenText) speakArabic(lastSpokenText, true);
+    }
+
+    function playSound(type) {
+      if (!voiceEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'correct') {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(210, ctx.currentTime);
+          osc.frequency.setValueAtTime(175, ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    // Fisher-Yates Cryptographic-Quality Array Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Switch Main Navigation Tabs
+    function switchTab(tabNum) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('section' + tabNum).classList.remove('hidden');
+      document.getElementById('tabBtn' + tabNum).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. TAB 1 & TAB 2: SIMULATOR & INTERACTIVE EXAMPLES DISCUSSION (FROM TEXTBOOK)
+    // =========================================================================
+    const simData = [
+      {
+        before: "الْكِتَابُ مُفِيدٌ",
+        after: "<span class='text-pink-400'>إِنَّ</span> الْكِتَابَ مُفِيدٌ",
+        explain: "الكتابَ: اسم إنَّ منصوب بالفتحة الظاهرة (مفرد) | مفيدٌ: خبر إنَّ مرفوع بالضمة الظاهرة (مفرد)"
+      },
+      {
+        before: "الصَّدِيقَانِ قَارِئَانِ",
+        after: "<span class='text-pink-400'>إِنَّ</span> الصَّدِيقَيْنِ قَارِئَانِ",
+        explain: "الصديقَيْنِ: اسم إنَّ منصوب بالياء لأنه مثنى | قارئانِ: خبر إنَّ مرفوع بالألف لأنه مثنى"
+      },
+      {
+        before: "المُوَاطِنُونَ مُدْرِكُونَ",
+        after: "<span class='text-purple-400'>لَيْتَ</span> المُوَاطِنِينَ مُدْرِكُونَ",
+        explain: "المواطنِينَ: اسم ليتَ منصوب بالياء لأنه جمع مذكر سالم | مدركونَ: خبر ليتَ مرفوع بالواو لأنه جمع مذكر سالم"
+      },
+      {
+        before: "التِّلْمِيذَاتُ مُهْتَمَّاتٌ",
+        after: "<span class='text-sky-400'>لَعَلَّ</span> التِّلْمِيذَاتِ مُهْتَمَّاتٌ",
+        explain: "التلميذاتِ: اسم لعلَّ منصوب بالكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم | مهتماتٌ: خبر لعلَّ مرفوع بالضمة"
+      },
+      {
+        before: "أَخُوكَ ذُو عِلْمٍ",
+        after: "<span class='text-pink-400'>إِنَّ</span> أَخَاكَ ذُو عِلْمٍ",
+        explain: "أخاكَ: اسم إنَّ منصوب بالألف لأنه من الأسماء الخمسة | ذو: خبر إنَّ مرفوع بالواو لأنه من الأسماء الخمسة"
+      }
+    ];
+
+    function runSim(idx) {
+      const item = simData[idx];
+      document.getElementById('simBefore').textContent = item.before;
+      document.getElementById('simAfter').innerHTML = item.after;
+      document.getElementById('simExplain').textContent = item.explain;
+
+      const btns = document.querySelectorAll('#simButtons .sim-btn');
+      btns.forEach((b, i) => {
+        b.className = i === idx
+          ? "sim-btn bg-pink-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow"
+          : "sim-btn bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition";
+      });
+      playSound('correct');
+    }
+
+    // Interactive Examples Data for Tab 2 (Strictly 4 Letters & 6 Noun Cases Only)
+    const lessonExamples = [
+      {
+        category: 'singular_taksir',
+        before: 'التَّقْنِيَةُ سِلَاحٌ',
+        sentence: 'إِنَّ التَّقْنِيَةَ سِلَاحٌ ذُو حَدَّيْنِ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'التَّقْنِيَةَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره لأنه مفرد.',
+        khabar: 'سِلَاحٌ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره لأنه مفرد.'
+      },
+      {
+        category: 'singular_taksir',
+        before: 'الشَّبَابُ عَائِدٌ',
+        sentence: 'لَيْتَ الشَّبَابَ عَائِدٌ.',
+        harf: 'لَيْتَ (للتمني)',
+        ism: 'الشَّبَابَ: اسم لَيْتَ منصوب وعلامة نصبه الفتحة الظاهرة على آخره لأنه مفرد.',
+        khabar: 'عَائِدٌ: خبر لَيْتَ مرفوع وعلامة رفعه الضمة الظاهرة على آخره لأنه مفرد.'
+      },
+      {
+        category: 'singular_taksir',
+        before: 'العُلَمَاءُ أَتْقِيَاءُ',
+        sentence: 'إِنَّ العُلَمَاءَ أَتْقِيَاءُ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'العُلَمَاءَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير.',
+        khabar: 'أَتْقِيَاءُ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير.'
+      },
+      {
+        category: 'singular_taksir',
+        before: 'الآبَاءُ شُمُوعٌ',
+        sentence: 'كَأَنَّ الآبَاءَ شُمُوعٌ تُضِيءُ طَرِيقَ الأَبْنَاءِ.',
+        harf: 'كَأَنَّ (للتشبيه)',
+        ism: 'الآبَاءَ: اسم كَأَنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير.',
+        khabar: 'شُمُوعٌ: خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير.'
+      },
+      {
+        category: 'singular_taksir',
+        before: 'الكُتُبُ خَزَائِنُ العِلْمِ',
+        sentence: 'إِنَّ الكُتُبَ خَزَائِنُ العِلْمِ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'الكُتُبَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير.',
+        khabar: 'خَزَائِنُ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير.'
+      },
+      {
+        category: 'dual_plurals',
+        before: 'المَكْتَبَتَانِ قَرِيبَتَانِ',
+        sentence: 'لَعَلَّ المَكْتَبَتَيْنِ قَرِيبَتَانِ مِنَ المَنْزِلِ.',
+        harf: 'لَعَلَّ (للترجي)',
+        ism: 'المَكْتَبَتَيْنِ: اسم لَعَلَّ منصوب وعلامة نصبه الياء لأنه مثنى.',
+        khabar: 'قَرِيبَتَانِ: خبر لَعَلَّ مرفوع وعلامة رفعه الألف لأنه مثنى.'
+      },
+      {
+        category: 'dual_plurals',
+        before: 'الوَرَقَتَانِ جَنَاحَانِ',
+        sentence: 'كَأَنَّ الوَرَقَتَيْنِ جَنَاحَانِ.',
+        harf: 'كَأَنَّ (للتشبيه)',
+        ism: 'الوَرَقَتَيْنِ: اسم كَأَنَّ منصوب وعلامة نصبه الياء لأنه مثنى.',
+        khabar: 'جَنَاحَانِ: خبر كَأَنَّ مرفوع وعلامة رفعه الألف لأنه مثنى.'
+      },
+      {
+        category: 'dual_plurals',
+        before: 'الزَّائِرُونَ مُدْرِكُونَ',
+        sentence: 'لَيْتَ الزَّائِرِينَ مُدْرِكُونَ قِيمَةَ القِرَاءَةِ.',
+        harf: 'لَيْتَ (للتمني)',
+        ism: 'الزَّائِرِينَ: اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم.',
+        khabar: 'مُدْرِكُونَ: خبر لَيْتَ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم.'
+      },
+      {
+        category: 'dual_plurals',
+        before: 'المُثَقَّفُونَ مَشَاعِلُ',
+        sentence: 'إِنَّ المُثَقَّفِينَ مَشَاعِلُ تُضِيءُ لِلْمُجْتَمَعِ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'المُثَقَّفِينَ: اسم إِنَّ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم.',
+        khabar: 'مَشَاعِلُ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير.'
+      },
+      {
+        category: 'dual_plurals',
+        before: 'المَكْتَبَاتُ مَوَائِدُ طَعَامٍ',
+        sentence: 'كَأَنَّ المَكْتَبَاتِ مَوَائِدُ طَعَامٍ.',
+        harf: 'كَأَنَّ (للتشبيه)',
+        ism: 'المَكْتَبَاتِ: اسم كَأَنَّ منصوب وعلامة نصبه الكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم.',
+        khabar: 'مَوَائِدُ: خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير.'
+      },
+      {
+        category: 'five_nouns',
+        before: 'أَبُو حَفْصٍ كُنْيَةُ عُمَرَ',
+        sentence: 'إِنَّ أَبَا حَفْصٍ كُنْيَةُ عُمَرَ بْنِ الخَطَّابِ رَضِيَ اللهُ عَنْهُ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'أَبَا: اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة.',
+        khabar: 'كُنْيَةُ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره لأنه مفرد.'
+      },
+      {
+        category: 'five_nouns',
+        before: 'أَخُوكَ ذُو خُلُقٍ',
+        sentence: 'إِنَّ أَخَاكَ ذُو خُلُقٍ رَفِيعٍ.',
+        harf: 'إِنَّ (للتأكيد)',
+        ism: 'أَخَاكَ: اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة.',
+        khabar: 'ذُو: خبر إِنَّ مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة.'
+      }
+    ];
+
+    function filterExamples(cat, clickedBtn) {
+      const container = document.getElementById('examplesGrid');
+      container.innerHTML = '';
+
+      const filtered = cat === 'all' ? lessonExamples : lessonExamples.filter(e => e.category === cat);
+
+      filtered.forEach((ex) => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-50 hover:bg-pink-50/30 rounded-2xl p-5 border-2 border-slate-200 transition cursor-pointer";
+        card.onclick = () => {
+          card.querySelector('.ex-details').classList.toggle('hidden');
+          playSound('correct');
+        };
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-xs font-bold text-slate-400 block mb-1">قبل النسخ: ${ex.before}</span>
+              <p class="text-xl font-black text-slate-800">${ex.sentence}</p>
+            </div>
+            <span class="text-xs bg-pink-100 text-pink-800 px-3 py-1 rounded-full font-extrabold shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> ناقش وحلّل
+            </span>
+          </div>
+          <div class="ex-details mt-4 pt-3 border-t border-slate-200 space-y-2 text-xs sm:text-sm font-bold">
+            <div class="text-pink-700"><i class="fa-solid fa-tag ml-1"></i> <strong>الحرف الناسخ ومعناه:</strong> ${ex.harf}</div>
+            <div class="text-rose-700"><i class="fa-solid fa-arrow-down ml-1"></i> <strong>اسم الحرف الناسخ:</strong> ${ex.ism}</div>
+            <div class="text-emerald-700"><i class="fa-solid fa-arrow-up ml-1"></i> <strong>خبر الحرف الناسخ:</strong> ${ex.khabar}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.querySelectorAll('#exampleFilterBtns .ex-filter-btn').forEach(btn => {
+        btn.className = "ex-filter-btn bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-extrabold transition";
+      });
+      if (clickedBtn) {
+        clickedBtn.className = "ex-filter-btn bg-pink-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold transition";
+      }
+    }
+
+    // =========================================================================
+    // 3. TAB 5: INTERACTIVE VENN DIAGRAM GAME (4 LETTERS ONLY)
+    // =========================================================================
+    const vennAllCardsPool = [
+      { text: "نوعها: حروف ناسخة", target: "inna" },
+      { text: "نوعها: أفعال ناسخة", target: "kana" },
+      { text: "تدخل على الجملة الاسمية فقط", target: "both" },
+      { text: "تنصب المبتدأ ويسمى اسمها، وترفع الخبر ويسمى خبرها", target: "inna" },
+      { text: "ترفع المبتدأ ويسمى اسمها، وتنصب الخبر ويسمى خبرها", target: "kana" },
+      { text: "يؤثران في المبتدأ والخبر ولكل منهما اسم وخبر", target: "both" },
+      { text: "الحروف المقررة: إِنَّ – كَأَنَّ – لَيْتَ – لَعَلَّ", target: "inna" },
+      { text: "من أمثلتها: كان – صار – ليس", target: "kana" },
+      { text: "مثالها: إِنَّ الْكِتَابَ مُفِيدٌ", target: "inna" },
+      { text: "مثالها: كَانَتِ الشَّجَرَةُ مُورِقَةً", target: "kana" },
+      { text: "يُغيِّران العلامة الإعرابية لأحد ركني الجملة الاسمية", target: "both" },
+      { text: "معانيها: التأكيد والتشبيه والتمني والترجي", target: "inna" }
+    ];
+
+    let vennDeck = [];
+    let vennCurrentIdx = 0;
+    let vennScore = 0;
+
+    function initVennGame() {
+      vennDeck = shuffleArray(vennAllCardsPool);
+      vennCurrentIdx = 0;
+      vennScore = 0;
+
+      document.getElementById('vennZoneInna').innerHTML = '';
+      document.getElementById('vennZoneBoth').innerHTML = '';
+      document.getElementById('vennZoneKana').innerHTML = '';
+      document.getElementById('vennFeedbackMsg').classList.add('hidden');
+      document.getElementById('vennVictoryBanner').classList.add('hidden');
+      document.getElementById('vennActivePlayArea').classList.remove('hidden');
+
+      updateVennUI();
+    }
+
+    function updateVennUI() {
+      document.getElementById('vennGameScore').textContent = vennScore;
+      document.getElementById('vennRemainingCount').textContent = vennDeck.length - vennCurrentIdx;
+
+      if (vennCurrentIdx < vennDeck.length) {
+        document.getElementById('vennCurrentCardText').textContent = vennDeck[vennCurrentIdx].text;
+      } else {
+        document.getElementById('vennActivePlayArea').classList.add('hidden');
+        document.getElementById('vennVictoryBanner').classList.remove('hidden');
+        document.getElementById('vennFinalScoreText').textContent = vennScore;
+        if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+    }
+
+    function classifyVennCard(chosenTarget) {
+      if (vennCurrentIdx >= vennDeck.length) return;
+      const card = vennDeck[vennCurrentIdx];
+      const msgBox = document.getElementById('vennFeedbackMsg');
+      msgBox.classList.remove('hidden');
+
+      if (chosenTarget === card.target) {
+        vennScore++;
+        playSound('correct');
+        msgBox.className = "mt-4 p-3 rounded-xl font-bold text-sm bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
+        msgBox.innerHTML = `<i class="fa-solid fa-circle-check ml-1"></i> تصنيف صحيح وممتاز! تمت إضافتها في مكانها المناسب.`;
+      } else {
+        playSound('wrong');
+        const targetNames = { inna: 'الحروف الناسخة (إنَّ)', both: 'أوجه الشبه (كلاهما)', kana: 'الأفعال الناسخة (كانَ)' };
+        msgBox.className = "mt-4 p-3 rounded-xl font-bold text-sm bg-rose-500/20 text-rose-200 border border-rose-400/40";
+        msgBox.innerHTML = `<i class="fa-solid fa-circle-xmark ml-1"></i> انتبه! المكان الصحيح لهذه البطاقة هو: (${targetNames[card.target]}).`;
+      }
+
+      // Add card to its true zone visually
+      const zoneMap = { inna: 'vennZoneInna', both: 'vennZoneBoth', kana: 'vennZoneKana' };
+      const badgeColorMap = {
+        inna: 'bg-white border-pink-300 text-pink-900',
+        both: 'bg-white border-emerald-400 text-emerald-900',
+        kana: 'bg-white border-sky-300 text-sky-900'
+      };
+      const itemEl = document.createElement('div');
+      itemEl.className = `p-2.5 rounded-xl border shadow-sm flex items-center gap-2 ${badgeColorMap[card.target]}`;
+      itemEl.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i> <span>${card.text}</span>`;
+      document.getElementById(zoneMap[card.target]).appendChild(itemEl);
+
+      vennCurrentIdx++;
+      setTimeout(() => {
+        updateVennUI();
+      }, 650);
+    }
+
+    // =========================================================================
+    // 4. 80 NON-REPEATING QUESTIONS ENGINE (TEXTBOOK-BASED & 4 LETTERS ONLY)
+    // =========================================================================
+    const usedGeneralQuestionIds = new Set();
+    const usedIrabQuestionIds = new Set();
+
+    // 32 Unique I'rab Questions Strictly Based on Textbook (Pages 91-98) & 4 Letters (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ)
+    function buildUniqueIrabQuestionBank() {
+      return [
+        {
+          id: "irab_1",
+          q: "ما الإعراب الصحيح لكلمة (القِرَاءَةَ) في جملة الكتاب: «إِنَّ القِرَاءَةَ مُفِيدَةٌ»؟",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+            "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+            "اسم إِنَّ منصوب وعلامة نصبه الألف"
+          ],
+          explanation: "القراءةَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره لأنه مفرد."
+        },
+        {
+          id: "irab_2",
+          q: "ما الإعراب الصحيح لكلمة (مُفِيدَةٌ) في جملة الكتاب: «إِنَّ القِرَاءَةَ مُفِيدَةٌ»؟",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره",
+            "خبر إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "صفة مرفوعة وعلامة رفعها الألف"
+          ],
+          explanation: "مفيدةٌ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره لأنه مفرد."
+        },
+        {
+          id: "irab_3",
+          q: "أعرب كلمة (الوَرَقَتَيْنِ) في جملة الكتاب: «كَأَنَّ الوَرَقَتَيْنِ جَنَاحَانِ»:",
+          correctAnswer: "اسم كَأَنَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+          wrongAnswers: [
+            "اسم كَأَنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر كَأَنَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+            "اسم كَأَنَّ منصوب وعلامة نصبه الكسرة"
+          ],
+          explanation: "الورقتينِ: اسم كَأَنَّ منصوب وعلامة نصبه الياء؛ لأنه مثنى."
+        },
+        {
+          id: "irab_4",
+          q: "أعرب كلمة (جَنَاحَانِ) في جملة الكتاب: «كَأَنَّ الوَرَقَتَيْنِ جَنَاحَانِ»:",
+          correctAnswer: "خبر كَأَنَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+          wrongAnswers: [
+            "خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم كَأَنَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+            "خبر كَأَنَّ منصوب وعلامة نصبه الألف"
+          ],
+          explanation: "جناحانِ: خبر كَأَنَّ مرفوع وعلامة رفعه الألف؛ لأنه مثنى."
+        },
+        {
+          id: "irab_5",
+          q: "أعرب كلمة (المَكْتَبَاتِ) في جملة الكتاب: «لَعَلَّ المَكْتَبَاتِ مُزْدَحِمَةٌ»:",
+          correctAnswer: "اسم لَعَلَّ منصوب وعلامة نصبه الكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم",
+          wrongAnswers: [
+            "اسم لَعَلَّ مجرور وعلامة جره الكسرة الظاهرة",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة"
+          ],
+          explanation: "المكتباتِ: اسم لعلَّ منصوب بالكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم."
+        },
+        {
+          id: "irab_6",
+          q: "أعرب كلمة (مُزْدَحِمَةٌ) في جملة الكتاب: «لَعَلَّ المَكْتَبَاتِ مُزْدَحِمَةٌ»:",
+          correctAnswer: "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم لَعَلَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الواو",
+            "خبر لَعَلَّ منصوب وعلامة نصبه الكسرة"
+          ],
+          explanation: "مزدحمةٌ: خبر لعلَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_7",
+          q: "ما الإعراب الصحيح لكلمة (التَّقْنِيَةَ) في جملة: «إِنَّ التَّقْنِيَةَ سِلَاحٌ ذُو حَدَّيْنِ»؟",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم إِنَّ منصوب وعلامة نصبه الكسرة"
+          ],
+          explanation: "التقنيةَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_8",
+          q: "ما الإعراب الصحيح لكلمة (سِلَاحٌ) في جملة: «إِنَّ التَّقْنِيَةَ سِلَاحٌ ذُو حَدَّيْنِ»؟",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر إِنَّ مرفوع وعلامة رفعه الألف",
+            "نعت منصوب وعلامة نصبه الفتحة"
+          ],
+          explanation: "سلاحٌ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_9",
+          q: "ما الإعراب الصحيح لكلمة (المُرَبِّينَ) في جملة الكتاب: «لَيْتَ المُرَبِّينَ مُدْرِكُونَ ذَلِكَ»؟",
+          correctAnswer: "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم",
+          wrongAnswers: [
+            "اسم لَيْتَ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر لَيْتَ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم",
+            "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه مثنى"
+          ],
+          explanation: "المربينَ: اسم ليتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم."
+        },
+        {
+          id: "irab_10",
+          q: "ما الإعراب الصحيح لكلمة (مُدْرِكُونَ) في جملة الكتاب: «لَيْتَ المُرَبِّينَ مُدْرِكُونَ ذَلِكَ»؟",
+          correctAnswer: "خبر لَيْتَ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم",
+          wrongAnswers: [
+            "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم",
+            "خبر لَيْتَ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "خبر لَيْتَ مرفوع وعلامة رفعه الألف"
+          ],
+          explanation: "مدركونَ: خبر ليتَ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم."
+        },
+        {
+          id: "irab_11",
+          q: "أعرب كلمة (الآبَاءَ) في جملة الكتاب: «لَعَلَّ الآبَاءَ حَرِيصُونَ عَلَى مُتَابَعَةِ أَبْنَائِهِم»:",
+          correctAnswer: "اسم لَعَلَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير",
+          wrongAnswers: [
+            "اسم لَعَلَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الياء"
+          ],
+          explanation: "الآباءَ: جمع تكسير، لذلك يُنصب وعلامة نصبه الفتحة الظاهرة على آخره."
+        },
+        {
+          id: "irab_12",
+          q: "أعرب كلمة (حَرِيصُونَ) في جملة الكتاب: «لَعَلَّ الآبَاءَ حَرِيصُونَ عَلَى مُتَابَعَةِ أَبْنَائِهِم»:",
+          correctAnswer: "خبر لَعَلَّ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم",
+          wrongAnswers: [
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الواو",
+            "خبر لَعَلَّ منصوب وعلامة نصبه الياء"
+          ],
+          explanation: "حريصونَ: خبر لعلَّ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم."
+        },
+        {
+          id: "irab_13",
+          q: "أعرب كلمة (شُمُوعٌ) في جملة الكتاب: «كَأَنَّ الآبَاءَ شُمُوعٌ تُضِيءُ طَرِيقَ الأَبْنَاءِ»:",
+          correctAnswer: "خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير",
+          wrongAnswers: [
+            "خبر كَأَنَّ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم",
+            "اسم كَأَنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة"
+          ],
+          explanation: "شموعٌ: خبر كأنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير."
+        },
+        {
+          id: "irab_14",
+          q: "أعرب كلمة (أَبَا) في جملة الكتاب (ص ٩٥): «إِنَّ أَبَا حَفْصٍ كُنْيَةُ عُمَرَ بْنِ الخَطَّابِ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر إِنَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+            "اسم إِنَّ منصوب وعلامة نصبه الياء"
+          ],
+          explanation: "أبا: اسم إِنَّ منصوب وعلامة نصبه الألف؛ لأنه من الأسماء الخمسة."
+        },
+        {
+          id: "irab_15",
+          q: "أعرب كلمة (كُنْيَةُ) في جملة الكتاب (ص ٩٥): «إِنَّ أَبَا حَفْصٍ كُنْيَةُ عُمَرَ بْنِ الخَطَّابِ»:",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "مضاف إليه مجرور وعلامة جره الكسرة",
+            "خبر إِنَّ مرفوع وعلامة رفعه الواو"
+          ],
+          explanation: "كنيةُ: خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره."
+        },
+        {
+          id: "irab_16",
+          q: "ما إعراب كلمة (سَفَرٌ) في جملة الكتاب (ص ٩٥): «كَأَنَّ القِرَاءَةَ سَفَرٌ عَبْرَ الصَّفَحَاتِ»؟",
+          correctAnswer: "خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم كَأَنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر كَأَنَّ منصوب وعلامة نصبه الفتحة",
+            "فاعل مرفوع وعلامة رفعه الضمة"
+          ],
+          explanation: "سفرٌ: خبر كأنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_17",
+          q: "ما إعراب كلمة (المَكْتَبَتَيْنِ) في جملة الكتاب (ص ٩٥): «لَعَلَّ المَكْتَبَتَيْنِ قَرِيبَتَانِ مِنَ المَنْزِلِ»؟",
+          correctAnswer: "اسم لَعَلَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+          wrongAnswers: [
+            "اسم لَعَلَّ منصوب وعلامة نصبه الكسرة لأنه جمع مؤنث سالم",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الفتحة"
+          ],
+          explanation: "المكتبتينِ: اسم لعلَّ منصوب وعلامة نصبه الياء لأنه مثنى."
+        },
+        {
+          id: "irab_18",
+          q: "ما إعراب كلمة (قَرِيبَتَانِ) في جملة الكتاب (ص ٩٥): «لَعَلَّ المَكْتَبَتَيْنِ قَرِيبَتَانِ مِنَ المَنْزِلِ»؟",
+          correctAnswer: "خبر لَعَلَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+          wrongAnswers: [
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الثبوت"
+          ],
+          explanation: "قريبتانِ: خبر لعلَّ مرفوع وعلامة رفعه الألف لأنه مثنى."
+        },
+        {
+          id: "irab_19",
+          q: "أعرب كلمة (الزَّائِرِينَ) في جملة الكتاب (ص ٩٥): «لَيْتَ الزَّائِرِينَ مُدْرِكُونَ قِيمَةَ القِرَاءَةِ»:",
+          correctAnswer: "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم",
+          wrongAnswers: [
+            "اسم لَيْتَ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر لَيْتَ مرفوع وعلامة رفعه الواو",
+            "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه مثنى"
+          ],
+          explanation: "الزائرينَ: اسم ليتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم."
+        },
+        {
+          id: "irab_20",
+          q: "أعرب كلمة (مَوَائِدُ) في جملة الكتاب (ص ٩٥): «كَأَنَّ المَكْتَبَاتِ مَوَائِدُ طَعَامٍ»:",
+          correctAnswer: "خبر كَأَنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير",
+          wrongAnswers: [
+            "اسم كَأَنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر كَأَنَّ مرفوع وعلامة رفعه الواو",
+            "خبر كَأَنَّ منصوب وعلامة نصبه الكسرة"
+          ],
+          explanation: "موائدُ: خبر كأنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع تكسير."
+        },
+        {
+          id: "irab_21",
+          q: "أعرب كلمة (الرِّحْلَةَ) في جملة الكتاب (ص ٩٥): «إِنَّ الرِّحْلَةَ إِلَى مَعْرِضِ الكِتَابِ مُمْتِعَةٌ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "مبتدأ مرفوع وعلامة رفعه الضمة",
+            "اسم إِنَّ مجرور وعلامة جره الكسرة"
+          ],
+          explanation: "الرحلةَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_22",
+          q: "أعرب كلمة (مُمْتِعَةٌ) في جملة الكتاب (ص ٩٥): «إِنَّ الرِّحْلَةَ إِلَى مَعْرِضِ الكِتَابِ مُمْتِعَةٌ»:",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "نعت مجرور وعلامة جره الكسرة",
+            "خبر إِنَّ منصوب وعلامة نصبه الفتحة"
+          ],
+          explanation: "ممتعةٌ: هي الكلمة التي أتمت المعنى فهي خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة."
+        },
+        {
+          id: "irab_23",
+          q: "أعرب كلمة (الصَّدِيقَيْنِ) في جملة الكتاب (ص ٩٨): «إِنَّ الصَّدِيقَيْنِ قَارِئَانِ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "اسم إِنَّ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم"
+          ],
+          explanation: "الصديقينِ: اسم إِنَّ منصوب وعلامة نصبه الياء لأنه مثنى."
+        },
+        {
+          id: "irab_24",
+          q: "أعرب كلمة (قَارِئَانِ) في جملة الكتاب (ص ٩٨): «إِنَّ الصَّدِيقَيْنِ قَارِئَانِ»:",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الألف لأنه مثنى",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الياء لأنه مثنى",
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "خبر إِنَّ مرفوع وعلامة رفعه الواو"
+          ],
+          explanation: "قارئانِ: خبر إِنَّ مرفوع وعلامة رفعه الألف لأنه مثنى."
+        },
+        {
+          id: "irab_25",
+          q: "أعرب كلمة (التِّلْمِيذَاتِ) في جملة الكتاب (ص ٩٨): «لَعَلَّ التِّلْمِيذَاتِ مُهْتَمَّاتٌ بِالمَكْتَبَةِ»:",
+          correctAnswer: "اسم لَعَلَّ منصوب وعلامة نصبه الكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم",
+          wrongAnswers: [
+            "اسم لَعَلَّ مجرور وعلامة جره الكسرة الظاهرة",
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الفتحة المقدرة"
+          ],
+          explanation: "التلميذاتِ: اسم لعلَّ منصوب بالكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم."
+        },
+        {
+          id: "irab_26",
+          q: "أعرب كلمة (مُهْتَمَّاتٌ) في جملة الكتاب (ص ٩٨): «لَعَلَّ التِّلْمِيذَاتِ مُهْتَمَّاتٌ بِالمَكْتَبَةِ»:",
+          correctAnswer: "خبر لَعَلَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع مؤنث سالم",
+          wrongAnswers: [
+            "خبر لَعَلَّ مرفوع وعلامة رفعه الألف",
+            "اسم لَعَلَّ منصوب وعلامة نصبه الكسرة",
+            "خبر لَعَلَّ منصوب وعلامة نصبه الكسرة"
+          ],
+          explanation: "مهتماتٌ: خبر لعلَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه جمع مؤنث سالم."
+        },
+        {
+          id: "irab_27",
+          q: "أعرب كلمة (المُوَاطِنِينَ) في جملة الكتاب (ص ٩٨): «لَيْتَ المُوَاطِنِينَ مُدْرِكُونَ أَهَمِّيَّةَ القِرَاءَةِ»:",
+          correctAnswer: "اسم لَيْتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم",
+          wrongAnswers: [
+            "خبر لَيْتَ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم",
+            "اسم لَيْتَ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "مبتدأ مرفوع وعلامة رفعه الواو"
+          ],
+          explanation: "المواطنينَ: اسم ليتَ منصوب وعلامة نصبه الياء لأنه جمع مذكر سالم."
+        },
+        {
+          id: "irab_28",
+          q: "أعرب كلمة (الكَاتِبَ) في جملة الكتاب (ص ٩٨): «إِنَّ الكَاتِبَ حَرِيصٌ عَلَى النَّفْعِ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "فاعل مرفوع وعلامة رفعه الضمة",
+            "اسم إِنَّ منصوب وعلامة نصبه الياء"
+          ],
+          explanation: "الكاتبَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_29",
+          q: "أعرب كلمة (العُلَمَاءَ) في جملة: «إِنَّ العُلَمَاءَ أَتْقِيَاءُ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الواو",
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "مبتدأ مرفوع وعلامة رفعه الضمة"
+          ],
+          explanation: "العلماءَ: اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة لأنه جمع تكسير."
+        },
+        {
+          id: "irab_30",
+          q: "أعرب كلمة (عَائِدٌ) في جملة: «لَيْتَ الشَّبَابَ عَائِدٌ»:",
+          correctAnswer: "خبر لَيْتَ مرفوع وعلامة رفعه الضمة الظاهرة على آخره",
+          wrongAnswers: [
+            "اسم لَيْتَ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "خبر لَيْتَ منصوب وعلامة نصبه الفتحة",
+            "مضاف إليه مجرور وعلامة جره الكسرة"
+          ],
+          explanation: "عائدٌ: خبر ليتَ مرفوع وعلامة رفعه الضمة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "irab_31",
+          q: "أعرب كلمة (أَخَاكَ) في جملة: «إِنَّ أَخَاكَ ذُو عِلْمٍ»:",
+          correctAnswer: "اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة",
+          wrongAnswers: [
+            "خبر إِنَّ مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة",
+            "اسم إِنَّ منصوب وعلامة نصبه الفتحة الظاهرة",
+            "اسم إِنَّ منصوب وعلامة نصبه الياء"
+          ],
+          explanation: "أخاكَ: اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة."
+        },
+        {
+          id: "irab_32",
+          q: "أعرب كلمة (ذُو) في جملة: «إِنَّ أَخَاكَ ذُو عِلْمٍ»:",
+          correctAnswer: "خبر إِنَّ مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة",
+          wrongAnswers: [
+            "اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة",
+            "خبر إِنَّ مرفوع وعلامة رفعه الضمة الظاهرة",
+            "نعت منصوب وعلامة نصبه الألف"
+          ],
+          explanation: "ذو: خبر إِنَّ مرفوع وعلامة رفعه الواو لأنه من الأسماء الخمسة."
+        }
+      ];
+    }
+
+    // 48 Unique General & Textbook Application Questions (Total = 32 + 48 = 80 Questions)
+    function buildGeneralQuestionBank() {
+      return [
+        {
+          id: "gen_1",
+          category: "استنتاج القاعدة (ص ٩٣)",
+          q: "ما الحروف الناسخة الأربعة المقررة في درس الصف السادس الابتدائي؟",
+          correctAnswer: "إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ",
+          wrongAnswers: [
+            "كان، صار، ليس، أصبح",
+            "مِن، إلى، عن، على",
+            "لَم، لَن، لا، لام الأمر"
+          ],
+          explanation: "الحروف الناسخة المقررة في الدرس هي الأربعة: (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ)."
+        },
+        {
+          id: "gen_2",
+          category: "عمل الحروف الناسخة",
+          q: "ما أثر دخول الحروف الناسخة (إِنَّ، كَأَنَّ، لَيْتَ، لَعَلَّ) على الجملة الاسمية؟",
+          correctAnswer: "تنصب المبتدأ ويسمى اسمها، وترفع الخبر ويسمى خبرها",
+          wrongAnswers: [
+            "ترفع المبتدأ ويسمى اسمها، وتنصب الخبر ويسمى خبرها",
+            "ترفع المبتدأ والخبر معاً",
+            "تجر المبتدأ وتنصب الخبر"
+          ],
+          explanation: "الحروف الناسخة تنصب المبتدأ ويسمى اسمها، وترفع الخبر ويسمى خبرها."
+        },
+        {
+          id: "gen_3",
+          category: "معاني الحروف الناسخة",
+          q: "ما المعنى الذي يفيده الحرف الناسخ (إِنَّ) في جملة: «إِنَّ الكِتَابَ مُفِيدٌ»؟",
+          correctAnswer: "التأكيد",
+          wrongAnswers: ["التشبيه", "التمني", "الترجي"],
+          explanation: "إِنَّ تفيد التأكيد كما ورد في قاعدة الكتاب ص ٩٣."
+        },
+        {
+          id: "gen_4",
+          category: "معاني الحروف الناسخة",
+          q: "ما المعنى الذي يفيده الحرف الناسخ (كَأَنَّ) في جملة: «كَأَنَّ الآبَاءَ شُمُوعٌ»؟",
+          correctAnswer: "التشبيه",
+          wrongAnswers: ["التأكيد", "التمني", "الترجي"],
+          explanation: "كَأَنَّ تفيد التشبيه، حيث شبّهت الآباء بالشموع المضيئة."
+        },
+        {
+          id: "gen_5",
+          category: "معاني الحروف الناسخة",
+          q: "ما المعنى الذي يفيده الحرف الناسخ (لَيْتَ) في جملة: «لَيْتَ المُرَبِّينَ مُدْرِكُونَ ذَلِكَ»؟",
+          correctAnswer: "التمني",
+          wrongAnswers: ["التأكيد", "التشبيه", "الترجي"],
+          explanation: "لَيْتَ حرف ناسخ يفيد التمني."
+        },
+        {
+          id: "gen_6",
+          category: "معاني الحروف الناسخة",
+          q: "ما المعنى الذي يفيده الحرف الناسخ (لَعَلَّ) في جملة: «لَعَلَّ الآبَاءَ حَرِيصُونَ»؟",
+          correctAnswer: "الترجي",
+          wrongAnswers: ["التأكيد", "التشبيه", "التمني"],
+          explanation: "لَعَلَّ حرف ناسخ يفيد الترجي."
+        },
+        {
+          id: "gen_7",
+          category: "مفهوم النسخ (ص ٩٢)",
+          q: "لماذا تختلف الحروف الناسخة عن حروف الجر والعطف كما ورد في إضاءة الكتاب (ص ٩٢)؟",
+          correctAnswer: "لأن الحروف الناسخة تحتاج إلى اسم وخبر وتُغيِّر حكم المبتدأ والخبر",
+          wrongAnswers: [
+            "لأن الحروف الناسخة تدخل على الأفعال المضارعة فقط",
+            "لأن الحروف الناسخة تجر الاسم الذي بعدها دائماً",
+            "لأن الحروف الناسخة لا تؤثر في الجملة الاسمية"
+          ],
+          explanation: "النسخ هو إزالة حكم المبتدأ والخبر وتغييره لفظاً ومعنى، والحروف الناسخة تحتاج إلى اسم وخبر."
+        },
+        {
+          id: "gen_8",
+          category: "مراجعة السابق (ص ٩٢)",
+          q: "أكمل الجملة بفعل ناسخ مضبوطاً بالشكل (الكتاب ص ٩٢): «الشَّجَرَةُ مُورِقَةٌ» -> «كَانَتِ ..........»:",
+          correctAnswer: "كَانَتِ الشَّجَرَةُ مُورِقَةً",
+          wrongAnswers: [
+            "كَانَتِ الشَّجَرَةَ مُورِقَةٌ",
+            "كَانَتِ الشَّجَرَةِ مُورِقَةٍ",
+            "كَانَتِ الشَّجَرَةَ مُورِقَةً"
+          ],
+          explanation: "كان فعل ناسخ يرفع المبتدأ (الشجرةُ) وينصب الخبر (مورقةً)."
+        },
+        {
+          id: "gen_9",
+          category: "مراجعة السابق (ص ٩٢)",
+          q: "عند إدخال الفعل الناسخ (صَارَ) على جملة (الطَّائِرَانِ كَبِيرَانِ) تصبح الجملة:",
+          correctAnswer: "صَارَ الطَّائِرَانِ كَبِيرَيْنِ",
+          wrongAnswers: [
+            "صَارَ الطَّائِرَيْنِ كَبِيرَانِ",
+            "صَارَ الطَّائِرَيْنِ كَبِيرَيْنِ",
+            "صَارَ الطَّائِرَانِ كَبِيرَانِ"
+          ],
+          explanation: "صار ترفع المبتدأ بالألف (الطائرانِ) وتنصب الخبر بالياء (كبيرَيْنِ) بعكس الحروف الناسخة."
+        },
+        {
+          id: "gen_10",
+          category: "مراجعة السابق (ص ٩٢)",
+          q: "عند إدخال الفعل الناسخ (كَانَ) على جملة (الصَّيَّادُونَ مَاهِرُونَ) تصبح الجملة:",
+          correctAnswer: "كَانَ الصَّيَّادُونَ مَاهِرِينَ",
+          wrongAnswers: [
+            "كَانَ الصَّيَّادِينَ مَاهِرُونَ",
+            "كَانَ الصَّيَّادِينَ مَاهِرِينَ",
+            "كَانَ الصَّيَّادُونَ مَاهِرُونَ"
+          ],
+          explanation: "كان ترفع اسمها بالواو (الصيادونَ) وتنصب خبرها بالياء (ماهرينَ)."
+        },
+        {
+          id: "gen_11",
+          category: "مراجعة السابق (ص ٩٢)",
+          q: "عند إدخال الفعل الناسخ (لَيْسَ) على جملة (مُشْرِفُ المَكْتَبَةِ أَخُو صَدِيقِي) تصبح الجملة:",
+          correctAnswer: "لَيْسَ مُشْرِفُ المَكْتَبَةِ أَخَا صَدِيقِي",
+          wrongAnswers: [
+            "لَيْسَ مُشْرِفَ المَكْتَبَةِ أَخُو صَدِيقِي",
+            "لَيْسَ مُشْرِفُ المَكْتَبَةِ أَخِي صَدِيقِي",
+            "لَيْسَ مُشْرِفُ المَكْتَبَةِ أَخُو صَدِيقِي"
+          ],
+          explanation: "ليس ترفع اسمها (مشرفُ) وتنصب خبرها بالألف لأنه من الأسماء الخمسة (أخا)."
+        },
+        {
+          id: "gen_12",
+          category: "أُطبِّق (ص ٩٤)",
+          q: "اجعل كلمة (القِرَاءَةُ) اسماً لحرف ناسخ في جملة مفيدة مضبوطة بالشكل:",
+          correctAnswer: "إِنَّ القِرَاءَةَ مُفِيدَةٌ",
+          wrongAnswers: [
+            "إِنَّ القِرَاءَةُ مُفِيدَةً",
+            "إِنَّ القِرَاءَةِ مُفِيدَةٌ",
+            "إِنَّ القِرَاءَةُ مُفِيدَةٌ"
+          ],
+          explanation: "القراءةَ: اسم إِنَّ منصوب بالفتحة، ومفيدةٌ: خبر إِنَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_13",
+          category: "أُطبِّق (ص ٩٤)",
+          q: "اجعل كلمة (المُثَقَّفُونَ) اسماً لحرف ناسخ في جملة مفيدة سليمة نحوياً:",
+          correctAnswer: "إِنَّ المُثَقَّفِينَ مُقَدَّرُونَ",
+          wrongAnswers: [
+            "إِنَّ المُثَقَّفُونَ مُقَدَّرِينَ",
+            "إِنَّ المُثَقَّفُونَ مُقَدَّرُونَ",
+            "إِنَّ المُثَقَّفِينَ مُقَدَّرِينَ"
+          ],
+          explanation: "المثقفينَ: اسم إِنَّ منصوب بالياء لأنه جمع مذكر سالم، ومقدرونَ: خبرها مرفوع بالواو."
+        },
+        {
+          id: "gen_14",
+          category: "أُطبِّق (ص ٩٤)",
+          q: "اجعل كلمة (الصَّدِيقَانِ) اسماً لحرف ناسخ في جملة مفيدة سليمة نحوياً:",
+          correctAnswer: "لَعَلَّ الصَّدِيقَيْنِ مُتَعَاوِنَانِ",
+          wrongAnswers: [
+            "لَعَلَّ الصَّدِيقَانِ مُتَعَاوِنَيْنِ",
+            "لَعَلَّ الصَّدِيقَانِ مُتَعَاوِنَانِ",
+            "لَعَلَّ الصَّدِيقَيْنِ مُتَعَاوِنَيْنِ"
+          ],
+          explanation: "الصديقَيْنِ: اسم لعلَّ منصوب بالياء لأنه مثنى، ومتعاونانِ: خبرها مرفوع بالألف."
+        },
+        {
+          id: "gen_15",
+          category: "أُطبِّق (ص ٩٤)",
+          q: "اجعل كلمة (أَخُوكَ) اسماً لحرف ناسخ في جملة مفيدة سليمة نحوياً:",
+          correctAnswer: "إِنَّ أَخَاكَ ذُو خُلُقٍ",
+          wrongAnswers: [
+            "إِنَّ أَخُوكَ ذَا خُلُقٍ",
+            "إِنَّ أَخِيكَ ذُو خُلُقٍ",
+            "إِنَّ أَخُوكَ ذُو خُلُقٍ"
+          ],
+          explanation: "الأسماء الخمسة تُنصب بالألف فنقول: إِنَّ أَخَاكَ."
+        },
+        {
+          id: "gen_16",
+          category: "أُطبِّق (ص ٩٤)",
+          q: "اجعل كلمة (الصَّفَحَاتُ) اسماً لحرف ناسخ في جملة مفيدة مضبوطة بالشكل:",
+          correctAnswer: "إِنَّ الصَّفَحَاتِ مُفِيدَةٌ",
+          wrongAnswers: [
+            "إِنَّ الصَّفَحَاتَ مُفِيدَةٌ",
+            "إِنَّ الصَّفَحَاتُ مُفِيدَةً",
+            "إِنَّ الصَّفَحَاتَ مُفِيدَةً"
+          ],
+          explanation: "الصفحاتِ: جمع مؤنث سالم يُنصب بالكسرة نيابة عن الفتحة."
+        },
+        {
+          id: "gen_17",
+          category: "توصيل الجمل (ص ٩٤)",
+          q: "صل الحرف الناسخ (إِنَّ) بالاسم والخبر المناسبين من تدريب الكتاب (ص ٩٤):",
+          correctAnswer: "إِنَّ الأَصْدِقَاءَ مُجْتَمِعُونَ",
+          wrongAnswers: [
+            "إِنَّ الأَصْدِقَاءُ مُجْتَمِعِينَ",
+            "إِنَّ الأَصْدِقَاءِ مُجْتَمِعُونَ",
+            "إِنَّ الأَصْدِقَاءَ مُجْتَمِعِينَ"
+          ],
+          explanation: "الأصدقاءَ: اسم إنَّ منصوب بالفتحة (جمع تكسير)، ومجتمعونَ: خبرها مرفوع بالواو (جمع مذكر سالم)."
+        },
+        {
+          id: "gen_18",
+          category: "توصيل الجمل (ص ٩٤)",
+          q: "صل الحرف الناسخ (لَعَلَّ) بالاسم والخبر المناسبين من تدريب الكتاب (ص ٩٤):",
+          correctAnswer: "لَعَلَّ رَمَضَانَ قَرِيبٌ",
+          wrongAnswers: [
+            "لَعَلَّ رَمَضَانُ قَرِيباً",
+            "لَعَلَّ رَمَضَانَ قَرِيباً",
+            "لَعَلَّ رَمَضَانُ قَرِيبٌ"
+          ],
+          explanation: "رمضانَ: اسم لعلَّ منصوب بالفتحة، وقريبٌ: خبر لعلَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_19",
+          category: "توصيل الجمل (ص ٩٤)",
+          q: "صل الحرف الناسخ (كَأَنَّ) بالاسم والخبر المناسبين من تدريب الكتاب (ص ٩٤):",
+          correctAnswer: "كَأَنَّ الشَّمْعَةَ مُضِيئَةٌ",
+          wrongAnswers: [
+            "كَأَنَّ الشَّمْعَةُ مُضِيئَةً",
+            "كَأَنَّ الشَّمْعَةَ مُضِيئَةً",
+            "كَأَنَّ الشَّمْعَةُ مُضِيئَةٌ"
+          ],
+          explanation: "الشمعةَ: اسم كأنَّ منصوب بالفتحة، ومضيئةٌ: خبر كأنَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_20",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «إِنَّ أَبَا حَفْصٍ كُنْيَةُ عُمَرَ»، ما اسم الحرف الناسخ وما علامة نصبه؟",
+          correctAnswer: "اسمه (أَبَا) وعلامة نصبه الألف لأنه من الأسماء الخمسة",
+          wrongAnswers: [
+            "اسمه (حَفْصٍ) وعلامة نصبه الكسرة",
+            "اسمه (كُنْيَةُ) وعلامة نصبه الضمة",
+            "اسمه (أَبَا) وعلامة نصبه الفتحة المقدرة"
+          ],
+          explanation: "أبا: اسم إِنَّ منصوب وعلامة نصبه الألف لأنه من الأسماء الخمسة."
+        },
+        {
+          id: "gen_21",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «كَأَنَّ القِرَاءَةَ سَفَرٌ عَبْرَ الصَّفَحَاتِ»، حدّد خبر الحرف الناسخ وعلامة رفعه:",
+          correctAnswer: "خبره (سَفَرٌ) وعلامة رفعه الضمة الظاهرة",
+          wrongAnswers: [
+            "خبره (القِرَاءَةَ) وعلامة رفعه الفتحة",
+            "خبره (الصَّفَحَاتِ) وعلامة رفعه الكسرة",
+            "خبره (سَفَرٌ) وعلامة رفعه الألف"
+          ],
+          explanation: "سفرٌ: خبر كأنَّ مرفوع وعلامة رفعه الضمة الظاهرة لأنه مفرد."
+        },
+        {
+          id: "gen_22",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «لَعَلَّ المَكْتَبَتَيْنِ قَرِيبَتَانِ مِنَ المَنْزِلِ»، ما علامة نصب اسم (لَعَلَّ) وعلامة رفع خبرها؟",
+          correctAnswer: "علامة نصب الاسم الياء، وعلامة رفع الخبر الألف (لأنهما مثنى)",
+          wrongAnswers: [
+            "علامة نصب الاسم الألف، وعلامة رفع الخبر الياء",
+            "علامة نصب الاسم الفتحة، وعلامة رفع الخبر الضمة",
+            "علامة نصب الاسم الكسرة، وعلامة رفع الخبر الواو"
+          ],
+          explanation: "المثنى يُنصب بالياء (المكتبتينِ) ويُرفع بالألف (قريبتانِ)."
+        },
+        {
+          id: "gen_23",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «لَيْتَ الزَّائِرِينَ مُدْرِكُونَ قِيمَةَ القِرَاءَةِ»، ما علامة نصب (الزَّائِرِينَ) وعلامة رفع (مُدْرِكُونَ)؟",
+          correctAnswer: "علامة نصب الاسم الياء، وعلامة رفع الخبر الواو (لأنهما جمع مذكر سالم)",
+          wrongAnswers: [
+            "علامة نصب الاسم الواو، وعلامة رفع الخبر الياء",
+            "علامة نصب الاسم الفتحة، وعلامة رفع الخبر الضمة",
+            "علامة نصب الاسم الياء، وعلامة رفع الخبر الألف"
+          ],
+          explanation: "جمع المذكر السالم يُنصب بالياء (الزائرينَ) ويُرفع بالواو (مدركونَ)."
+        },
+        {
+          id: "gen_24",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «كَأَنَّ المَكْتَبَاتِ مَوَائِدُ طَعَامٍ»، ما علامة نصب اسم (كَأَنَّ) وعلامة رفع خبرها؟",
+          correctAnswer: "علامة نصب (المكتباتِ) الكسرة نيابة عن الفتحة، وعلامة رفع (موائدُ) الضمة",
+          wrongAnswers: [
+            "علامة نصب (المكتباتِ) الفتحة، وعلامة رفع (موائدُ) الواو",
+            "علامة نصب (المكتباتِ) الياء، وعلامة رفع (موائدُ) الألف",
+            "علامة نصب (المكتباتِ) الكسرة، وعلامة رفع (موائدُ) الكسرة"
+          ],
+          explanation: "المكتباتِ جمع مؤنث سالم يُنصب بالكسرة، وموائدُ جمع تكسير يُرفع بالضمة."
+        },
+        {
+          id: "gen_25",
+          category: "تحليل الجدول (ص ٩٥)",
+          q: "في جملة: «إِنَّ الرِّحْلَةَ إِلَى مَعْرِضِ الكِتَابِ مُمْتِعَةٌ»، أين خبر الحرف الناسخ (إِنَّ)؟",
+          correctAnswer: "مُمْتِعَةٌ",
+          wrongAnswers: ["الرِّحْلَةَ", "مَعْرِضِ", "الكِتَابِ"],
+          explanation: "الخبر هو الكلمة التي تُتمّ المعنى مع اسم إنَّ، فـ (إِنَّ الرحلةَ... ما بها؟ ممتعةٌ)."
+        },
+        {
+          id: "gen_26",
+          category: "إدخال الحرف الناسخ (ص ٩٥)",
+          q: "أدخل الحرف الناسخ (إِنَّ) على جملة الكتاب: «الكُتُبُ خَزَائِنُ العِلْمِ» مع الضبط الصحيح:",
+          correctAnswer: "إِنَّ الكُتُبَ خَزَائِنُ العِلْمِ",
+          wrongAnswers: [
+            "إِنَّ الكُتُبُ خَزَائِنَ العِلْمِ",
+            "إِنَّ الكُتُبِ خَزَائِنُ العِلْمِ",
+            "إِنَّ الكُتُبَ خَزَائِنَ العِلْمِ"
+          ],
+          explanation: "الكتبَ: اسم إنَّ منصوب بالفتحة، وخزائنُ: خبر إنَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_27",
+          category: "إدخال الحرف الناسخ (ص ٩٥)",
+          q: "أدخل الحرف الناسخ (إِنَّ) على جملة الكتاب: «قِرَاءَةُ التَّمْشِيطِ مُفِيدَةٌ» مع الضبط الصحيح:",
+          correctAnswer: "إِنَّ قِرَاءَةَ التَّمْشِيطِ مُفِيدَةٌ",
+          wrongAnswers: [
+            "إِنَّ قِرَاءَةُ التَّمْشِيطِ مُفِيدَةً",
+            "إِنَّ قِرَاءَةَ التَّمْشِيطَ مُفِيدَةً",
+            "إِنَّ قِرَاءَةِ التَّمْشِيطِ مُفِيدَةٌ"
+          ],
+          explanation: "قراءةَ: اسم إنَّ منصوب بالفتحة، ومفيدةٌ: خبر إنَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_28",
+          category: "إدخال الحرف الناسخ (ص ٩٥)",
+          q: "أدخل الحرف الناسخ (لَعَلَّ) على جملة الكتاب: «الصَّفَحَاتُ بَاقِيَةٌ» مع الضبط الصحيح:",
+          correctAnswer: "لَعَلَّ الصَّفَحَاتِ بَاقِيَةٌ",
+          wrongAnswers: [
+            "لَعَلَّ الصَّفَحَاتَ بَاقِيَةٌ",
+            "لَعَلَّ الصَّفَحَاتُ بَاقِيَةً",
+            "لَعَلَّ الصَّفَحَاتِ بَاقِيَةً"
+          ],
+          explanation: "الصفحاتِ: اسم لعلَّ منصوب بالكسرة نيابة عن الفتحة لأنه جمع مؤنث سالم، وباقيةٌ: خبرها مرفوع بالضمة."
+        },
+        {
+          id: "gen_29",
+          category: "إدخال الحرف الناسخ (ص ٩٥)",
+          q: "أدخل الحرف الناسخ (كَأَنَّ) على جملة الكتاب: «المُثَقَّفُونَ مَشَاعِلُ تُضِيءُ لِلْمُجْتَمَعِ»:",
+          correctAnswer: "كَأَنَّ المُثَقَّفِينَ مَشَاعِلُ تُضِيءُ لِلْمُجْتَمَعِ",
+          wrongAnswers: [
+            "كَأَنَّ المُثَقَّفُونَ مَشَاعِلَ تُضِيءُ لِلْمُجْتَمَعِ",
+            "كَأَنَّ المُثَقَّفِينَ مَشَاعِلَ تُضِيءُ لِلْمُجْتَمَعِ",
+            "كَأَنَّ المُثَقَّفُونَ مَشَاعِلُ تُضِيءُ لِلْمُجْتَمَعِ"
+          ],
+          explanation: "المثقفينَ: اسم كأنَّ منصوب بالياء (جمع مذكر سالم)، ومشاعلُ: خبرها مرفوع بالضمة (جمع تكسير)."
+        },
+        {
+          id: "gen_30",
+          category: "التحويل للمثنى (ص ٩٨)",
+          q: "حوِّل جملة الكتاب: «إِنَّ الكَاتِبَ حَرِيصٌ عَلَى النَّفْعِ» إلى صيغة (المثنى) الصحيحة:",
+          correctAnswer: "إِنَّ الكَاتِبَيْنِ حَرِيصَانِ عَلَى النَّفْعِ",
+          wrongAnswers: [
+            "إِنَّ الكَاتِبَانِ حَرِيصَيْنِ عَلَى النَّفْعِ",
+            "إِنَّ الكَاتِبَيْنِ حَرِيصَيْنِ عَلَى النَّفْعِ",
+            "إِنَّ الكَاتِبَانِ حَرِيصَانِ عَلَى النَّفْعِ"
+          ],
+          explanation: "في المثنى يُنصب اسم إنَّ بالياء (الكاتبَيْنِ) ويُرفع خبرها بالألف (حريصانِ)."
+        },
+        {
+          id: "gen_31",
+          category: "التحويل للجمع (ص ٩٨)",
+          q: "حوِّل جملة الكتاب: «إِنَّ الكَاتِبَ حَرِيصٌ عَلَى النَّفْعِ» إلى صيغة (جمع المذكر السالم) الصحيحة:",
+          correctAnswer: "إِنَّ الكَاتِبِينَ حَرِيصُونَ عَلَى النَّفْعِ",
+          wrongAnswers: [
+            "إِنَّ الكَاتِبُونَ حَرِيصِينَ عَلَى النَّفْعِ",
+            "إِنَّ الكَاتِبِينَ حَرِيصِينَ عَلَى النَّفْعِ",
+            "إِنَّ الكَاتِبُونَ حَرِيصُونَ عَلَى النَّفْعِ"
+          ],
+          explanation: "في جمع المذكر السالم يُنصب اسم إنَّ بالياء (الكاتبينَ) ويُرفع خبرها بالواو (حريصونَ)."
+        },
+        {
+          id: "gen_32",
+          category: "التحويل للمثنى (ص ٩٨)",
+          q: "حوِّل جملة الكتاب: «لَيْتَ المَجَلَّةَ مُتَوَفِّرَةٌ فِي المَكْتَبَةِ» إلى صيغة (المثنى) الصحيحة:",
+          correctAnswer: "لَيْتَ المَجَلَّتَيْنِ مُتَوَفِّرَتَانِ فِي المَكْتَبَةِ",
+          wrongAnswers: [
+            "لَيْتَ المَجَلَّتَانِ مُتَوَفِّرَتَيْنِ فِي المَكْتَبَةِ",
+            "لَيْتَ المَجَلَّتَيْنِ مُتَوَفِّرَتَيْنِ فِي المَكْتَبَةِ",
+            "لَيْتَ المَجَلَّتَانِ مُتَوَفِّرَتَانِ فِي المَكْتَبَةِ"
+          ],
+          explanation: "المجلتينِ: اسم ليتَ منصوب بالياء، ومتوفرتانِ: خبر ليتَ مرفوع بالألف."
+        },
+        {
+          id: "gen_33",
+          category: "التحويل للجمع (ص ٩٨)",
+          q: "حوِّل جملة الكتاب: «لَيْتَ المَجَلَّةَ مُتَوَفِّرَةٌ فِي المَكْتَبَةِ» إلى صيغة (جمع المؤنث السالم) الصحيحة:",
+          correctAnswer: "لَيْتَ المَجَلَّاتِ مُتَوَفِّرَاتٌ فِي المَكْتَبَةِ",
+          wrongAnswers: [
+            "لَيْتَ المَجَلَّاتَ مُتَوَفِّرَاتٌ فِي المَكْتَبَةِ",
+            "لَيْتَ المَجَلَّاتُ مُتَوَفِّرَاتٍ فِي المَكْتَبَةِ",
+            "لَيْتَ المَجَلَّاتِ مُتَوَفِّرَاتٍ فِي المَكْتَبَةِ"
+          ],
+          explanation: "المجلاتِ: اسم ليتَ منصوب بالكسرة نيابة عن الفتحة، ومتوفراتٌ: خبرها مرفوع بالضمة."
+        },
+        {
+          id: "gen_34",
+          category: "حذف الناسخ (ص ٩٨)",
+          q: "احذف الحرف الناسخ من جملة الكتاب (ص ٩٨): «إِنَّ الصَّدِيقَيْنِ قَارِئَانِ» واكتبها سليمة:",
+          correctAnswer: "الصَّدِيقَانِ قَارِئَانِ",
+          wrongAnswers: [
+            "الصَّدِيقَيْنِ قَارِئَانِ",
+            "الصَّدِيقَانِ قَارِئَيْنِ",
+            "الصَّدِيقَيْنِ قَارِئَيْنِ"
+          ],
+          explanation: "بعد حذف (إِنَّ) يعود المبتدأ المثنى مرفوعاً بالألف: الصديقانِ قارئانِ."
+        },
+        {
+          id: "gen_35",
+          category: "حذف الناسخ (ص ٩٨)",
+          q: "احذف الحرف الناسخ من جملة الكتاب (ص ٩٨): «لَعَلَّ التِّلْمِيذَاتِ مُهْتَمَّاتٌ بِالمَكْتَبَةِ» واكتبها سليمة:",
+          correctAnswer: "التِّلْمِيذَاتُ مُهْتَمَّاتٌ بِالمَكْتَبَةِ",
+          wrongAnswers: [
+            "التِّلْمِيذَاتِ مُهْتَمَّاتٌ بِالمَكْتَبَةِ",
+            "التِّلْمِيذَاتَ مُهْتَمَّاتٌ بِالمَكْتَبَةِ",
+            "التِّلْمِيذَاتُ مُهْتَمَّاتٍ بِالمَكْتَبَةِ"
+          ],
+          explanation: "بعد حذف (لَعَلَّ) يعود المبتدأ (التلميذاتُ) مرفوعاً بالضمة الظاهرة."
+        },
+        {
+          id: "gen_36",
+          category: "حذف الناسخ (ص ٩٨)",
+          q: "احذف الحرف الناسخ من جملة الكتاب (ص ٩٨): «لَيْتَ المُوَاطِنِينَ مُدْرِكُونَ أَهَمِّيَّةَ القِرَاءَةِ» واكتبها سليمة:",
+          correctAnswer: "المُوَاطِنُونَ مُدْرِكُونَ أَهَمِّيَّةَ القِرَاءَةِ",
+          wrongAnswers: [
+            "المُوَاطِنِينَ مُدْرِكُونَ أَهَمِّيَّةَ القِرَاءَةِ",
+            "المُوَاطِنُونَ مُدْرِكِينَ أَهَمِّيَّةَ القِرَاءَةِ",
+            "المُوَاطِنَانِ مُدْرِكُونَ أَهَمِّيَّةَ القِرَاءَةِ"
+          ],
+          explanation: "بعد حذف (لَيْتَ) يعود المبتدأ جمع المذكر السالم مرفوعاً بالواو: المواطنونَ مدركونَ."
+        },
+        {
+          id: "gen_37",
+          category: "مخطط فن (ص ٩٦)",
+          q: "عند المقارنة بين (كان وأخواتها) و (إنَّ وأخواتها) بمخطط فن، ما القاعدة الذهبية للعمل؟",
+          correctAnswer: "كان ترفع الأول وتنصب الثاني، وإنَّ تنصب الأول وترفع الثاني",
+          wrongAnswers: [
+            "كان تنصب الأول وترفع الثاني، وإنَّ ترفع الأول وتنصب الثاني",
+            "كلاهما ينصبان الأول ويرفعان الثاني",
+            "كلاهما يرفعان الأول وينصبان الثاني"
+          ],
+          explanation: "الأفعال الناسخة (كان) ترفع المبتدأ وتنصب الخبر، والحروف الناسخة (إنَّ) تنصب المبتدأ وترفع الخبر."
+        },
+        {
+          id: "gen_38",
+          category: "مخطط فن (ص ٩٦)",
+          q: "ما الوجه المشترك بين (كان وأخواتها) و (إنَّ وأخواتها) في منطقة التقاطع بمخطط فن؟",
+          correctAnswer: "كلاهما يدخلان على الجملة الاسمية ويؤثران في المبتدأ والخبر",
+          wrongAnswers: [
+            "كلاهما حروف ناسخة",
+            "كلاهما أفعال ناسخة",
+            "كلاهما يدخلان على الجملة الفعلية"
+          ],
+          explanation: "يشترك الناسخان في الدخول على الجملة الاسمية فقط ووجود اسم وخبر لكل منهما."
+        },
+        {
+          id: "gen_39",
+          category: "خريطة علامات النصب (ص ٩٢)",
+          q: "ما علامة نصب اسم الحرف الناسخ إذا كان (مفرداً) أو (جمع تكسير)؟",
+          correctAnswer: "الفتحة الظاهرة",
+          wrongAnswers: ["الياء", "الكسرة", "الألف"],
+          explanation: "المفرد وجمع التكسير يُنصبان وعلامة نصبهما الفتحة الظاهرة."
+        },
+        {
+          id: "gen_40",
+          category: "خريطة علامات النصب (ص ٩٢)",
+          q: "ما علامة نصب اسم الحرف الناسخ إذا كان (اسماً من الأسماء الخمسة) مثل (أَبَا، أَخَا)؟",
+          correctAnswer: "الألف",
+          wrongAnswers: ["الواو", "الياء", "الفتحة"],
+          explanation: "الأسماء الخمسة تُنصب وعلامة نصبها الألف، وتُرفع بالواو."
+        },
+        {
+          id: "gen_41",
+          category: "خريطة علامات النصب (ص ٩٢)",
+          q: "ما علامة نصب اسم الحرف الناسخ إذا كان (مثنى) أو (جمع مذكر سالماً)؟",
+          correctAnswer: "الياء",
+          wrongAnswers: ["الألف", "الواو", "الكسرة"],
+          explanation: "المثنى وجمع المذكر السالم يشتركان في علامة النصب وهي (الياء)."
+        },
+        {
+          id: "gen_42",
+          category: "خريطة علامات النصب (ص ٩٢)",
+          q: "ما علامة نصب اسم الحرف الناسخ إذا كان (جمع مؤنث سالماً) مثل (المكتباتِ، الصفحاتِ)؟",
+          correctAnswer: "الكسرة نيابةً عن الفتحة",
+          wrongAnswers: ["الفتحة الظاهرة", "الألف", "الياء"],
+          explanation: "جمع المؤنث السالم يُنصب بالكسرة نيابة عن الفتحة."
+        },
+        {
+          id: "gen_43",
+          category: "نشاط تعاوني (ص ٩٧)",
+          q: "في النشاط التعاوني (ص ٩٧): إذا اختار الطالب الأول الحرف الناسخ (كَأَنَّ)، واختار الثاني الاسم المنصوب (الوَرَقَتَيْنِ)، فما الخبر المرفوع الصحيح الذي يكمل به الطالب الثالث الجملة؟",
+          correctAnswer: "جَنَاحَانِ",
+          wrongAnswers: ["جَنَاحَيْنِ", "جَنَاحاً", "جَنَاحٍ"],
+          explanation: "خبر كأنَّ يجب أن يكون مرفوعاً، ولأنه مثنى يُرفع بالألف فنقول: جناحانِ."
+        },
+        {
+          id: "gen_44",
+          category: "نشاط تعاوني (ص ٩٧)",
+          q: "في النشاط التعاوني: إذا بدأ الطالب الأول بالحرف الناسخ (لَيْتَ)، فما الاسم المنصوب الصحيح الذي يضيفه الطالب الثاني؟",
+          correctAnswer: "الزَّائِرِينَ",
+          wrongAnswers: ["الزَّائِرُونَ", "الزَّائِرَانِ", "الزَّائِرُ"],
+          explanation: "اسم ليتَ يجب أن يكون منصوباً، وجمع المذكر السالم يُنصب بالياء: الزائرينَ."
+        },
+        {
+          id: "gen_45",
+          category: "تمييز الجمل الصحيحة",
+          q: "أي الجمل التالية صحيحة نحوياً وتوافق قاعدة الحروف الناسخة؟",
+          correctAnswer: "إِنَّ العُلَمَاءَ أَتْقِيَاءُ",
+          wrongAnswers: [
+            "إِنَّ العُلَمَاءُ أَتْقِيَاءَ",
+            "إِنَّ العُلَمَاءِ أَتْقِيَاءُ",
+            "إِنَّ العُلَمَاءَ أَتْقِيَاءٍ"
+          ],
+          explanation: "العلماءَ: اسم إنَّ منصوب بالفتحة، وأتقياءُ: خبر إنَّ مرفوع بالضمة."
+        },
+        {
+          id: "gen_46",
+          category: "تمييز الجمل الصحيحة",
+          q: "أي الجمل التالية صحيحة نحوياً عند التعبير عن التمني بالحرف الناسخ (لَيْتَ)؟",
+          correctAnswer: "لَيْتَ الشَّبَابَ عَائِدٌ",
+          wrongAnswers: [
+            "لَيْتَ الشَّبَابُ عَائِداً",
+            "لَيْتَ الشَّبَابِ عَائِدٌ",
+            "لَيْتَ الشَّبَابَ عَائِداً"
+          ],
+          explanation: "الشبابَ: اسم ليتَ منصوب بالفتحة، وعائدٌ: خبر ليتَ مرفوع بالضمة."
+        },
+        {
+          id: "gen_47",
+          category: "تمييز الجمل الصحيحة",
+          q: "اختر التكملة الصحيحة للجملة: «لَعَلَّ الصَّيَّادَيْنِ ..........»:",
+          correctAnswer: "مَاهِرَانِ",
+          wrongAnswers: ["مَاهِرَيْنِ", "مَاهِرِينَ", "مَاهِراً"],
+          explanation: "خبر لعلَّ المثنى يكون مرفوعاً بالألف: ماهرانِ."
+        },
+        {
+          id: "gen_48",
+          category: "تمييز الجمل الصحيحة",
+          q: "اختر التكملة الصحيحة للجملة: «إِنَّ .......... مُورِقَةٌ»:",
+          correctAnswer: "الشَّجَرَةَ",
+          wrongAnswers: ["الشَّجَرَةُ", "الشَّجَرَةِ", "الشَّجَرَتَانِ"],
+          explanation: "اسم إِنَّ المفرد يكون منصوباً وعلامة نصبه الفتحة الظاهرة: الشجرةَ."
+        }
+      ];
+    }
+
+    const masterIrabBank = buildUniqueIrabQuestionBank();
+    const masterGeneralBank = buildGeneralQuestionBank();
+
+    function updateRemainingPoolBadge() {
+      const remIrab = masterIrabBank.length - usedIrabQuestionIds.size;
+      const remGen = masterGeneralBank.length - usedGeneralQuestionIds.size;
+      const badge = document.getElementById('remainingPoolBadge');
+      if (badge) badge.textContent = `${remIrab + remGen} / 80 سؤالاً`;
+    }
+
+    // Generate a 4-question Quiz Set for a student:
+    // - 3 non-repeating General/Comparison/Application questions
+    // - 1 mandatory non-repeating I'rab question unique to this student
+    // - All options randomized so option 0 is NOT always correct!
+    function generateUniqueStudentQuizSet() {
+      // 1. Pick 1 unused I'rab question
+      let availableIrab = masterIrabBank.filter(q => !usedIrabQuestionIds.has(q.id));
+      if (availableIrab.length === 0) {
+        usedIrabQuestionIds.clear();
+        availableIrab = [...masterIrabBank];
+      }
+      const chosenIrabRaw = shuffleArray(availableIrab)[0];
+      usedIrabQuestionIds.add(chosenIrabRaw.id);
+
+      // 2. Pick 3 unused General questions
+      let availableGeneral = masterGeneralBank.filter(q => !usedGeneralQuestionIds.has(q.id));
+      if (availableGeneral.length < 3) {
+        usedGeneralQuestionIds.clear();
+        availableGeneral = [...masterGeneralBank];
+      }
+      const chosenGeneralsRaw = shuffleArray(availableGeneral).slice(0, 3);
+      chosenGeneralsRaw.forEach(q => usedGeneralQuestionIds.add(q.id));
+
+      updateRemainingPoolBadge();
+
+      // Combine and shuffle question order, while formatting randomized options for each question
+      const rawQuestions = [
+        ...chosenGeneralsRaw.map(q => ({ ...q, isIrabSpecial: false })),
+        { ...chosenIrabRaw, category: "سؤال الإعراب الأساسي", isIrabSpecial: true }
+      ];
+
+      return shuffleArray(rawQuestions).map(rawQ => {
+        // Build option objects and shuffle them thoroughly
+        const optionObjects = shuffleArray([
+          { text: rawQ.correctAnswer, isCorrect: true },
+          ...rawQ.wrongAnswers.map(w => ({ text: w, isCorrect: false }))
+        ]);
+
+        return {
+          id: rawQ.id,
+          q: rawQ.q,
+          category: rawQ.category || "سؤال تطبيقي",
+          isIrabSpecial: rawQ.isIrabSpecial,
+          options: optionObjects.map(o => o.text),
+          correct: optionObjects.findIndex(o => o.isCorrect),
+          explanation: rawQ.explanation
+        };
+      });
+    }
+
+    // =========================================================================
+    // 5. STUDENT ROSTER MANAGEMENT (MANUAL, BULK TEXT, EXCEL/CSV, DELETE)
+    // =========================================================================
+    let studentsList = [
+      { id: 'st_1', name: 'محمد بن عبدالله العتيبي', participated: false, score: null, total: 4 },
+      { id: 'st_2', name: 'عمر بن خالد الحربي', participated: false, score: null, total: 4 },
+      { id: 'st_3', name: 'سلمان بن فهد القحطاني', participated: false, score: null, total: 4 },
+      { id: 'st_4', name: 'عبدالرحمن بن سعد الدوسري', participated: false, score: null, total: 4 }
+    ];
+
+    let activeStudentId = null;
+    let activeStudentQuiz = [];
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+    let answered = false;
+
+    function renderStudentsRoster() {
+      const container = document.getElementById('studentsListContainer');
+      const countBadge = document.getElementById('studentCountBadge');
+      countBadge.textContent = `${studentsList.length} طلاب`;
+
+      if (studentsList.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-sm">
+            <i class="fa-solid fa-user-slash text-2xl mb-2 block"></i>
+            لا يوجد طلاب في القائمة حالياً. أضف طلاباً يدوياً أو بنص أو بملف إكسل!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      studentsList.forEach((st, index) => {
+        const isCurrent = st.id === activeStudentId;
+        const row = document.createElement('div');
+        row.className = `p-3.5 rounded-2xl border-2 transition flex flex-wrap items-center justify-between gap-2 ${
+          isCurrent
+            ? 'border-pink-500 bg-pink-50/60 shadow-sm'
+            : st.participated
+            ? 'border-emerald-300 bg-emerald-50/40'
+            : 'border-slate-200 bg-white hover:border-slate-300'
+        }`;
+
+        // Status & Score Indicator (Green checkmark + score if participated)
+        let statusHTML = '';
+        if (st.participated) {
+          statusHTML = `
+            <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-xl text-xs font-black">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
+              <span>النتيجة: ${st.score} / ${st.total}</span>
+            </span>
+          `;
+        }
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-7 h-7 rounded-lg ${st.participated ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'} font-black text-xs flex items-center justify-center shrink-0">
+              ${st.participated ? '<i class="fa-solid fa-check"></i>' : index + 1}
+            </span>
+            <span class="font-extrabold text-sm text-slate-800 truncate" title="${st.name}">${st.name}</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${statusHTML}
+            <button onclick="startStudentParticipation('${st.id}')" class="px-3 py-1.5 rounded-xl font-black text-xs transition flex items-center gap-1 shadow-sm ${
+              st.participated
+                ? 'bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300'
+                : 'bg-teal-600 hover:bg-teal-700 text-white'
+            }" title="اختيار الطالب للمشاركة">
+              <i class="fa-solid fa-hand-pointer"></i>
+              <span>${st.participated ? 'مشاركة جديدة' : 'مشاركة'}</span>
+            </button>
+            ${
+              st.participated
+                ? `<button onclick="viewStudentCertificate('${st.id}')" class="p-1.5 px-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-xs font-black transition" title="عرض الشهادة">
+                    <i class="fa-solid fa-award"></i>
+                  </button>`
+                : ''
+            }
+            <button onclick="deleteSingleStudent('${st.id}')" class="p-1.5 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs transition" title="حذف الطالب">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function addManualStudent() {
+      const input = document.getElementById('manualStudentInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      studentsList.push({
+        id: 'st_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
+        name: name,
+        participated: false,
+        score: null,
+        total: 4
+      });
+      input.value = '';
+      renderStudentsRoster();
+      playSound('correct');
+    }
+
+    function toggleBulkTextModal() {
+      document.getElementById('bulkTextContainer').classList.toggle('hidden');
+    }
+
+    function addBulkTextStudents() {
+      const textarea = document.getElementById('bulkStudentTextarea');
+      const raw = textarea.value;
+      if (!raw.trim()) return;
+
+      const names = raw
+        .split(/[\n,،;]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      names.forEach(name => {
+        studentsList.push({
+          id: 'st_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          name,
+          participated: false,
+          score: null,
+          total: 4
+        });
+      });
+
+      textarea.value = '';
+      document.getElementById('bulkTextContainer').classList.add('hidden');
+      renderStudentsRoster();
+      playSound('correct');
+    }
+
+    // Handle Excel (.xlsx, .xls) or CSV/TXT File Upload
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const fileName = file.name.toLowerCase();
+      if (fileName.endsWith('.txt') || fileName.endsWith('.csv')) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const content = e.target.result;
+          const lines = content
+            .split(/\r?\n|,|،/)
+            .map(s => s.replace(/["']/g, '').trim())
+            .filter(s => s.length > 1 && s !== 'الاسم' && s !== 'اسم الطالب');
+
+          lines.forEach(name => {
+            studentsList.push({
+              id: 'st_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+              name,
+              participated: false,
+              score: null,
+              total: 4
+            });
+          });
+          renderStudentsRoster();
+          playSound('correct');
+        };
+        reader.readAsText(file, 'UTF-8');
+      } else if (typeof XLSX !== 'undefined') {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+          rows.forEach(row => {
+            if (Array.isArray(row)) {
+              row.forEach(cell => {
+                const val = String(cell || '').trim();
+                if (val.length > 1 && val !== 'الاسم' && val !== 'اسم الطالب' && isNaN(val)) {
+                  studentsList.push({
+                    id: 'st_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                    name: val,
+                    participated: false,
+                    score: null,
+                    total: 4
+                  });
+                }
+              });
+            }
+          });
+          renderStudentsRoster();
+          playSound('correct');
+        };
+        reader.readAsArrayBuffer(file);
+      }
+      event.target.value = '';
+    }
+
+    function deleteSingleStudent(studentId) {
+      studentsList = studentsList.filter(s => s.id !== studentId);
+      if (activeStudentId === studentId) {
+        activeStudentId = null;
+        document.getElementById('arenaQuizBox').classList.add('hidden');
+        document.getElementById('arenaCertificateBox').classList.add('hidden');
+        document.getElementById('arenaWaitingBox').classList.remove('hidden');
+      }
+      renderStudentsRoster();
+    }
+
+    function requestClearAllStudents() {
+      if (studentsList.length === 0) return;
+      document.getElementById('deleteConfirmBanner').classList.remove('hidden');
+    }
+
+    function confirmClearAllStudents() {
+      studentsList = [];
+      activeStudentId = null;
+      document.getElementById('deleteConfirmBanner').classList.add('hidden');
+      document.getElementById('arenaQuizBox').classList.add('hidden');
+      document.getElementById('arenaCertificateBox').classList.add('hidden');
+      document.getElementById('arenaWaitingBox').classList.remove('hidden');
+      renderStudentsRoster();
+    }
+
+    function pickRandomUnplayedStudent() {
+      const unplayed = studentsList.filter(s => !s.participated);
+      const pool = unplayed.length > 0 ? unplayed : studentsList;
+      if (pool.length === 0) return;
+      const chosen = shuffleArray(pool)[0];
+      startStudentParticipation(chosen.id);
+    }
+
+    // =========================================================================
+    // 6. INDIVIDUAL STUDENT QUIZ FLOW & CERTIFICATE GENERATION
+    // =========================================================================
+    const correctPraises = [
+      (name) => `أحسنت يا ${name}! إجابة صحيحة ودقيقة من بطل متميز`,
+      (name) => `ما شاء الله عليك يا ${name}! أنت مبدع في قواعد النحو`,
+      (name) => `رائع جداً يا ${name}! إجابة موفقة، بارك الله فيك`,
+      (name) => `ممتاز يا بطلنا ${name}! واصل هذا التألق الرائع`
+    ];
+
+    const wrongMotivations = [
+      (name) => `محاولة طيبة يا ${name}، انتبه للقاعدة في السؤال القادم!`,
+      (name) => `لا بأس يا ${name}، الأبطال يتعلمون من الملاحظة، ركز في السؤال التالي!`
+    ];
+
+    function startStudentParticipation(studentId) {
+      const student = studentsList.find(s => s.id === studentId);
+      if (!student) return;
+
+      activeStudentId = studentId;
+      activeStudentQuiz = generateUniqueStudentQuizSet();
+      currentQuestionIndex = 0;
+      currentScore = 0;
+      answered = false;
+
+      renderStudentsRoster();
+
+      document.getElementById('arenaWaitingBox').classList.add('hidden');
+      document.getElementById('arenaCertificateBox').classList.add('hidden');
+      document.getElementById('arenaQuizBox').classList.remove('hidden');
+
+      document.getElementById('activeQuizStudentName').textContent = student.name;
+      document.getElementById('totalQNum').textContent = activeStudentQuiz.length;
+
+      speakArabic(`تفضل يا بطلنا ${student.name}، هيا نبدأ مسابقة الحروف الناسخة!`);
+      loadStudentQuestion();
+    }
+
+    function loadStudentQuestion() {
+      answered = false;
+      const qObj = activeStudentQuiz[currentQuestionIndex];
+      document.getElementById('currentQNum').textContent = currentQuestionIndex + 1;
+      const progressPercent = ((currentQuestionIndex + 1) / activeStudentQuiz.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+
+      document.getElementById('questionCategoryBadge').textContent = qObj.category;
+      const irabBanner = document.getElementById('irabSpecialBanner');
+      if (qObj.isIrabSpecial) {
+        irabBanner.classList.remove('hidden');
+      } else {
+        irabBanner.classList.add('hidden');
+      }
+
+      document.getElementById('questionText').textContent = qObj.q;
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "option-btn text-right p-4 rounded-2xl border-2 border-slate-200 hover:border-pink-500 hover:bg-pink-50/40 font-bold text-base sm:text-lg text-slate-700 transition flex items-center gap-3";
+        btn.innerHTML = `
+          <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.onclick = () => selectStudentAnswer(idx, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectStudentAnswer(selectedIndex, selectedBtn) {
+      if (answered) return;
+      answered = true;
+
+      const student = studentsList.find(s => s.id === activeStudentId);
+      const studentName = student ? student.name : "بطلنا";
+      const qObj = activeStudentQuiz[currentQuestionIndex];
+      const allBtns = document.querySelectorAll('#optionsContainer .option-btn');
+      const feedbackBox = document.getElementById('feedbackBox');
+      const encouragementTitle = document.getElementById('encouragementTitle');
+      const feedbackText = document.getElementById('feedbackText');
+
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.correct) {
+          btn.className = "option-btn text-right p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-black text-base sm:text-lg text-emerald-900 flex items-center gap-3";
+        }
+      });
+
+      if (selectedIndex === qObj.correct) {
+        currentScore++;
+        playSound('correct');
+        const praise = correctPraises[currentQuestionIndex % correctPraises.length](studentName);
+        feedbackBox.className = "p-4 rounded-2xl mb-5 flex flex-col gap-1.5 bg-emerald-50 text-emerald-900 border-2 border-emerald-300";
+        encouragementTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 ml-1"></i> 🌟 ${praise}`;
+        feedbackText.innerHTML = `التوضيح: ${qObj.explanation}`;
+        speakArabic(`${praise}. ${qObj.explanation}`);
+      } else {
+        playSound('wrong');
+        const motiv = wrongMotivations[currentQuestionIndex % wrongMotivations.length](studentName);
+        selectedBtn.className = "option-btn text-right p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-base sm:text-lg text-rose-900 flex items-center gap-3";
+        feedbackBox.className = "p-4 rounded-2xl mb-5 flex flex-col gap-1.5 bg-rose-50 text-rose-900 border-2 border-rose-300";
+        encouragementTitle.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-600 ml-1"></i> 💪 ${motiv}`;
+        feedbackText.innerHTML = `الإجابة الصحيحة: ${qObj.explanation}`;
+        speakArabic(`${motiv}. ${qObj.explanation}`);
+      }
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.classList.remove('hidden');
+      if (currentQuestionIndex === activeStudentQuiz.length - 1) {
+        nextBtn.innerHTML = `<span>اعتماد النتيجة وإصدار شهادة الطالب</span> <i class="fa-solid fa-award"></i>`;
+      } else {
+        nextBtn.innerHTML = `<span>السؤال التالي</span> <i class="fa-solid fa-arrow-left"></i>`;
+      }
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < activeStudentQuiz.length) {
+        loadStudentQuestion();
+      } else {
+        finishStudentParticipation();
+      }
+    }
+
+    async function finishStudentParticipation() {
+      const student = studentsList.find(s => s.id === activeStudentId);
+      if (!student) return;
+
+      student.participated = true;
+      student.score = currentScore;
+      student.total = activeStudentQuiz.length;
+
+      renderStudentsRoster();
+      await displayCertificateForStudent(student);
+    }
+
+    async function viewStudentCertificate(studentId) {
+      const student = studentsList.find(s => s.id === studentId);
+      if (!student || !student.participated) return;
+      activeStudentId = studentId;
+      renderStudentsRoster();
+      await displayCertificateForStudent(student);
+    }
+
+    async function displayCertificateForStudent(student) {
+      document.getElementById('arenaWaitingBox').classList.add('hidden');
+      document.getElementById('arenaQuizBox').classList.add('hidden');
+      document.getElementById('arenaCertificateBox').classList.remove('hidden');
+
+      const ratio = student.score / student.total;
+      let grade = "ممتاز ومتميز";
+      if (ratio < 0.6) grade = "جيد - واصل التعلم";
+      else if (ratio < 0.85) grade = "جيد جداً";
+
+      document.getElementById('resultStudentName').textContent = student.name;
+      document.getElementById('finalScoreText').textContent = `${student.score} / ${student.total}`;
+      document.getElementById('finalGradeText').textContent = grade;
+
+      await renderCertificateOnCanvas(student.name, student.score, student.total, grade);
+
+      speakArabic(`ألف مبروك يا بطلنا ${student.name}! حصلت على ${student.score} من ${student.total} بتقدير ${grade}`);
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+      }
+    }
+
+    // =========================================================================
+    // 7. HIGH-RESOLUTION ARABIC 2D CANVAS CERTIFICATE RENDERER & EXPORT
+    // =========================================================================
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    async function renderCertificateOnCanvas(studentName, studentScore, totalQuestions, gradeText) {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const canvas = document.getElementById('certificateDrawingCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;   // 1600
+      const H = canvas.height;  // 1130
+
+      ctx.save();
+      ctx.direction = 'rtl';
+
+      // 1. Parchment Background
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#fdf2f8');
+      bgGrad.addColorStop(0.5, '#fffbeb');
+      bgGrad.addColorStop(1, '#fef3c7');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Decorative Borders
+      ctx.strokeStyle = '#9d174d';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(30, 30, W - 60, H - 60);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(64, 64, W - 128, H - 128);
+
+      // Header Info
+      ctx.fillStyle = '#831843';
+      ctx.font = 'bold 26px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('المملكة العربية السعودية', W - 110, 130);
+      ctx.fillText('مادة لغتي الجميلة - الوظيفة النحوية', W - 110, 170);
+      ctx.fillStyle = '#be185d';
+      ctx.fillText('الصف السادس الابتدائي', W - 110, 210);
+
+      const todayStr = new Date().toLocaleDateString('ar-SA');
+      ctx.fillStyle = '#831843';
+      ctx.textAlign = 'left';
+      ctx.fillText(`التاريخ: ${todayStr}`, 110, 145);
+      ctx.fillStyle = '#0f766e';
+      ctx.fillText('وسام الإتقان النحوي', 110, 190);
+
+      // Top Center Star Medal
+      const centerX = W / 2;
+      const topMedalGrad = ctx.createLinearGradient(centerX - 60, 95, centerX + 60, 215);
+      topMedalGrad.addColorStop(0, '#ec4899');
+      topMedalGrad.addColorStop(1, '#9d174d');
+      ctx.fillStyle = topMedalGrad;
+      ctx.beginPath();
+      ctx.arc(centerX, 155, 62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 50px Cairo, sans-serif';
+      ctx.fillText('★', centerX, 173);
+
+      // Title
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#831843';
+      ctx.font = 'bold 76px Amiri, Cairo, serif';
+      ctx.fillText('شَهَادَةُ شُكْرٍ وَتَفَوُّقٍ', centerX, 315);
+
+      // Intro Line
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText('يسر معلم مادة لغتي الجميلة أن يمنح هذه الشهادة للطالب المتميز /', centerX, 415);
+
+      // Student Name Box
+      const boxW = 860;
+      const boxH = 120;
+      const boxX = centerX - boxW / 2;
+      const boxY = 450;
+
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, boxX, boxY, boxW, boxH, 24);
+      ctx.fill();
+
+      ctx.strokeStyle = '#db2777';
+      ctx.lineWidth = 4;
+      roundRect(ctx, boxX, boxY, boxW, boxH, 24);
+      ctx.stroke();
+
+      ctx.fillStyle = '#be185d';
+      ctx.font = '900 56px Cairo, sans-serif';
+      ctx.fillText(studentName, centerX, boxY + 80);
+
+      // Achievement Text
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 34px Cairo, sans-serif';
+      ctx.fillText('وذلك لمشاركته الفاعلة واجتيازه مسابقة درس «الحروف الناسخة (إنَّ وأخواتها)» وإعرابها،', centerX, 645);
+
+      ctx.fillStyle = '#0f766e';
+      ctx.font = '900 36px Cairo, sans-serif';
+      ctx.fillText(`وحصوله على نتيجة (${studentScore} من ${totalQuestions}) بتقدير: ${gradeText}`, centerX, 710);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 28px Cairo, sans-serif';
+      ctx.fillText('سائلين الله عز وجل له دوام التوفيق والسداد والتميز العلمي.', centerX, 770);
+
+      // Footer Divider
+      ctx.strokeStyle = 'rgba(190, 24, 93, 0.3)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(120, 825);
+      ctx.lineTo(W - 120, 825);
+      ctx.stroke();
+
+      // Footer Right
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText('إشراف وتصميم:', W - 120, 900);
+      ctx.fillStyle = '#831843';
+      ctx.font = '900 30px Cairo, sans-serif';
+      ctx.fillText('صُمم باستخدام معلم لغتي الاستاذ : أحمد جابر', W - 120, 950);
+
+      // Footer Center Gold Seal
+      const sealY = 930;
+      const sealGrad = ctx.createRadialGradient(centerX, sealY, 10, centerX, sealY, 75);
+      sealGrad.addColorStop(0, '#fde047');
+      sealGrad.addColorStop(0.7, '#f59e0b');
+      sealGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = sealGrad;
+      ctx.beginPath();
+      ctx.arc(centerX, sealY, 75, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#451a03';
+      ctx.font = '900 24px Cairo, sans-serif';
+      ctx.fillText('★ مشارك ★', centerX, sealY - 5);
+      ctx.fillText('ومتميز', centerX, sealY + 28);
+
+      // Footer Left Signature
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 24px Cairo, sans-serif';
+      ctx.fillText('معلم مادة لغتي', 280, 900);
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 38px Amiri, Cairo, serif';
+      ctx.fillText('الأستاذ / أحمد جابر', 280, 955);
+
+      ctx.restore();
+    }
+
+    async function downloadCertificateImage() {
+      const student = studentsList.find(s => s.id === activeStudentId);
+      if (!student) return;
+      const status = document.getElementById('exportStatus');
+      status.classList.remove('hidden');
+
+      try {
+        const canvas = document.getElementById('certificateDrawingCanvas');
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        link.download = `شهادة_الحروف_الناسخة_${student.name}.png`;
+        link.href = dataUrl;
+        link.click();
+      } catch (e) {
+        console.error(e);
+      } finally {
+        status.classList.add('hidden');
+      }
+    }
+
+    async function downloadCertificatePDF() {
+      const student = studentsList.find(s => s.id === activeStudentId);
+      if (!student) return;
+      const status = document.getElementById('exportStatus');
+      status.classList.remove('hidden');
+
+      try {
+        const canvas = document.getElementById('certificateDrawingCanvas');
+        const imgData = canvas.toDataURL('image/png', 1.0);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'px',
+          format: [canvas.width / 2, canvas.height / 2]
+        });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width / 2, canvas.height / 2);
+        pdf.save(`شهادة_الحروف_الناسخة_${student.name}.pdf`);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        status.classList.add('hidden');
+      }
+    }
+
+    // Initialize Everything on Window Load
+    window.onload = function() {
+      filterExamples('all');
+      initVennGame();
+      renderStudentsRoster();
+      updateRemainingPoolBadge();
+    };
+  </script>
+</body>
+</html>

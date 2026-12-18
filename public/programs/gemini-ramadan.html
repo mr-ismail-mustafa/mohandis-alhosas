@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الدراسات الإسلامية – الدرس السابع: صَوْمُ رَمَضَانَ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI","Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;color:#fff;background:#0b1340}
+body{background:radial-gradient(ellipse at 50% 0,#2b2f8f 0,#14195e 45%,#080c2e 100%)}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe9a8;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,0,0,.28);border-bottom:2px solid #f5c542;flex:0 0 auto;flex-wrap:nowrap}
+#top h1{margin:0;font-size:clamp(14px,2.4vw,22px);color:#ffd86b;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:#f5c542;color:#2a2060;border-radius:12px;padding:6px 10px;font-size:clamp(14px,2vw,18px);cursor:pointer;font-weight:700;font-family:inherit;white-space:nowrap}
+.ib.off{background:#6b6b8f;color:#ddd}
+#stage{flex:1 1 auto;min-height:0;position:relative}
+.slide::-webkit-scrollbar{width:0}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:clamp(6px,1.6vh,18px) clamp(8px,3vw,40px);gap:clamp(6px,1.4vh,14px);text-align:center;overflow-y:auto;justify-content:safe center}
+.slide.on{display:flex;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{margin:0;font-size:clamp(20px,4.2vh,40px);color:#ffd86b;text-shadow:0 2px 8px #0008}
+.card{background:linear-gradient(160deg,#fff7de,#ffe8a8);color:#3a2a08;border-radius:20px;padding:clamp(8px,1.8vh,18px) clamp(12px,2.4vw,26px);box-shadow:0 8px 24px #0006;border:3px solid #f5c542;font-size:clamp(16px,3vh,28px);line-height:1.8;max-width:min(980px,100%)}
+.card.blue{background:linear-gradient(160deg,#e6f2ff,#bcdcff);color:#10305a;border-color:#6fb1ff}
+.card.green{background:linear-gradient(160deg,#e8ffe9,#b9f0bd);color:#0d4a1c;border-color:#5ccf6c}
+.card.pink{background:linear-gradient(160deg,#fff0f5,#ffc9dc);color:#5a1033;border-color:#ff7fa8}
+.big{font-size:clamp(22px,4.4vh,42px)}
+.btn{border:0;border-radius:16px;padding:clamp(8px,1.6vh,14px) clamp(16px,3vw,28px);font-size:clamp(16px,2.8vh,26px);font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(#ffd86b,#f5a623);color:#3a2060;box-shadow:0 5px 0 #b87400,0 8px 14px #0006;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b87400}
+.btn.sec{background:linear-gradient(#9ab7ff,#5f7fe8);box-shadow:0 5px 0 #34469b,0 8px 14px #0006;color:#fff}
+.btn.red{background:linear-gradient(#ff8a8a,#e03a3a);box-shadow:0 5px 0 #8e1b1b;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:clamp(6px,1.4vw,14px);flex-wrap:wrap;justify-content:center;align-items:center}
+.svgbox{width:min(560px,92%);flex:0 1 auto;max-height:30vh}
+.svgbox svg{width:100%;height:100%;max-height:30vh;display:block}
+#nav{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(0,0,0,.35)}
+#dots{display:flex;gap:6px}
+#nav .btn{font-size:16px!important;padding:5px 14px!important;box-shadow:0 3px 0 #b87400;white-space:nowrap}
+#dots i{width:12px;height:12px;border-radius:50%;background:#556;display:block;cursor:pointer}
+#dots i.on{background:#ffd86b;transform:scale(1.3)}
+.word{display:inline-block;border-bottom:3px dashed #d4881a;cursor:pointer;padding:0 3px;border-radius:6px}
+.word:hover{background:#ffe08a}
+.pop{background:#fff;color:#2a2060;border-radius:14px;padding:8px 14px;font-size:clamp(15px,2.7vh,24px);min-height:2.4em;border:3px solid #6fb1ff;max-width:min(900px,100%)}
+.chip{background:#fff;color:#2a2060;border:3px solid #b9a5ff;border-radius:14px;padding:8px 16px;font-size:clamp(16px,3vh,26px);font-weight:700;cursor:pointer;font-family:inherit}
+.chip.sel{background:#ffd86b;border-color:#f5a623;transform:scale(1.07)}
+.chip.used{opacity:.35;pointer-events:none}
+.blank{display:inline-block;min-width:130px;border-bottom:4px solid #3a2a08;margin:0 6px;cursor:pointer;color:#c0392b;font-weight:800;min-height:1.5em;vertical-align:bottom;padding:0 6px}
+.blank.ok{color:#127a2c;border-color:#127a2c}
+.blank.no{background:#ffd0d0}
+.blank.hot{background:#fff3b0}
+.rev{cursor:pointer;background:#fff;color:#2a2060;border-radius:16px;padding:10px 16px;border:3px solid #ff9f43;font-size:clamp(15px,2.8vh,24px);width:min(720px,100%);font-weight:700}
+.rev .ans{display:none;color:#127a2c;margin-top:4px}
+.rev.open .ans{display:block}
+input[type=range]{width:min(560px,90%);accent-color:#f5a623;height:34px}
+#quiz{width:100%}
+.opt{display:block;width:100%;margin:6px 0;border:3px solid #6fb1ff;background:#fff;color:#10305a;border-radius:16px;padding:clamp(8px,1.7vh,16px);font-size:clamp(17px,3.2vh,28px);font-weight:700;cursor:pointer;font-family:inherit}
+.opt.right{background:#46d36a;border-color:#127a2c;color:#05300f}
+.opt.wrong{background:#ff7a7a;border-color:#a01818;color:#fff}
+.opt:disabled{cursor:default}
+#timer{height:14px;background:#0005;border-radius:8px;overflow:hidden;width:min(700px,92%)}
+#timer b{display:block;height:100%;background:linear-gradient(90deg,#46d36a,#ffd86b,#ff5a5a);width:100%;transform-origin:right}
+.pill{background:#ffd86b;color:#2a2060;border-radius:30px;padding:4px 16px;font-weight:800;font-size:clamp(16px,3vh,26px)}
+table{border-collapse:collapse;background:#fff;color:#2a2060;border-radius:14px;overflow:hidden;font-size:clamp(15px,2.8vh,24px)}
+td,th{padding:6px 16px;border-bottom:1px solid #ddd}
+th{background:#f5c542}
+.modal{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:10px}
+.modal.on{display:flex}
+.box{background:#fff7de;color:#3a2a08;border-radius:20px;border:4px solid #f5c542;padding:16px;width:min(560px,100%);max-height:94dvh;overflow:auto}
+.box h3{margin:0 0 8px;color:#a8610a}
+textarea{width:100%;height:30vh;min-height:110px;border-radius:12px;border:2px solid #b9a5ff;padding:8px;font-size:18px;font-family:inherit;direction:rtl}
+select,input[type=number]{font-size:18px;padding:4px 8px;border-radius:8px;border:2px solid #b9a5ff;font-family:inherit}
+#spinner{font-size:clamp(26px,6vh,56px);font-weight:900;color:#ffd86b;min-height:1.4em}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:40}
+#cert{display:none}
+.gate{transition:transform 1s ease}
+@media (min-width:700px){#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt{margin:0!important}}
+#spinner{font-size:clamp(22px,4.4vh,40px)!important}
+@media (max-height:680px){.svgbox,.svgbox svg{max-height:20vh}#s0 .svgbox,#s0 .svgbox svg{max-height:26vh}.card,.pop,.rev{line-height:1.55}.slide{gap:5px}}
+@media (max-height:560px){#opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.opt{margin:0!important}#s4 .svgbox,#s0 .svgbox{display:none}#s1 .svgbox,#s1 .svgbox svg{max-height:14vh}h2{font-size:20px!important}.card{font-size:16px;padding:6px 12px}.btn{font-size:16px;padding:6px 14px;box-shadow:0 3px 0 #b87400}.rev,.pop{font-size:15px;padding:5px 10px}.chip{font-size:16px;padding:5px 12px}.opt{font-size:17px;padding:6px;margin:3px 0}#top{padding:4px 8px}.ib{padding:4px 8px;font-size:14px}#nav{padding:3px}#dots i{width:9px;height:9px}#nav .btn{padding:3px 12px!important}#spinner{font-size:22px}input[type=range]{height:24px}}
+@media print{body *{display:none!important}#cert,#cert *{display:block!important}#cert{position:fixed;inset:0;background:#fff;color:#000;text-align:center;padding:40px}}
+
+/* ===== luxury 3D theme ===== */
+html,body{background:#05071f}
+body{background:radial-gradient(ellipse 80% 55% at 50% 0,#3b2a8c 0,#1a1560 38%,#0a0a33 70%,#04051a 100%)}
+#amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#amb .bk{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffd86bcc,#ffd86b00 70%);animation:fl 9s infinite ease-in-out}
+@keyframes fl{0%,100%{transform:translateY(0) scale(1);opacity:.35}50%{transform:translateY(-30px) scale(1.15);opacity:.8}}
+#amb .moon{position:absolute;top:8%;left:5%;width:clamp(60px,11vw,150px);filter:drop-shadow(0 0 25px #ffd86b);animation:fl 7s infinite ease-in-out}
+#amb .lan{position:absolute;top:0;transform-origin:50% 0;animation:sw 4.5s infinite ease-in-out;width:clamp(34px,5vw,70px);filter:drop-shadow(0 0 14px #ffb347)}
+#amb .lan.b{animation-delay:-2s;animation-duration:5.5s}
+#amb .lan.c{animation-delay:-1s;animation-duration:6s}
+@keyframes sw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+#amb .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(60px,20vh,200px);opacity:.9}
+#amb .rope{position:absolute;top:0;left:0;right:0;height:46px;opacity:.9}
+.star{box-shadow:0 0 8px #ffe9a8}
+#top{background:linear-gradient(180deg,#1b1560ee,#0d0b3acc);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#8a5a00,#ffe48a,#b8860b,#ffe48a,#8a5a00) 1;box-shadow:0 6px 24px #000a;backdrop-filter:blur(8px);position:relative;z-index:3}
+#top h1{background:linear-gradient(180deg,#fff3b0,#f5c542 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px #000a);letter-spacing:.5px}
+.ib{background:linear-gradient(180deg,#ffe48a,#d9a21b 60%,#a8730a);box-shadow:0 3px 0 #6b4700,0 6px 10px #0008,inset 0 1px 0 #fff9;color:#2a1a00;border:1px solid #fff3b088}
+.ib:active{transform:translateY(2px)}
+.ib.off{background:linear-gradient(180deg,#8a8aa8,#5a5a78);box-shadow:0 3px 0 #333;color:#ddd}
+#stage{perspective:1100px;z-index:2}
+h2{background:linear-gradient(180deg,#fffbe0,#ffd86b 50%,#c8921a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 4px #000c) drop-shadow(0 0 14px #f5c54266);position:relative;padding:0 .2em}
+h2:not(.big)::before{content:"✦ ";-webkit-text-fill-color:#ffd86b}
+h2:not(.big)::after{content:" ✦";-webkit-text-fill-color:#ffd86b}
+.card{position:relative;color:#fff;background:linear-gradient(145deg,#2a2285dd,#13104f ,#1d1670dd);border:2px solid transparent;border-radius:22px;background-clip:padding-box;box-shadow:0 0 0 2px #e6b43a,0 0 0 5px #5a3d00,0 18px 34px #000b,0 0 40px #f5c54233,inset 0 2px 0 #ffffff33,inset 0 -14px 28px #0006;text-shadow:0 2px 4px #0008;transform:rotateX(2.5deg);transition:transform .25s}
+.card::before{content:"";position:absolute;inset:0;border-radius:20px;background:linear-gradient(115deg,#fff3 0,#fff0 35%,#fff0 70%,#fff2 100%);pointer-events:none}
+.card.blue{background:linear-gradient(145deg,#1d4f9cdd,#0c2a63,#1b4a96dd);color:#fff;border-color:transparent}
+.card.green{background:linear-gradient(145deg,#12805aee,#09432e,#0f6b4aee);color:#fff;border-color:transparent}
+.card.pink{background:linear-gradient(145deg,#8f2056ee,#4a0e2e,#7a1a4aee);color:#fff;border-color:transparent}
+.card h3{color:#ffd86b!important;text-shadow:0 2px 4px #000}
+.word{border-bottom:3px dotted #ffd86b;color:#ffe48a;font-weight:800}
+.word:hover{background:#ffd86b33}
+.pop{background:linear-gradient(145deg,#ffffff26,#ffffff10);color:#fff6d0;border:2px solid #e6b43a99;box-shadow:0 8px 18px #0008,inset 0 1px 0 #fff4;backdrop-filter:blur(6px);text-shadow:0 1px 3px #000a}
+.rev{background:linear-gradient(145deg,#ffffff2e,#ffffff12);color:#fff;border:2px solid #e6b43a;box-shadow:0 6px 0 #5a3d00,0 12px 20px #000a,inset 0 1px 0 #fff5;text-shadow:0 1px 3px #000a;transition:transform .15s}
+.rev:hover{transform:translateY(-3px)}
+.rev:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3d00}
+.rev .ans{color:#8dffae}
+.btn{background:linear-gradient(180deg,#fff1a8 0,#f5c542 45%,#c8870f 100%);color:#2a1700;border:1px solid #fff3b0aa;box-shadow:0 6px 0 #6b4700,0 12px 18px #000a,inset 0 2px 0 #fffb;position:relative;overflow:hidden;text-shadow:0 1px 0 #fff6}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,#fff0,#fff9,#fff0);transform:skewX(-20deg);animation:sh 3.5s infinite}
+@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #6b4700,0 4px 8px #000a}
+.btn.sec{background:linear-gradient(180deg,#9fb4ff,#4d6be0 55%,#2b3fa8);box-shadow:0 6px 0 #1a2570,0 12px 18px #000a,inset 0 2px 0 #fff7;color:#fff;text-shadow:0 1px 2px #000a}
+.btn.red{background:linear-gradient(180deg,#ff9a9a,#e03a3a 55%,#9a1c1c);box-shadow:0 6px 0 #5a0e0e,0 12px 18px #000a,inset 0 2px 0 #fff7;color:#fff;text-shadow:0 1px 2px #000a}
+#nav .btn{box-shadow:0 3px 0 #6b4700,0 6px 10px #000a!important}
+#nav{background:linear-gradient(0deg,#0b0930ee,#150f4acc);border-top:2px solid #e6b43a88;position:relative;z-index:3}
+#dots i{background:#5a5a8a;box-shadow:0 0 0 1px #fff3}
+#dots i.on{background:#ffd86b;box-shadow:0 0 12px #ffd86b}
+.svgbox{border-radius:20px;padding:5px;background:linear-gradient(145deg,#ffe48a,#8a5a00 50%,#ffe48a);box-shadow:0 16px 30px #000b,0 0 40px #f5c54240;transform:rotateX(3deg)}
+.svgbox svg{border-radius:16px}
+.chip{background:linear-gradient(180deg,#fff7d6,#ffd86b 60%,#d9a21b);color:#2a1700;border:2px solid #fff3b0;box-shadow:0 5px 0 #6b4700,0 9px 14px #000a}
+.chip.sel{background:linear-gradient(180deg,#b6ffcb,#46d36a);transform:translateY(-4px) scale(1.07);box-shadow:0 9px 0 #0d5a22,0 16px 20px #000a}
+.blank{color:#ffd86b;border-bottom:4px solid #ffd86b}.blank.ok{color:#8dffae;border-color:#8dffae}.blank.no{background:#ff5a5a55;color:#fff}.blank.hot{background:#ffd86b33}
+.opt{background:linear-gradient(145deg,#ffffff30,#ffffff12);color:#fff;border:2px solid #e6b43a;box-shadow:0 5px 0 #5a3d00,0 10px 16px #000a,inset 0 1px 0 #fff5;text-shadow:0 1px 3px #000a;transition:transform .12s}
+.opt:hover:not(:disabled){transform:translateY(-3px);background:linear-gradient(145deg,#ffffff45,#ffffff22)}
+.opt.right{background:linear-gradient(180deg,#6dffa0,#1fae4c);border-color:#d6ffe0;color:#04300f;text-shadow:none;box-shadow:0 5px 0 #0d5a22,0 0 24px #46d36a}
+.opt.wrong{background:linear-gradient(180deg,#ff8a8a,#c42b2b);border-color:#ffd0d0;color:#fff;box-shadow:0 5px 0 #6a1010}
+.pill{background:linear-gradient(180deg,#fff1a8,#f5c542 55%,#c8870f);box-shadow:0 4px 0 #6b4700,0 8px 12px #000a,inset 0 1px 0 #fffb;color:#2a1700}
+#timer{border:2px solid #e6b43a;background:#0008;box-shadow:inset 0 3px 6px #000}
+#spinner{text-shadow:0 0 18px #ffd86b,0 3px 4px #000}
+table{background:linear-gradient(145deg,#1d1670,#0d0b3a);color:#fff;border:2px solid #e6b43a;box-shadow:0 12px 24px #000b}
+td,th{border-bottom:1px solid #e6b43a44}th{background:linear-gradient(180deg,#ffe48a,#c8921a);color:#2a1700}
+.box{background:linear-gradient(145deg,#2a2285,#13104f);color:#fff;border:3px solid #e6b43a;box-shadow:0 0 0 5px #5a3d00,0 24px 50px #000}
+.box h3{color:#ffd86b}
+select,input[type=number]{background:#fff7d6;color:#2a1700;border-color:#e6b43a}
+#s0 h2.big{font-size:clamp(28px,6.4vh,62px)}
+.sub{font-size:clamp(14px,2.6vh,24px);color:#ffe48a;letter-spacing:2px;text-shadow:0 0 14px #f5c54299}
+#s0 .svgbox{background:none;box-shadow:none;padding:0;transform:none;max-height:34vh}
+#s0 .svgbox svg{filter:drop-shadow(0 12px 20px #000a)}
+@media (max-height:560px){#amb .lan,#amb .moon{display:none}.card::before{display:none}}
+@media (prefers-reduced-motion:reduce){#amb *,.btn::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="amb"><svg class="rope" viewBox="0 0 1000 46" preserveAspectRatio="none"><path d="M0 0Q125 46 250 8T500 8T750 8T1000 0" fill="none" stroke="#e6b43a" stroke-width="2"/><circle cx="60" cy="22" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2s" repeatCount="indefinite"/></circle><circle cx="125" cy="26" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/></circle><circle cx="190" cy="20" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2.5s" repeatCount="indefinite"/></circle><circle cx="320" cy="14" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="3.2s" repeatCount="indefinite"/></circle><circle cx="400" cy="9" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2.2s" repeatCount="indefinite"/></circle><circle cx="600" cy="9" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2.8s" repeatCount="indefinite"/></circle><circle cx="690" cy="12" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="3s" repeatCount="indefinite"/></circle><circle cx="820" cy="10" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2.1s" repeatCount="indefinite"/></circle><circle cx="900" cy="14" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="2.6s" repeatCount="indefinite"/></circle><circle cx="960" cy="6" r="5" fill="#ffd86b"><animate attributeName="opacity" values=".4;1;.4" dur="3.4s" repeatCount="indefinite"/></circle></svg><svg class="moon" viewBox="0 0 100 100"><defs><radialGradient id="mg2"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#f5c542"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#mg2)"/><circle cx="66" cy="42" r="36" fill="#1a1560"/></svg><div class="lan" style="left:14%"><svg viewBox="0 0 60 150"><rect x="29" y="0" width="2" height="48" fill="#e6b43a"/><path d="M30 40l-6 6h12z" fill="#e6b43a"/><path d="M12 56q18-14 36 0l-4 52H16z" fill="#ff8a3d" stroke="#ffd86b" stroke-width="3"/><rect x="10" y="52" width="40" height="9" rx="4" fill="#ffd86b"/><rect x="14" y="106" width="32" height="9" rx="4" fill="#ffd86b"/><path d="M30 115v18" stroke="#ffd86b" stroke-width="3"/><circle cx="30" cy="136" r="5" fill="#ffd86b"/><ellipse cx="30" cy="82" rx="9" ry="18" fill="#fff3a0"/><path d="M22 62v44M38 62v44" stroke="#ffd86b88" stroke-width="2"/></svg></div><div class="lan b" style="left:30%;width:clamp(26px,4vw,52px)"><svg viewBox="0 0 60 150"><rect x="29" y="0" width="2" height="48" fill="#e6b43a"/><path d="M30 40l-6 6h12z" fill="#e6b43a"/><path d="M12 56q18-14 36 0l-4 52H16z" fill="#46c7a5" stroke="#ffd86b" stroke-width="3"/><rect x="10" y="52" width="40" height="9" rx="4" fill="#ffd86b"/><rect x="14" y="106" width="32" height="9" rx="4" fill="#ffd86b"/><path d="M30 115v18" stroke="#ffd86b" stroke-width="3"/><circle cx="30" cy="136" r="5" fill="#ffd86b"/><ellipse cx="30" cy="82" rx="9" ry="18" fill="#fff3a0"/><path d="M22 62v44M38 62v44" stroke="#ffd86b88" stroke-width="2"/></svg></div><div class="lan c" style="right:8%"><svg viewBox="0 0 60 150"><rect x="29" y="0" width="2" height="48" fill="#e6b43a"/><path d="M30 40l-6 6h12z" fill="#e6b43a"/><path d="M12 56q18-14 36 0l-4 52H16z" fill="#c04aff" stroke="#ffd86b" stroke-width="3"/><rect x="10" y="52" width="40" height="9" rx="4" fill="#ffd86b"/><rect x="14" y="106" width="32" height="9" rx="4" fill="#ffd86b"/><path d="M30 115v18" stroke="#ffd86b" stroke-width="3"/><circle cx="30" cy="136" r="5" fill="#ffd86b"/><ellipse cx="30" cy="82" rx="9" ry="18" fill="#ffe0ff"/><path d="M22 62v44M38 62v44" stroke="#ffd86b88" stroke-width="2"/></svg></div><div class="lan b" style="right:24%;width:clamp(26px,4vw,52px)"><svg viewBox="0 0 60 150"><rect x="29" y="0" width="2" height="48" fill="#e6b43a"/><path d="M30 40l-6 6h12z" fill="#e6b43a"/><path d="M12 56q18-14 36 0l-4 52H16z" fill="#ff5a7a" stroke="#ffd86b" stroke-width="3"/><rect x="10" y="52" width="40" height="9" rx="4" fill="#ffd86b"/><rect x="14" y="106" width="32" height="9" rx="4" fill="#ffd86b"/><path d="M30 115v18" stroke="#ffd86b" stroke-width="3"/><circle cx="30" cy="136" r="5" fill="#ffd86b"/><ellipse cx="30" cy="82" rx="9" ry="18" fill="#fff3a0"/><path d="M22 62v44M38 62v44" stroke="#ffd86b88" stroke-width="2"/></svg></div><i class="bk" style="left:30%;top:84%;width:22px;height:37px;animation-delay:-9s"></i><i class="bk" style="left:60%;top:23%;width:14px;height:44px;animation-delay:-4s"></i><i class="bk" style="left:70%;top:44%;width:26px;height:44px;animation-delay:-8s"></i><i class="bk" style="left:70%;top:75%;width:39px;height:23px;animation-delay:-3s"></i><i class="bk" style="left:81%;top:34%;width:38px;height:14px;animation-delay:-1s"></i><i class="bk" style="left:20%;top:20%;width:33px;height:15px;animation-delay:-4s"></i><i class="bk" style="left:60%;top:64%;width:41px;height:39px;animation-delay:-9s"></i><i class="bk" style="left:56%;top:32%;width:37px;height:20px;animation-delay:-0s"></i><i class="bk" style="left:17%;top:78%;width:27px;height:30px;animation-delay:-6s"></i><i class="bk" style="left:80%;top:53%;width:40px;height:46px;animation-delay:-6s"></i><i class="bk" style="left:73%;top:59%;width:40px;height:28px;animation-delay:-5s"></i><i class="bk" style="left:87%;top:18%;width:31px;height:24px;animation-delay:-5s"></i><i class="bk" style="left:69%;top:28%;width:27px;height:31px;animation-delay:-4s"></i><i class="bk" style="left:15%;top:23%;width:44px;height:44px;animation-delay:-1s"></i><svg class="sky" viewBox="0 0 1000 200" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a58d8"/><stop offset="1" stop-color="#1a1560"/></linearGradient></defs><path d="M0 200V150h60V120q20-35 40 0v30h40v-60q8-18 16 0v-24l6-14 6 14v24q8-18 16 0v60h80V130q30-60 60 0v20h60V110q40-80 80 0v40h40v-90l8-24 8 24v90h50V120q35-70 70 0v30h60v-50q15-30 30 0v50h50V130q25-50 50 0v20h100v50z" fill="url(#sg)" stroke="#ffd86b" stroke-width="2" opacity=".9"/><g fill="#ffd86b"><rect x="75" y="135" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="3s" repeatCount="indefinite"/></rect><rect x="150" y="115" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="4s" repeatCount="indefinite"/></rect><rect x="235" y="140" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="2.5s" repeatCount="indefinite"/></rect><rect x="420" y="130" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="3.5s" repeatCount="indefinite"/></rect><rect x="590" y="135" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="2.8s" repeatCount="indefinite"/></rect><rect x="760" y="120" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="3.1s" repeatCount="indefinite"/></rect><rect x="850" y="138" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="4s" repeatCount="indefinite"/></rect><rect x="925" y="125" width="5" height="9" rx="2"><animate attributeName="opacity" values="1;.4;1" dur="2.6s" repeatCount="indefinite"/></rect></g></svg></div>
+<canvas id="conf"></canvas>
+<div id="app">
+ <div id="top">
+  <h1>🌙 الدراسات الإسلامية · الدرس السابع: صَوْمُ رَمَضَانَ</h1>
+  <button class="ib" id="bVoice" title="الصوت">🔊 القراءة</button>
+  <button class="ib" id="bFx" title="المؤثرات">🎵 المؤثرات</button>
+  <button class="ib" id="bNames" title="أسماء الطلاب">👥 الطلاب</button>
+  <button class="ib" id="bFull" title="ملء الشاشة">⛶</button>
+ </div>
+ <div id="stage">
+
+  <!-- 1 غلاف -->
+  <section class="slide" id="s0">
+   <div class="svgbox" style="max-height:34vh">
+    <svg viewBox="0 0 400 200"><defs><radialGradient id="mg"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="#f5c542"/></radialGradient></defs>
+     <circle cx="200" cy="90" r="62" fill="url(#mg)"/><circle cx="228" cy="78" r="56" fill="#1a1f6e"/>
+     <g fill="#ffe9a8"><path d="M270 40l4 10 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z"/><path d="M130 30l3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1z"/></g>
+     <g class="lan"><rect x="60" y="20" width="2" height="40" fill="#f5c542"/><path d="M45 60h32l-4 40H49z" fill="#ff8a3d" stroke="#f5c542" stroke-width="3"/><rect x="43" y="56" width="36" height="8" rx="3" fill="#f5c542"/><rect x="47" y="98" width="28" height="7" rx="3" fill="#f5c542"/><ellipse cx="61" cy="80" rx="6" ry="10" fill="#fff3a0"/></g>
+     <g><rect x="320" y="20" width="2" height="40" fill="#f5c542"/><path d="M305 60h32l-4 40h-24z" fill="#46c7a5" stroke="#f5c542" stroke-width="3"/><rect x="303" y="56" width="36" height="8" rx="3" fill="#f5c542"/><rect x="307" y="98" width="28" height="7" rx="3" fill="#f5c542"/><ellipse cx="321" cy="80" rx="6" ry="10" fill="#fff3a0"/></g>
+     <path d="M0 200V170q40-30 70 0 20-40 60-40 10-30 30-30 20 0 20 30 40 0 60 30 20-35 55-20 25 10 40 30 30-20 65 0V200z" fill="#0a0f3d"/>
+     <rect x="170" y="125" width="60" height="75" fill="#10186b"/><path d="M165 125q35-55 70 0z" fill="#10186b"/><rect x="238" y="95" width="10" height="105" fill="#10186b"/><path d="M236 95l7-20 7 20z" fill="#f5c542"/>
+    </svg></div>
+   <div class="sub">✦ رَمَضَانُ كَرِيمٌ ✦</div><h2 class="big">الدَّرْسُ السَّابِعُ: صَوْمُ رَمَضَانَ</h2>
+   <div class="card">مرحباً بكم يا أبطال! اليوم نتعلّم معنى الصوم ودليله وفضله، ثم نتنافس في مسابقة بأسمائكم 🏆</div>
+   <div class="row"><button class="btn" onclick="go(1)">ابدأ الدرس ▶</button><button class="btn sec" onclick="openNames()">👥 أسماء الطلاب</button></div>
+  </section>
+
+  <!-- 2 معنى الصوم -->
+  <section class="slide" id="s1">
+   <h2>مَعْنَى الصَّوْمِ</h2>
+   <div class="card pink">تَرْكُ الطَّعَامِ وَالشَّرَابِ وَغَيْرِهِمَا مِنَ المُفْطِرَاتِ مِنْ طُلُوعِ الفَجْرِ إِلَى غُرُوبِ الشَّمْسِ تَقَرُّبًا إِلَى اللهِ تَعَالَى.</div>
+   <div class="svgbox"><svg viewBox="0 0 400 150" id="skyS"><defs><linearGradient id="skg" x1="0" x2="0" y1="0" y2="1"><stop id="sk1" offset="0" stop-color="#1a1f6e"/><stop id="sk2" offset="1" stop-color="#4a54c9"/></linearGradient></defs>
+    <rect width="400" height="150" rx="16" fill="url(#skg)"/><path d="M20 130Q200 -50 380 130" fill="none" stroke="#fff4" stroke-dasharray="6 6" stroke-width="3"/>
+    <circle id="sun" cx="380" cy="130" r="16" fill="#ffd84a"/><rect y="124" width="400" height="26" fill="#1b6b4a"/><text x="380" y="146" fill="#fff" font-size="11" text-anchor="middle">الفجر</text><text x="20" y="146" fill="#fff" font-size="11" text-anchor="middle">المغرب</text></svg></div>
+   <input type="range" id="sl" min="0" max="100" value="0" aria-label="الوقت">
+   <div class="pop" id="slTxt">حَرِّكِ الشَّمْسَ من الفجر إلى المغرب 👆</div>
+   <div class="row"><button class="btn sec" onclick="say('تَرْكُ الطَّعَامِ وَالشَّرَابِ وَغَيْرِهِمَا مِنَ المُفْطِرَاتِ مِنْ طُلُوعِ الفَجْرِ إِلَى غُرُوبِ الشَّمْسِ تَقَرُّبًا إِلَى اللهِ تَعَالَى')">🔊 استمع</button></div>
+  </section>
+
+  <!-- 3 الدليل -->
+  <section class="slide" id="s2">
+   <h2>دَلِيلُ وُجُوبِ الصَّوْمِ</h2>
+   <div class="card green">قَوْلُ اللهِ تَعَالَى: ﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا <span class="word" data-m="كُتِبَ: فُرِضَ، أي أوجب الله علينا الصيام.">كُتِبَ</span> عَلَيْكُمُ الصِّيَامُ كَمَا <span class="word" data-m="كما فرضه الله على الأمم التي قبلنا.">كُتِبَ</span> عَلَى الَّذِينَ مِنْ قَبْلِكُمْ <span class="word" data-m="لعلكم: لكي تكونوا من المتقين الذين يخافون الله ويطيعونه.">لَعَلَّكُمْ تَتَّقُونَ</span> ﴾. ومَعْنَى كُتِبَ: فُرِضَ.</div>
+   <div class="pop" id="wTxt">اضغط على الكلمات الملوّنة لتعرف معناها 👆</div>
+   <div class="rev" onclick="this.classList.toggle('open');fx('pop')">❓ ما حُكْمُ صِيامِ رَمَضَانَ؟<div class="ans">واجب (فرض) على كل مسلم بالغ قادر.</div></div>
+   <div class="row"><button class="btn sec" onclick="say('يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ كَمَا كُتِبَ عَلَى الَّذِينَ مِنْ قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ. وَمَعْنَى كُتِبَ: فُرِضَ')">🔊 استمع</button></div>
+  </section>
+
+  <!-- 4 الفضل -->
+  <section class="slide" id="s3">
+   <h2>فَضْلُ الصَّوْمِ</h2>
+   <div class="card blue">قَالَ رَسُولُ اللهِ ﷺ: «مَنْ صَامَ رَمَضَانَ، <span class="word" data-m="إيمانًا: تصديقًا بأن الله فرض الصيام.">إِيمَانًا</span> وَ<span class="word" data-m="احتسابًا: طلبًا للأجر والثواب من الله وحده.">احْتِسَابًا</span>، <span class="word" data-m="غُفر له: سامحه الله وتجاوز عن ذنوبه الماضية.">غُفِرَ لَهُ</span> مَا تَقَدَّمَ مِنْ ذَنْبِهِ».</div>
+   <div class="pop" id="hTxt">اضغط على الكلمات الملوّنة 👆</div>
+   <div class="row">
+    <div class="rev" style="width:min(340px,92%)" onclick="this.classList.toggle('open');fx('pop')">🤍 الإخلاص<div class="ans">أن يكون صيامي لله وحده.</div></div>
+    <div class="rev" style="width:min(340px,92%)" onclick="this.classList.toggle('open');fx('pop')">🌟 المتابعة<div class="ans">أن أصوم كما صام النبي ﷺ.</div></div>
+   </div>
+   <div class="row"><button class="btn sec" onclick="say('قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ')">🔊 استمع</button></div>
+  </section>
+
+  <!-- 5 إضاءة -->
+  <section class="slide" id="s4">
+   <h2>إِضَاءَةٌ</h2>
+   <div class="svgbox"><svg viewBox="0 0 400 170"><rect width="400" height="170" rx="16" fill="#1a1f6e"/>
+    <text x="100" y="22" fill="#ffd86b" font-size="15" text-anchor="middle">الجَنَّة</text><text x="300" y="22" fill="#ff9a7a" font-size="15" text-anchor="middle">النَّار</text>
+    <rect x="30" y="35" width="140" height="125" rx="10" fill="#46d36a33" stroke="#46d36a" stroke-width="3"/><rect x="230" y="35" width="140" height="125" rx="10" fill="#ff5a3a22" stroke="#ff7a5a" stroke-width="3"/>
+    <g id="gl"><rect class="gate" id="gL1" x="32" y="37" width="68" height="121" fill="#8a5a1c" stroke="#f5c542" stroke-width="3"/><rect class="gate" id="gL2" x="100" y="37" width="68" height="121" fill="#8a5a1c" stroke="#f5c542" stroke-width="3"/></g>
+    <g id="gr"><rect id="gR" x="232" y="37" width="136" height="121" fill="#444" stroke="#999" stroke-width="3"/></g>
+    <text id="gem" x="100" y="110" font-size="46" text-anchor="middle" opacity="0">✨</text></svg></div>
+   <div class="card">فِي شَهْرِ رَمَضَانَ تُفْتَحُ أَبْوَابُ الجَنَّةِ، وَتُغْلَقُ أَبْوَابُ النَّارِ، فَمَا أَسْعَدَنَا بِهَذَا الشَّهْرِ العَظِيمِ.</div>
+   <div class="row"><button class="btn" id="bGate">🌙 دخل رمضان!</button><button class="btn sec" onclick="say('فِي شَهْرِ رَمَضَانَ تُفْتَحُ أَبْوَابُ الجَنَّةِ، وَتُغْلَقُ أَبْوَابُ النَّارِ، فَمَا أَسْعَدَنَا بِهَذَا الشَّهْرِ العَظِيمِ')">🔊 استمع</button></div>
+  </section>
+
+  <!-- 6 نشاط -->
+  <section class="slide" id="s5">
+   <h2>نَشَاطٌ: أُكْمِلُ الفَرَاغَاتِ</h2>
+   <div class="pop" style="border-color:#ff9f43">بالتعاون مع مجموعتي أُكْمِلُ الفَرَاغَاتِ بِمَا يُنَاسِبُهَا مِنَ الكَلِمَاتِ 👇</div>
+   <div class="row" id="chips"></div>
+   <div class="card" style="text-align:right">
+    <div>أ. أَنَا أُصَلِّي <span class="blank" data-a="التَّرَاوِيح"></span> فِي رَمَضَانَ.</div>
+    <div>ب. الصِّيَامُ سَبَبٌ فِي <span class="blank" data-a="تَقْوَى اللهِ"></span>.</div>
+    <div>ج. الصِّيَامُ يُرَبِّي المُسْلِمَ عَلَى <span class="blank" data-a="الطَّاعَةِ وَالصَّبْرِ"></span>.</div>
+   </div>
+   <div class="pop" id="actTxt">اختر كلمة ثم اضغط على الفراغ المناسب</div>
+   <div class="row"><button class="btn" id="bChk">✔ تحقّق</button><button class="btn red" id="bRst">↺ إعادة</button></div>
+  </section>
+
+  <!-- 7 التقويم -->
+  <section class="slide" id="s6">
+   <h2>التَّقْوِيمُ</h2>
+   <div class="rev" onclick="this.classList.toggle('open');fx('pop')">١) ما الشَّهْرُ الَّذِي يَصُومُهُ المُسْلِمُونَ فِي جَمِيعِ أَنْحَاءِ الأَرْضِ؟<div class="ans">شَهْرُ رَمَضَانَ المُبَارَكُ 🌙</div></div>
+   <div class="rev" onclick="this.classList.toggle('open');fx('pop')">٢) مَا مَعْنَى الصَّوْمِ؟<div class="ans">تَرْكُ الطَّعَامِ وَالشَّرَابِ وَغَيْرِهِمَا مِنَ المُفْطِرَاتِ مِنْ طُلُوعِ الفَجْرِ إِلَى غُرُوبِ الشَّمْسِ تَقَرُّبًا إِلَى اللهِ.</div></div>
+   <div class="rev" onclick="this.classList.toggle('open');fx('pop')">٣) اذْكُرْ دَلِيلَ وُجُوبِ الصِّيَامِ.<div class="ans">قوله تعالى: ﴿ يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ … ﴾</div></div>
+   <div class="row"><button class="btn" onclick="go(7)">🏆 هيا إلى المسابقة</button></div>
+  </section>
+
+  <!-- 8 المسابقة -->
+  <section class="slide" id="s7">
+   <div id="qSetup" class="card" style="width:min(640px,100%)">
+    <h3 style="margin:0 0 6px;color:#a8610a">🏆 مسابقة صوم رمضان</h3>
+    <div class="row" style="justify-content:space-between;margin:4px 0">عدد الأسئلة: <select id="qN"></select></div>
+    <div class="row" style="justify-content:space-between;margin:4px 0">وقت السؤال (ثانية): <select id="qT"><option>15</option><option selected>25</option><option>40</option><option>60</option></select></div>
+    <div class="row" style="justify-content:space-between;margin:4px 0">الطلاب: <b id="qCnt">٠</b> <button class="btn sec" style="font-size:16px;padding:6px 12px" onclick="openNames()">👥 إدخال / ملف</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bStart">ابدأ المسابقة ▶</button></div>
+   </div>
+   <div id="quiz" style="display:none">
+    <div class="row"><span class="pill" id="qNum"></span><span class="pill" style="background:#9ab7ff" id="qPts"></span></div>
+    <div id="spinner"></div>
+    <div id="timer"><b id="tb"></b></div>
+    <div class="card" id="qText" style="margin:6px auto"></div>
+    <div id="opts" style="width:min(760px,100%);margin:0 auto"></div>
+    <div class="pop" id="qFb" style="margin:4px auto;display:none"></div>
+    <div class="row"><button class="btn" id="bNext" style="display:none">التالي ▶</button></div>
+   </div>
+   <div id="qEnd" style="display:none;width:100%">
+    <h2>🏅 النتيجة النهائية</h2>
+    <div class="row"><div style="max-height:34vh;overflow:auto"><table id="lb"></table></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bCert">🎓 شهادة المتصدّر</button><button class="btn sec" id="bCsv">⬇ تصدير النتائج</button><button class="btn red" id="bAgain">↺ مسابقة جديدة</button></div>
+   </div>
+  </section>
+ </div>
+ <div id="nav">
+  <button class="btn" id="bPrev" style="padding:6px 16px">▶ السابق</button>
+  <div id="dots"></div>
+  <button class="btn" id="bNextS" style="padding:6px 16px">التالي ◀</button>
+ </div>
+</div>
+
+<div class="modal" id="mNames"><div class="box">
+ <h3>👥 أسماء الطلاب</h3>
+ <div style="font-size:15px;margin-bottom:6px">اكتب كل اسم في سطر، أو اختر ملفاً (txt أو csv).</div>
+ <textarea id="taN" placeholder="أحمد&#10;محمد&#10;عبدالله"></textarea>
+ <div class="row" style="margin-top:8px;justify-content:space-between"><input type="file" id="fN" accept=".txt,.csv,text/plain,text/csv"><span id="nCnt"></span></div>
+ <div class="row" style="margin-top:10px"><button class="btn" id="bSaveN">حفظ ✔</button><button class="btn red" id="bCloseN">إغلاق</button></div>
+</div></div>
+<div id="cert"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var AR='٠١٢٣٤٥٦٧٨٩';function ha(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+/* stars */
+for(var i=0;i<45;i++){var s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';$('stars').appendChild(s)}
+/* audio */
+var voiceOn=true,fxOn=true,AC=null;
+function fx(t){if(!fxOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var seq={ok:[523,659,784,1047],no:[300,220],pop:[660],tick:[880],win:[523,659,784,1047,1319]}[t]||[600];seq.forEach(function(f,i){var o=AC.createOscillator(),g=AC.createGain();o.type=t=='no'?'sawtooth':'triangle';o.frequency.value=f;g.gain.value=.08;var st=AC.currentTime+i*.12;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.08,st);g.gain.exponentialRampToValueAtTime(.001,st+.2);o.start(st);o.stop(st+.22)})}catch(e){}}
+window.fx=fx;
+function say(t){if(!voiceOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.85;var v=speechSynthesis.getVoices().filter(function(v){return /^ar/i.test(v.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+window.say=say;
+$('bVoice').onclick=function(){voiceOn=!voiceOn;this.classList.toggle('off',!voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
+$('bFx').onclick=function(){fxOn=!fxOn;this.classList.toggle('off',!fxOn)};
+$('bFull').onclick=function(){var d=document,e=d.documentElement;try{if(!d.fullscreenElement&&!d.webkitFullscreenElement){(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}else{(d.exitFullscreen||d.webkitExitFullscreen).call(d)}}catch(x){}};
+/* confetti */
+var cv=$('conf'),cx=cv.getContext('2d'),parts=[],raf=0;
+function rs(){cv.width=innerWidth;cv.height=innerHeight}rs();addEventListener('resize',rs);
+function confetti(){for(var i=0;i<110;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*200,vx:Math.random()*4-2,vy:2+Math.random()*4,c:['#ffd86b','#ff7fa8','#6fb1ff','#46d36a','#fff'][i%5],s:5+Math.random()*7,r:Math.random()*6});if(!raf)loop()}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(function(p){return p.y<cv.height+20});parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore()});raf=parts.length?requestAnimationFrame(loop):0}
+/* slides */
+var N=8,cur=0;
+for(var i=0;i<N;i++){var d=document.createElement('i');(function(k){d.onclick=function(){go(k)}})(i);$('dots').appendChild(d)}
+function go(k){if(k<0||k>=N)return;cur=k;for(var i=0;i<N;i++){$('s'+i).classList.toggle('on',i==k);$('dots').children[i].classList.toggle('on',i==k)}if(window.speechSynthesis)speechSynthesis.cancel();$('bPrev').disabled=k==0;$('bNextS').disabled=k==N-1;fx('pop');if(k==7)updCnt()}
+window.go=go;
+$('bPrev').onclick=function(){go(cur-1)};$('bNextS').onclick=function(){go(cur+1)};
+document.addEventListener('keydown',function(e){if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowLeft')go(cur+1);if(e.key=='ArrowRight')go(cur-1)});
+/* s1 sun */
+var sl=$('sl');
+function sun(){var v=+sl.value/100,t=1-v;var x=20+360*v,y=130-4*(130-(-10))*0*0;
+ var xx=380-360*v,yy=130-2*(130-20)*(1-Math.pow(2*v-1,2))*0.5*2;
+ // quadratic bezier approx
+ var bx=(1-v)*(1-v)*380+2*(1-v)*v*200+v*v*20,by=(1-v)*(1-v)*130+2*(1-v)*v*(-50)+v*v*130;
+ $('sun').setAttribute('cx',bx);$('sun').setAttribute('cy',by);
+ var txt;if(v<.04){txt='🌅 طلع الفجر: بدأ الصيام. ممنوع الأكل والشرب من الآن.';$('sk2').setAttribute('stop-color','#e88a4a')}
+ else if(v<.96){txt='☀️ أنا صائم: أترك الطعام والشراب وكل المفطرات، تقرّبًا إلى الله.';$('sk2').setAttribute('stop-color','#6fb1ff')}
+ else{txt='🌇 غربت الشمس: حان وقت الإفطار! تقبّل الله صيامنا 🎉';$('sk2').setAttribute('stop-color','#ff7a5a')}
+ if($('slTxt').textContent!=txt){$('slTxt').textContent=txt;if(v>=.96)confetti()}}
+sl.oninput=sun;sun();$('slTxt').textContent='حَرِّكِ الشَّمْسَ من الفجر إلى المغرب 👆';
+/* words */
+Array.prototype.forEach.call(document.querySelectorAll('.word'),function(w){w.onclick=function(){var t=w.closest('.slide').querySelector('.pop');t.textContent='💡 '+w.getAttribute('data-m');fx('pop');say(w.getAttribute('data-m'))}});
+/* gates */
+var open=false;$('bGate').onclick=function(){open=!open;fx(open?'win':'pop');$('gL1').style.transform=open?'translateX(-66px)':'';$('gL2').style.transform=open?'translateX(66px)':'';$('gem').setAttribute('opacity',open?1:0);$('gR').setAttribute('fill',open?'#222':'#444');this.textContent=open?'↺ إعادة':'🌙 دخل رمضان!';if(open)confetti()};
+/* activity */
+var words=['الطَّاعَةِ وَالصَّبْرِ','التَّرَاوِيح','تَقْوَى اللهِ'],sel=null;
+function mkChips(){$('chips').innerHTML='';words.forEach(function(w){var b=document.createElement('button');b.className='chip';b.textContent=w;b.onclick=function(){if(b.classList.contains('used'))return;Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){c.classList.remove('sel')});b.classList.add('sel');sel=b;fx('pop')};$('chips').appendChild(b)})}
+function norm(s){return s.replace(/[\u064B-\u065F\u0670]/g,'').replace(/\s+/g,' ').trim()}
+var bl=document.querySelectorAll('.blank');
+Array.prototype.forEach.call(bl,function(b){b.onclick=function(){if(b.textContent){var w=b.textContent;Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){if(c.textContent==w)c.classList.remove('used')});b.textContent='';b.className='blank';return}
+ if(!sel)return;b.textContent=sel.textContent;sel.classList.add('used');sel.classList.remove('sel');sel=null;fx('pop')}});
+$('bRst').onclick=function(){Array.prototype.forEach.call(bl,function(b){b.textContent='';b.className='blank'});mkChips();sel=null;$('actTxt').textContent='اختر كلمة ثم اضغط على الفراغ المناسب'};
+$('bChk').onclick=function(){var ok=0,fill=0;Array.prototype.forEach.call(bl,function(b){if(!b.textContent){return}fill++;var g=norm(b.textContent)==norm(b.getAttribute('data-a'));b.className='blank '+(g?'ok':'no');if(g)ok++});
+ if(fill<3){$('actTxt').textContent='أكمل كل الفراغات أولاً 🙂';return}
+ if(ok==3){$('actTxt').textContent='🌟 أحسنت! إجابات صحيحة كلها. الصيام يربي على الطاعة والصبر ويقود إلى التقوى.';fx('win');confetti()}else{$('actTxt').textContent='جرّب مرة أخرى: الخانات الحمراء غير صحيحة. اضغط عليها لتفريغها 💪';fx('no')}};
+$('bRst').onclick();
+/* names */
+var names=[];window.__n=function(){return names};
+function parse(t){return t.split(/[\r\n,;،\t]+/).map(function(x){return x.replace(/^["'\s]+|["'\s]+$/g,'')}).filter(function(x){return x}).filter(function(x,i,a){return a.indexOf(x)==i})}
+function updCnt(){$('qCnt').textContent=ha(names.length)}
+function openNames(){$('taN').value=names.join('\n');$('nCnt').textContent=ha(parse($('taN').value).length)+' اسم';$('mNames').classList.add('on')}
+window.openNames=openNames;
+$('taN').oninput=function(){$('nCnt').textContent=ha(parse(this.value).length)+' اسم'};
+$('bNames').onclick=openNames;
+$('bCloseN').onclick=function(){$('mNames').classList.remove('on')};
+$('bSaveN').onclick=function(){names=parse($('taN').value);$('mNames').classList.remove('on');updCnt();fx('ok')};
+$('fN').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var t=String(r.result).replace(/^\uFEFF/,'');var l=parse(t);$('taN').value=l.join('\n');$('nCnt').textContent=ha(l.length)+' اسم'};r.readAsText(f,'utf-8')};
+/* quiz */
+var Q=[
+['ما الشهر الذي يصومه المسلمون في جميع أنحاء الأرض؟',['رمضان','شعبان','محرم','ذو الحجة'],0,'شهر رمضان المبارك.'],
+['ما معنى الصوم؟',['ترك الطعام والشراب وغيرهما من المفطرات من الفجر إلى الغروب تقربًا لله','الأكل في الليل فقط','النوم طوال النهار','ترك الكلام'],0,'الصوم: ترك الطعام والشراب وغيرهما من المفطرات من طلوع الفجر إلى غروب الشمس.'],
+['متى يبدأ الصيام؟',['عند طلوع الفجر','عند الظهر','عند غروب الشمس','عند منتصف الليل'],0,'يبدأ من طلوع الفجر.'],
+['متى نفطر؟',['عند غروب الشمس','عند طلوع الشمس','عند الظهر','عند الفجر'],0,'نفطر عند غروب الشمس.'],
+['ما معنى كلمة «كُتِبَ» في الآية؟',['فُرِضَ','قُرِئَ','سُمِعَ','رُسِمَ'],0,'كُتِبَ معناها فُرِضَ.'],
+['ما دليل وجوب الصيام؟',['﴿يَا أَيُّهَا الَّذِينَ آمَنُوا كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾','﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾','﴿وَالْعَصْرِ﴾','﴿إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ﴾'],0,'دليل الوجوب: ﴿كُتِبَ عَلَيْكُمُ الصِّيَامُ﴾.'],
+['لماذا فرض الله علينا الصيام كما في الآية؟',['لَعَلَّكُمْ تَتَّقُونَ','لنتعب','لننام كثيرًا','لنترك الدراسة'],0,'﴿لَعَلَّكُمْ تَتَّقُونَ﴾ أي لنكون من المتقين.'],
+['ماذا يحدث لأبواب الجنة في رمضان؟',['تُفتح','تُغلق','تُكسر','لا شيء'],0,'تُفتح أبواب الجنة.'],
+['ماذا يحدث لأبواب النار في رمضان؟',['تُغلق','تُفتح','تختفي','تكبر'],0,'تُغلق أبواب النار.'],
+['ماذا قال النبي ﷺ عن فضل من صام رمضان إيمانًا واحتسابًا؟',['غُفر له ما تقدم من ذنبه','يأخذ مالًا','لا يدرس','لا شيء'],0,'«غُفر له ما تقدم من ذنبه».'],
+['ما معنى «احتسابًا»؟',['طلبًا للأجر من الله','خوفًا من الناس','للتفاخر','بلا نية'],0,'احتسابًا: طلبًا للأجر والثواب من الله.'],
+['يجب في الصيام الإخلاص لله و…',['متابعة سنة النبي ﷺ','الكلام الكثير','ترك الصلاة','السهر الطويل'],0,'الإخلاص لله والمتابعة لسنة النبي ﷺ.'],
+['صلاة التراويح تُصلّى في…',['رمضان','ذي الحجة','شوال','رجب'],0,'نصلي التراويح في رمضان.'],
+['الصيام يربّي المسلم على…',['الطاعة والصبر','الكسل','الغضب','الإسراف'],0,'الصيام يربي على الطاعة والصبر.']
+];
+var sN=$('qN');for(var i=5;i<=Q.length;i++){var o=document.createElement('option');o.value=i;o.textContent=ha(i);if(i==8)o.selected=true;sN.appendChild(o)}
+var st=null,tm=0,tmEnd=0;
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id,on){$(id).style.display=on?'':'none'}
+$('bStart').onclick=function(){
+ var list=names.length?names.slice():['الطالب'];
+ var n=+sN.value;var qs=shuf(Q).slice(0,n).map(function(q){var idx=shuf([0,1,2,3]);return{q:q[0],o:idx.map(function(k){return q[1][k]}),a:idx.indexOf(q[2]),h:q[3]}});
+ var order=[];while(order.length<n){order=order.concat(shuf(list))}
+ st={qs:qs,order:order.slice(0,n),i:0,sc:{},time:+$('qT').value,list:list,done:false,busy:false};
+ list.forEach(function(x){st.sc[x]=0});
+ show('qSetup',false);show('qEnd',false);show('quiz',true);nextQ();fx('pop')};
+function nextQ(){
+ clearInterval(tm);var q=st.qs[st.i],who=st.order[st.i];
+ $('qNum').textContent='السؤال '+ha(st.i+1)+' / '+ha(st.qs.length);
+ $('qPts').textContent='⭐ '+ha(st.sc[who]||0)+' نقطة';
+ $('qText').textContent='';$('opts').innerHTML='';show('qFb',false);show('bNext',false);show('timer',false);
+ st.busy=true;var k=0,pool=st.list,sp=$('spinner');
+ var iv=setInterval(function(){sp.textContent='🎲 '+pool[Math.floor(Math.random()*pool.length)];fx('tick');k++;if(k>=(pool.length>1?10:2)){clearInterval(iv);sp.textContent='🎯 '+who+' عليك الدور!';fx('ok');say(who);setTimeout(function(){showQ(q,who)},900)}},110);
+}
+function showQ(q,who){
+ $('qText').textContent=q.q;$('opts').innerHTML='';st.busy=false;st.ans=false;
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=function(){answer(i,who)};$('opts').appendChild(b)});
+ show('timer',true);var tb=$('tb');tmEnd=Date.now()+st.time*1000;
+ clearInterval(tm);tm=setInterval(function(){var r=(tmEnd-Date.now())/(st.time*1000);tb.style.width=Math.max(0,r*100)+'%';if(r<=0){clearInterval(tm);answer(-1,who)}},100);
+}
+function answer(i,who){
+ if(st.ans||st.busy)return;st.ans=true;clearInterval(tm);var q=st.qs[st.i];
+ var bs=$('opts').children;Array.prototype.forEach.call(bs,function(b,k){b.disabled=true;if(k==q.a)b.classList.add('right');else if(k==i)b.classList.add('wrong')});
+ var fb=$('qFb');show('qFb',true);
+ if(i==q.a){st.sc[who]=(st.sc[who]||0)+10;fb.textContent='🌟 أحسنت يا '+who+'! +١٠ نقاط. '+q.h;fx('win');confetti()}
+ else{fb.textContent=(i<0?'⏰ انتهى الوقت! ':'💪 حاول مرة أخرى في السؤال القادم. ')+'الإجابة الصحيحة: '+q.o[q.a]+'. '+q.h;fx('no')}
+ $('qPts').textContent='⭐ '+ha(st.sc[who])+' نقطة';
+ var last=st.i>=st.qs.length-1;$('bNext').textContent=last?'🏁 النتيجة':'التالي ▶';show('bNext',true);try{$('bNext').scrollIntoView({block:'nearest'})}catch(e){}
+}
+$('bNext').onclick=function(){if(st.i>=st.qs.length-1){finish()}else{st.i++;nextQ()}};
+function ranked(){return Object.keys(st.sc).map(function(n){return[n,st.sc[n]]}).sort(function(a,b){return b[1]-a[1]})}
+function finish(){show('quiz',false);show('qEnd',true);var r=ranked(),h='<tr><th>الترتيب</th><th>الطالب</th><th>النقاط</th></tr>';var med=['🥇','🥈','🥉'];r.forEach(function(x,i){var tr=document.createElement('div');tr.textContent=x[0];h+='<tr><td>'+(med[i]||ha(i+1))+'</td><td>'+tr.innerHTML+'</td><td>'+ha(x[1])+'</td></tr>'});$('lb').innerHTML=h;fx('win');confetti();setTimeout(confetti,700);say('مبروك للفائزين')}
+$('bAgain').onclick=function(){show('qEnd',false);show('qSetup',true);updCnt()};
+$('bCsv').onclick=function(){var r=ranked(),t='\uFEFFالترتيب,الطالب,النقاط\n';r.forEach(function(x,i){t+=(i+1)+',"'+x[0].replace(/"/g,'""')+'",'+x[1]+'\n'});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download='نتائج-مسابقة-رمضان.csv';document.body.appendChild(a);a.click();a.remove()};
+$('bCert').onclick=function(){var w=ranked()[0];var c=$('cert');c.innerHTML='';var d=document.createElement('div');d.style.cssText='border:12px double #c8921a;padding:40px;height:100%;font-family:inherit';var a=document.createElement('div');a.style.cssText='font-size:44px;color:#a8610a;margin-bottom:20px';a.textContent='شهادة تفوّق';var b=document.createElement('div');b.style.cssText='font-size:30px;margin:14px';b.textContent='تُمنح هذه الشهادة للطالب المتميّز';var n=document.createElement('div');n.style.cssText='font-size:54px;color:#1a1f6e;margin:20px;font-weight:800';n.textContent=w[0];var e=document.createElement('div');e.style.cssText='font-size:28px;margin:14px';e.textContent='لتفوّقه في مسابقة الدرس السابع: صَوْمُ رَمَضَانَ، بمجموع '+ha(w[1])+' نقطة. بارك الله فيه 🌙';var g=document.createElement('div');g.style.cssText='font-size:24px;margin-top:40px';g.textContent='معلم الدراسات الإسلامية: أحمد مكي';d.appendChild(a);d.appendChild(b);d.appendChild(n);d.appendChild(e);d.appendChild(g);c.appendChild(d);window.print()};
+
+/* 3D tilt */
+(function(){var st=document.getElementById('stage');if(matchMedia('(pointer:fine)').matches)st.addEventListener('mousemove',function(e){var x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);document.querySelectorAll('.slide.on .card,.slide.on .svgbox').forEach(function(c){c.style.transform='rotateX('+(2.5-y*5)+'deg) rotateY('+(x*6)+'deg)'})});})();
+go(0);
+})();
+</script>
+</body>
+</html>

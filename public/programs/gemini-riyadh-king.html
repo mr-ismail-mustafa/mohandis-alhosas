@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرياض والملك الشجاع - برنامج لغتي التفاعلي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f4f7f5;
+      background-image: radial-gradient(#04785715 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .quran-font {
+      font-family: 'Amiri', serif;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 15px -3px rgba(6, 95, 70, 0.3);
+      transform: translateY(-2px);
+    }
+    .cert-border {
+      border: 12px double #065f46;
+      box-shadow: inset 0 0 0 4px #d97706, 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 50%, #ecfdf5 100%);
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #certificate-printable, #certificate-printable * {
+        visibility: visible;
+      }
+      #certificate-printable {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 2rem;
+        z-index: 9999;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-gradient-to-l from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg border-b-4 border-amber-500">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-inner">
+          🇸🇦
+        </div>
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-amber-300 block">مادة لغتي الجميلة • الصف الثالث الابتدائي</span>
+          <h1 class="text-2xl md:text-3xl font-black tracking-tight">الرِّيَاضُ وَالْمَلِكُ الشُّجَاعُ</h1>
+        </div>
+      </div>
+      <div class="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20 text-center md:text-left">
+        <p class="text-xs text-emerald-200">إعداد وإشراف معلم لغتي</p>
+        <p class="font-extrabold text-amber-300 text-base">أ. أحمد مكي</p>
+      </div>
+    </div>
+
+    <!-- شريط التنقل بين الصفحات -->
+    <nav class="bg-emerald-950/50 border-t border-emerald-700/50">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap justify-center gap-2 md:gap-4" id="nav-tabs">
+        <button onclick="switchPage(1)" id="tab-1" class="tab-active px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all flex items-center gap-2">
+          <span>📖</span> الصفحة ١: نص القراءة
+        </button>
+        <button onclick="switchPage(2)" id="tab-2" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all flex items-center gap-2">
+          <span>🗺️</span> الصفحة ٢: المفردات والخريطة
+        </button>
+        <button onclick="switchPage(3)" id="tab-3" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all flex items-center gap-2">
+          <span>✍️</span> الصفحة ٣: التراكيب اللغوية
+        </button>
+        <button onclick="switchPage(4)" id="tab-4" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 px-5 py-2.5 rounded-xl font-extrabold text-sm md:text-base transition-all flex items-center gap-2 shadow-md">
+          <span>🏆</span> الصفحة ٤: مسابقة الطلاب والشهادات
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== الصفحة 1: نص القراءة ==================== -->
+    <section id="page-1" class="space-y-6 animate-fadeIn">
+      <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6 md:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-emerald-900">النص القرائي: الرِّيَاضُ وَالْمَلِكُ الشُّجَاعُ</h2>
+            <p class="text-slate-500 text-sm mt-1">اقرأ النص بتمعن، واضغط على الكلمات الملونة لمعرفة معناها</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="readTextAloud()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-2 shadow transition">
+              <span>🔊</span> استماع للنص
+            </button>
+            <button onclick="stopReading()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-2 rounded-xl font-bold text-sm transition">
+              ⏹️ إيقاف
+            </button>
+          </div>
+        </div>
+
+        <!-- القسم الأول من النص -->
+        <div class="grid md:grid-cols-3 gap-6 items-start mb-8 bg-emerald-50/50 p-5 rounded-2xl border border-emerald-100">
+          <div class="md:col-span-2 space-y-4 text-xl md:text-2xl leading-loose text-slate-800 font-medium">
+            <p>
+              زَارَتْ نُورَةُ مَعَ أُسْرَتِهَا مَدِينَةَ الرِّيَاضِ، وَفِي الطَّرِيقِ قَالَتِ الْأُمُّ: سَأُحَدِّثُكُمْ عَنْ مُوَحِّدِ مَمْلَكَتِنَا الْحَبِيبَةِ الْمَمْلَكَةِ الْعَرَبِيَّةِ السُّعُودِيَّةِ، وَبَطَلِ الرِّيَاضِ الَّذِي اسْتَرَدَّهَا، وَوَحَّدَ الْبِلَادَ تَحْتَ رَايَةِ التَّوْحِيدِ، إِنَّهُ الْمَلِكُ عَبْدُ الْعَزِيزِ آلُ سُعُودٍ -رَحِمَهُ اللَّهُ- الْمَلِكُ الشُّجَاعُ وَالْقَائِدُ الذَّكِيُّ الَّذِي كَافَحَ حَتَّى اسْتَرَدَّ مُلْكَ آبَائِهِ وَأَجْدَادِهِ، وَكَانَ هَمُّهُ <button onclick="showWordMeaning('رِفْعَةُ الْمَمْلَكَةِ', 'عُلُوُّ شَأْنِهَا وَتَقَدُّمُهَا')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">رِفْعَةُ الْمَمْلَكَةِ</button> وَنَشْرُ <button onclick="showWordMeaning('الرَّخَاءِ', 'سَعَةُ الْعَيْشِ وَالْخَيْرُ الْوَفِيرُ')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">الرَّخَاءِ</button> وَالْأَمْنِ فِي <button onclick="showWordMeaning('رُبُوعِهَا', 'أَنْحَائِهَا وَأَرْجَائِهَا')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">رُبُوعِهَا</button>.
+            </p>
+            <p>
+              لَقَدْ كَانَ فَرَحُ النَّاسِ عَظِيمًا عِنْدَمَا اسْتَرَدَّ الْأَمِيرُ الشَّابُّ الرِّيَاضَ، وَسَمِعُوا أَحَدَ رِجَالِ الْمَلِكِ يَقُولُ: <span class="text-emerald-900 font-extrabold bg-amber-100/80 px-2 py-0.5 rounded-lg">«الْحُكْمُ لِلَّهِ، ثُمَّ لِعَبْدِ الْعَزِيزِ بْنِ عَبْدِ الرَّحْمَنِ»</span>.
+            </p>
+            <p>
+              قَالَ فَوَّازٌ: إِنَّهُ الْمَلِكُ الْعَادِلُ، الَّذِي أَحَبَّ شَعْبَهُ وَأَحَبُّوهُ.
+              قَالَتْ نُورَةُ: أَنَا سَعِيدَةٌ؛ لِأَنَّنِي سَأَزُورُ مَدِينَةَ الْمَلِكِ الشُّجَاعِ، ثُمَّ سَأَلَتْ نُورَةُ أَبَاهَا: لِمَاذَا سُمِّيَتِ الرِّيَاضُ بِهَذَا الِاسْمِ يَا أَبِي؟
+            </p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 text-center space-y-3">
+            <div class="text-5xl py-4 bg-gradient-to-b from-sky-100 to-emerald-50 rounded-xl">🏙️</div>
+            <h3 class="font-bold text-emerald-900">بطل الرياض وموحد المملكة</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">الملك عبد العزيز بن عبد الرحمن آل سعود -رحمه الله- استرد الرياض ووحد المملكة تحت راية التوحيد.</p>
+          </div>
+        </div>
+
+        <!-- القسم الثاني من النص -->
+        <div class="grid md:grid-cols-3 gap-6 items-start bg-amber-50/40 p-5 rounded-2xl border border-amber-200/70">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 text-center space-y-3 order-2 md:order-1">
+            <div class="text-5xl py-4 bg-gradient-to-b from-amber-100 to-orange-50 rounded-xl">🏰</div>
+            <h3 class="font-bold text-amber-900">معالم الرياض التاريخية</h3>
+            <ul class="text-xs text-slate-700 space-y-1 text-right pr-4 list-disc">
+              <li>حصن المصمك</li>
+              <li>آثار الدرعية التاريخية</li>
+              <li>المتحف الوطني</li>
+              <li>جبل أبي غارب (حديقة المناخ)</li>
+            </ul>
+          </div>
+          <div class="md:col-span-2 space-y-4 text-xl md:text-2xl leading-loose text-slate-800 font-medium order-1 md:order-2">
+            <p>
+              قَالَ الْأَبُ: سُمِّيَتِ الرِّيَاضُ بِهَذَا الِاسْمِ؛ لِأَنَّهَا كَانَتْ <button onclick="showWordMeaning('رِيَاضًا', 'بَسَاتِينَ وَحَدَائِقَ خَضْرَاءَ')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">رِيَاضًا</button> خَضْرَاءَ، كَثِيرَةَ الْبَسَاتِينِ وَالْحَدَائِقِ <button onclick="showWordMeaning('الْغَنَّاءِ', 'كَثِيرَةِ الشَّجَرِ وَالطُّيُورِ')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">الْغَنَّاءِ</button>، وَسَطَ الصَّحْرَاءِ <button onclick="showWordMeaning('الْقَاحِلَةِ', 'الْجَافَّةِ الَّتِي لَا مَاءَ فِيهَا وَلَا نَبَاتَ')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">الْقَاحِلَةِ</button>، وَمَا زَالَتِ الرِّيَاضُ رِيَاضًا خَضْرَاءَ بِحَدَائِقِهَا الَّتِي تَنْتَشِرُ فِي كُلِّ مَكَانٍ.
+            </p>
+            <p>
+              وَالرِّيَاضُ عَاصِمَةُ مَمْلَكَتِنَا الْغَالِيَةِ الْمَمْلَكَةِ الْعَرَبِيَّةِ السُّعُودِيَّةِ، وَأَكْبَرُ مُدُنِهَا، فَفِيهَا مَقَرُّ الْحُكْمِ وَالْوِزَارَاتُ وَالسَّفَارَاتُ، وَيُوجَدُ فِيهَا بِنَايَاتٌ <button onclick="showWordMeaning('شَاهِقَةٌ', 'عَالِيَةٌ وَمُرْتَفِعَةٌ جِدًّا')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">شَاهِقَةٌ</button>، أَحْيَاؤُهَا مُتَعَدِّدَةٌ وَشَوَارِعُهَا وَاسِعَةٌ، وَفِيهَا شَبَكَةٌ مِنَ الْجُسُورِ وَالْأَنْفَاقِ، وَفِي الرِّيَاضِ كَثِيرٌ مِنَ الْمَعَالِمِ التَّارِيخِيَّةِ، كَحِصْنِ الْمَصْمَكِ وَآثَارِ الدِّرْعِيَّةِ التَّارِيخِيَّةِ وَالْمُتْحَفِ الْوَطَنِيِّ، وَجَبَلِ أَبِي غَارِبٍ، وَهُوَ الْمَكَانُ الَّذِي <button onclick="showWordMeaning('حَطَّ رِحَالَهُ', 'نَزَلَ وَأَقَامَ فِيهِ')" class="text-emerald-700 underline decoration-amber-500 decoration-2 font-bold hover:bg-amber-100 px-1 rounded">حَطَّ الْمَلِكُ عَبْدُ الْعَزِيزِ رِحَالَهُ</button> فِيهِ لَيْلَةَ اسْتِرْدَادِ الرِّيَاضِ، وَقَدْ أُقِيمَتْ عَلَيْهِ حَدِيقَةُ الْمُنَاخِ.
+            </p>
+          </div>
+        </div>
+
+        <!-- صندوق عرض معاني الكلمات -->
+        <div id="word-meaning-box" class="hidden mt-6 bg-emerald-900 text-white p-4 rounded-2xl flex items-center justify-between shadow-lg">
+          <div>
+            <span class="text-amber-300 text-xs font-bold block">معنى المفردة:</span>
+            <p class="text-lg font-bold"><span id="wm-word" class="text-amber-400"></span> : <span id="wm-desc"></span></p>
+          </div>
+          <button onclick="document.getElementById('word-meaning-box').classList.add('hidden')" class="text-white/70 hover:text-white text-xl font-bold px-2">✕</button>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button onclick="switchPage(2)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-xl font-bold shadow-md transition flex items-center gap-2">
+            <span>الانتقال إلى الصفحة ٢: المفردات والخريطة</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة 2: المفردات وخريطة الكلمة ==================== -->
+    <section id="page-2" class="hidden space-y-6">
+      <!-- القسم الأول: استخرج من النص -->
+      <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6 md:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-black flex items-center justify-center text-lg">٣</span>
+          <h2 class="text-2xl font-extrabold text-emerald-900">أَقْرَأُ النَّصَّ وَأَسْتَخْرِجُ مِنْهُ مَا يَأْتِي:</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="font-bold text-slate-700">• كَلِمَةً ضِدُّهَا (حُزْن):</label>
+            <select id="vocab-1" onchange="checkVocab(this, 'فرح')" class="border-2 border-slate-300 rounded-xl px-4 py-2 font-bold text-emerald-900 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="">اختر الإجابة...</option>
+              <option value="فرح">فَرَحُ</option>
+              <option value="أمن">أَمْنُ</option>
+              <option value="رخاء">رَخَاءُ</option>
+            </select>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="font-bold text-slate-700">• كَلِمَةً مُفْرَدُهَا (شَارِع):</label>
+            <select id="vocab-2" onchange="checkVocab(this, 'شوارعها')" class="border-2 border-slate-300 rounded-xl px-4 py-2 font-bold text-emerald-900 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="">اختر الإجابة...</option>
+              <option value="أحياؤها">أَحْيَاؤُهَا</option>
+              <option value="شوارعها">شَوَارِعُهَا</option>
+              <option value="حدائقها">حَدَائِقُهَا</option>
+            </select>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="font-bold text-slate-700">• كَلِمَةً جَمْعُهَا (حُصُون):</label>
+            <select id="vocab-3" onchange="checkVocab(this, 'حصن')" class="border-2 border-slate-300 rounded-xl px-4 py-2 font-bold text-emerald-900 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="">اختر الإجابة...</option>
+              <option value="جبل">جَبَلِ</option>
+              <option value="متحف">مُتْحَفِ</option>
+              <option value="حصن">حِصْنِ</option>
+            </select>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="font-bold text-slate-700">• كَلِمَةً مُذَكَّرُهَا (كَثِير):</label>
+            <select id="vocab-4" onchange="checkVocab(this, 'كثيرة')" class="border-2 border-slate-300 rounded-xl px-4 py-2 font-bold text-emerald-900 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="">اختر الإجابة...</option>
+              <option value="كثيرة">كَثِيرَةَ</option>
+              <option value="متعددة">مُتَعَدِّدَةٌ</option>
+              <option value="واسعة">وَاسِعَةٌ</option>
+            </select>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 md:col-span-2">
+            <label class="font-bold text-slate-700">• كَلِمَةً مُؤَنَّثُهَا (وَطَنِيَّة):</label>
+            <select id="vocab-5" onchange="checkVocab(this, 'الوطني')" class="border-2 border-slate-300 rounded-xl px-4 py-2 font-bold text-emerald-900 bg-white focus:outline-none focus:border-emerald-600">
+              <option value="">اختر الإجابة...</option>
+              <option value="التاريخي">التَّارِيخِيِّ</option>
+              <option value="الوطني">الْوَطَنِيِّ</option>
+              <option value="العادل">الْعَادِلُ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- القسم الثاني: خريطة المفردة -->
+      <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6 md:p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-black flex items-center justify-center text-lg">٤</span>
+          <h2 class="text-2xl font-extrabold text-emerald-900">أُكْمِلُ خَرِيطَةَ الْمُفْرَدَةِ الْآتِيَةِ:</h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 items-center bg-gradient-to-br from-emerald-50 to-amber-50 p-6 rounded-3xl border border-emerald-200">
+          <!-- العمود الأيمن: ضدها ونوعها -->
+          <div class="space-y-4">
+            <div class="bg-white p-4 rounded-2xl border-2 border-teal-500 shadow-sm">
+              <span class="text-xs font-bold text-teal-700 block mb-1">ضِدُّهَا:</span>
+              <select onchange="checkVocab(this, 'منخفضة')" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-slate-800">
+                <option value="">اختر الضد...</option>
+                <option value="منخفضة">مُنْخَفِضَةٌ</option>
+                <option value="عالية">عَالِيَةٌ</option>
+                <option value="واسعة">وَاسِعَةٌ</option>
+              </select>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border-2 border-teal-500 shadow-sm">
+              <span class="text-xs font-bold text-teal-700 block mb-1">نَوْعُهَا:</span>
+              <select onchange="checkVocab(this, 'اسم')" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-slate-800">
+                <option value="">اختر النوع...</option>
+                <option value="اسم">اسْمٌ</option>
+                <option value="فعل">فِعْلٌ</option>
+                <option value="حرف">حَرْفٌ</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- المنتصف: الكلمة -->
+          <div class="flex justify-center">
+            <div class="bg-purple-100 border-4 border-purple-400 text-purple-950 px-8 py-6 rounded-3xl shadow-lg text-center">
+              <span class="text-xs font-bold text-purple-700 block mb-1">المفردة</span>
+              <span class="text-3xl md:text-4xl font-black">شَاهِقَةٌ</span>
+            </div>
+          </div>
+
+          <!-- العمود الأيسر: معناها والجملة -->
+          <div class="space-y-4">
+            <div class="bg-white p-4 rounded-2xl border-2 border-teal-500 shadow-sm">
+              <span class="text-xs font-bold text-teal-700 block mb-1">مَعْنَاهَا:</span>
+              <select onchange="checkVocab(this, 'مرتفعة')" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-slate-800">
+                <option value="">اختر المعنى...</option>
+                <option value="مرتفعة">مُرْتَفِعَةٌ / عَالِيَةٌ</option>
+                <option value="قصيرة">قَصِيرَةٌ</option>
+                <option value="قديمة">قَدِيمَةٌ</option>
+              </select>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border-2 border-teal-500 shadow-sm">
+              <span class="text-xs font-bold text-teal-700 block mb-1">الْكَلِمَةُ فِي جُمْلَةٍ:</span>
+              <select onchange="checkVocab(this, 'جملة')" class="w-full border border-slate-300 rounded-lg p-2 font-bold text-slate-800">
+                <option value="">اختر الجملة الصحيحة...</option>
+                <option value="جملة">فِي الرِّيَاضِ بِنَايَاتٌ شَاهِقَةٌ.</option>
+                <option value="خطأ">الْحَدِيقَةُ شَاهِقَةٌ بِالْأَزْهَارِ.</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-between">
+          <button onclick="switchPage(1)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5 rounded-xl font-bold transition">
+            ➡️ السابق
+          </button>
+          <button onclick="switchPage(3)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl font-bold shadow-md transition">
+            التالي: التراكيب اللغوية ⬅️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة 3: التراكيب اللغوية ==================== -->
+    <section id="page-3" class="hidden space-y-6">
+      <!-- أولا: استخرج الظواهر الصوتية -->
+      <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6">
+        <span class="inline-block bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-lg mb-2">أَوَّلًا</span>
+        <h2 class="text-xl font-extrabold text-emerald-900 mb-4">أَسْتَخْرِجُ مِنَ النَّصِّ مَا يَأْتِي (اضغط على كل بطاقة لإظهار الإجابات النموذجية):</h2>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div onclick="this.querySelector('.ans').classList.toggle('hidden')" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 p-4 rounded-2xl transition">
+            <h3 class="font-bold text-amber-900 mb-2">١. أَرْبَعَ كَلِمَاتٍ تَبْدَأُ بِـ(ال) الشَّمْسِيَّةِ:</h3>
+            <p class="text-xs text-amber-700">اضغط لإظهار الأمثلة من النص 👇</p>
+            <div class="ans hidden mt-3 pt-3 border-t border-amber-200 flex flex-wrap gap-1.5 font-bold text-emerald-900">
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">الرِّيَاضُ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">الطَّرِيقِ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">السُّعُودِيَّةِ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">الشُّجَاعُ</span>
+            </div>
+          </div>
+
+          <div onclick="this.querySelector('.ans').classList.toggle('hidden')" class="cursor-pointer bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 p-4 rounded-2xl transition">
+            <h3 class="font-bold text-emerald-900 mb-2">٢. أَرْبَعَ كَلِمَاتٍ تَحْوِي مَدًّا بِالْأَلِفِ:</h3>
+            <p class="text-xs text-emerald-700">اضغط لإظهار الأمثلة من النص 👇</p>
+            <div class="ans hidden mt-3 pt-3 border-t border-emerald-200 flex flex-wrap gap-1.5 font-bold text-emerald-900">
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">زَارَتْ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">قَالَتْ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">الشُّجَاعُ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">عَاصِمَةُ</span>
+            </div>
+          </div>
+
+          <div onclick="this.querySelector('.ans').classList.toggle('hidden')" class="cursor-pointer bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 p-4 rounded-2xl transition">
+            <h3 class="font-bold text-sky-900 mb-2">٣. أَرْبَعَ كَلِمَاتٍ تَحْوِي مَدًّا بِالْوَاوِ:</h3>
+            <p class="text-xs text-sky-700">اضغط لإظهار الأمثلة من النص 👇</p>
+            <div class="ans hidden mt-3 pt-3 border-t border-sky-200 flex flex-wrap gap-1.5 font-bold text-emerald-900">
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">نُورَةُ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">سُعُودٍ</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">رُبُوعِهَا</span>
+              <span class="bg-white px-2.5 py-1 rounded-lg shadow-sm">الْجُسُورِ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ثانيا: التاء المربوطة والمفتوحة -->
+      <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6">
+        <span class="inline-block bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-lg mb-2">ثَانِيًا</span>
+        <h2 class="text-xl font-extrabold text-emerald-900 mb-4">أُكْمِلُ حَسَبَ الْمَطْلُوبِ:</h2>
+
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 leading-loose text-lg font-bold">
+            <p class="text-sm text-emerald-700 mb-2">١. أُكْمِلُ الْجُمَلَ الْآتِيَةَ بِكَلِمَاتٍ تَنْتَهِي بِتَاءٍ مَرْبُوطَةٍ (ـة / ة):</p>
+            أَحْيَاءُ الرِّيَاضِ
+            <select onchange="checkVocab(this, 'مُتَعَدِّدَةٌ')" class="border-2 border-emerald-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="مُتَعَدِّدَةٌ">مُتَعَدِّدَةٌ</option>
+              <option value="كثيرة">كَثِيرَاتٌ</option>
+            </select>
+            وَشَوَارِعُهَا
+            <select onchange="checkVocab(this, 'وَاسِعَةٌ')" class="border-2 border-emerald-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="وَاسِعَةٌ">وَاسِعَةٌ</option>
+              <option value="طويلة">طَوِيلَاتٌ</option>
+            </select>
+            وَفِيهَا
+            <select onchange="checkVocab(this, 'شَبَكَةٌ')" class="border-2 border-emerald-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="شَبَكَةٌ">شَبَكَةٌ</option>
+              <option value="طرق">طُرُقَاتٌ</option>
+            </select>
+            مِنَ الْجُسُورِ وَالْأَنْفَاقِ.
+          </div>
+
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 leading-loose text-lg font-bold">
+            <p class="text-sm text-amber-800 mb-2">٢. أُكْمِلُ الْجُمَلَ الْآتِيَةَ بِكَلِمَاتٍ تَنْتَهِي بِتَاءٍ مَفْتُوحَةٍ (ت):</p>
+            فِي الرِّيَاضِ مَقَرُّ الْحُكْمِ، وَ
+            <select onchange="checkVocab(this, 'الْوِزَارَاتُ')" class="border-2 border-amber-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="الْوِزَارَاتُ">الْوِزَارَاتُ</option>
+              <option value="الحديقة">الْحَدِيقَةُ</option>
+            </select>
+            ، وَ
+            <select onchange="checkVocab(this, 'السَّفَارَاتُ')" class="border-2 border-amber-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="السَّفَارَاتُ">السَّفَارَاتُ</option>
+              <option value="المدرسة">الْمَدْرَسَةُ</option>
+            </select>
+            ، وَيُوجَدُ فِيهَا
+            <select onchange="checkVocab(this, 'بِنَايَاتٌ')" class="border-2 border-amber-300 rounded-lg px-2 py-1 mx-1 bg-white">
+              <option value="">---</option>
+              <option value="بِنَايَاتٌ">بِنَايَاتٌ</option>
+              <option value="بناية">بِنَايَةٌ</option>
+            </select>
+            شَاهِقَةٌ.
+          </div>
+        </div>
+      </div>
+
+      <!-- رابعا وخامسا: أستخدم وأحول -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- رابعا: أستخدم (اسم التفضيل) -->
+        <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6">
+          <span class="inline-block bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-lg mb-2">رَابِعًا: أَسْتَخْدِمُ</span>
+          <h3 class="text-lg font-extrabold text-emerald-900 mb-4">أُحَاكِي الْمِثَالَ الْأَوَّلَ (أسلوب التفضيل):</h3>
+          <div class="space-y-3">
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 flex items-center justify-between text-sm font-bold">
+              <span>🌴 هَذِهِ نَخْلَةٌ <span class="text-emerald-700">طَوِيلَةٌ</span></span>
+              <span>⬅️</span>
+              <span class="text-emerald-900">هَذِهِ نَخْلَةٌ <span class="text-amber-700 underline">أَطْوَلُ</span></span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-sm font-bold">
+              <span>🛣️ هَذَا طَرِيقٌ <span class="text-red-600">وَاسِعٌ</span></span>
+              <span>⬅️</span>
+              <div>
+                هَذَا طَرِيقٌ
+                <select onchange="checkVocab(this, 'أَوْسَعُ')" class="border-2 border-slate-300 rounded-lg px-2 py-1 bg-white">
+                  <option value="">اختر...</option>
+                  <option value="أَوْسَعُ">أَوْسَعُ</option>
+                  <option value="أَطْوَلُ">أَطْوَلُ</option>
+                </select>
+              </div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-sm font-bold">
+              <span>🚗 هَذِهِ سَيَّارَةٌ <span class="text-red-600">سَرِيعَةٌ</span></span>
+              <span>⬅️</span>
+              <div>
+                هَذِهِ سَيَّارَةٌ
+                <select onchange="checkVocab(this, 'أَسْرَعُ')" class="border-2 border-slate-300 rounded-lg px-2 py-1 bg-white">
+                  <option value="">اختر...</option>
+                  <option value="أَسْرَعُ">أَسْرَعُ</option>
+                  <option value="أَكْبَرُ">أَكْبَرُ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- خامسا: أحول (المضارع إلى الماضي) -->
+        <div class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6">
+          <span class="inline-block bg-teal-600 text-white text-xs font-bold px-3 py-1 rounded-lg mb-2">خَامِسًا: أُحَوِّلُ</span>
+          <h3 class="text-lg font-extrabold text-emerald-900 mb-4">أُحَوِّلُ الْفِعْلَ مِنَ الْمُضَارِعِ إِلَى الْمَاضِي:</h3>
+          <div class="grid grid-cols-2 gap-3 text-center font-bold text-sm">
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <div class="text-red-700">تَزُورُ (مضارع)</div>
+              <div class="my-1">⬇️</div>
+              <div class="text-emerald-800">زَارَتْ (ماضٍ)</div>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <div class="text-red-700">يَزُورُ (مضارع)</div>
+              <div class="my-1">⬇️</div>
+              <div class="text-emerald-800">زَارَ (ماضٍ)</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="text-red-700 mb-1">تَقَعُ</div>
+              <select onchange="checkVocab(this, 'وَقَعَتْ')" class="w-full border-2 border-slate-300 rounded-lg p-1 bg-white">
+                <option value="">الماضي...</option>
+                <option value="وَقَعَتْ">وَقَعَتْ</option>
+                <option value="وَقَعَ">وَقَعَ</option>
+              </select>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="text-red-700 mb-1">يَقَعُ</div>
+              <select onchange="checkVocab(this, 'وَقَعَ')" class="w-full border-2 border-slate-300 rounded-lg p-1 bg-white">
+                <option value="">الماضي...</option>
+                <option value="وَقَعَ">وَقَعَ</option>
+                <option value="وَقَعَتْ">وَقَعَتْ</option>
+              </select>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="text-red-700 mb-1">تَفْتَحُ</div>
+              <select onchange="checkVocab(this, 'فَتَحَتْ')" class="w-full border-2 border-slate-300 rounded-lg p-1 bg-white">
+                <option value="">الماضي...</option>
+                <option value="فَتَحَتْ">فَتَحَتْ</option>
+                <option value="فَتَحَ">فَتَحَ</option>
+              </select>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="text-red-700 mb-1">يَفْتَحُ</div>
+              <select onchange="checkVocab(this, 'فَتَحَ')" class="w-full border-2 border-slate-300 rounded-lg p-1 bg-white">
+                <option value="">الماضي...</option>
+                <option value="فَتَحَ">فَتَحَ</option>
+                <option value="فَتَحَتْ">فَتَحَتْ</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchPage(2)" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5 rounded-xl font-bold transition">
+          ➡️ السابق
+        </button>
+        <button onclick="switchPage(4)" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 px-6 py-3 rounded-xl font-extrabold shadow-md transition">
+          الانتقال إلى مسابقة الطلاب والشهادات 🏆 ⬅️
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== الصفحة 4: مسابقة الطلاب والشهادات ==================== -->
+    <section id="page-4" class="hidden space-y-6">
+      
+      <!-- المرحلة 1: لوحة إعداد أسماء الطلاب -->
+      <div id="quiz-setup-panel" class="bg-white rounded-3xl shadow-md border border-emerald-100 p-6 md:p-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+          <div>
+            <span class="bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">مسابقة الصف التفاعلية</span>
+            <h2 class="text-2xl font-black text-emerald-900 mt-1">تحدي الأبطال في درس «الرياض والملك الشجاع»</h2>
+            <p class="text-slate-600 text-sm">لكل طالب <strong class="text-emerald-700">سؤالان مختلفان تماماً</strong> عن زملائه (بنك أسئلة ذكي يمنع التكرار)، تليها شهادة تقدير فورية باسمه.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-2xl text-center">
+            <span class="text-xs text-emerald-700 block">الأسماء المتاحة في البنك</span>
+            <span id="remaining-questions-badge" class="text-lg font-black text-emerald-900">40 سؤالاً فريداً</span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- إضافة الطلاب يدويا أو دفعة واحدة -->
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h3 class="font-extrabold text-emerald-900 flex items-center gap-2">
+              <span>✍️</span> ١. إضافة أسماء الطلاب يدوياً
+            </h3>
+            <div class="flex gap-2">
+              <input type="text" id="single-student-input" placeholder="اكتب اسم الطالب الثلاثي..." onkeypress="if(event.key==='Enter') addSingleStudent()" class="flex-grow border-2 border-slate-300 rounded-xl px-4 py-2.5 font-bold focus:outline-none focus:border-emerald-600" />
+              <button onclick="addSingleStudent()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-xl font-bold transition shrink-0">
+                + إضافة
+              </button>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-500 block mb-1">أو الصق قائمة أسماء (كل اسم في سطر):</label>
+              <textarea id="bulk-students-input" rows="3" placeholder="مثال:&#10;محمد أحمد العتيبي&#10;عبد الله سعد القحطاني&#10;فهد خالد الدوسري" class="w-full border-2 border-slate-300 rounded-xl p-3 text-sm font-medium focus:outline-none focus:border-emerald-600"></textarea>
+              <button onclick="addBulkStudents()" class="mt-2 w-full bg-emerald-100 hover:bg-emerald-200 text-emerald-900 py-2 rounded-xl font-bold text-sm transition">
+                إضافة القائمة دفعة واحدة
+              </button>
+            </div>
+          </div>
+
+          <!-- استيراد من ملف -->
+          <div class="bg-amber-50/60 p-5 rounded-2xl border border-amber-200 space-y-4 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-amber-950 flex items-center gap-2 mb-2">
+                <span>📂</span> ٢. استيراد أسماء الطلاب من ملف
+              </h3>
+              <p class="text-xs text-slate-600 mb-4 leading-relaxed">
+                يمكنك رفع ملف نصي (<code class="bg-white px-1 rounded">.txt</code>) أو ملف بيانات (<code class="bg-white px-1 rounded">.csv</code>) يحتوي على أسماء الطلاب ليتم إدراجهم تلقائياً في المسابقة.
+              </p>
+              <label class="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-amber-400 bg-white hover:bg-amber-50 rounded-2xl p-6 transition text-center">
+                <span class="text-3xl mb-2">📄</span>
+                <span class="font-bold text-amber-900 text-sm">اضغط لاختيار ملف الأسماء (.txt أو .csv)</span>
+                <span class="text-xs text-slate-400 mt-1">يدعم اللغة العربية (UTF-8)</span>
+                <input type="file" id="students-file-input" accept=".txt,.csv" onchange="handleFileUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-amber-200/60">
+              <button onclick="loadDemoStudents()" class="text-xs font-bold text-emerald-700 hover:underline">
+                + إدراج أسماء تجريبية سريعة
+              </button>
+              <button onclick="clearAllStudents()" class="text-xs font-bold text-red-600 hover:underline">
+                مسح القائمة
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- قائمة الطلاب المسجلين -->
+        <div class="mt-8">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-lg text-emerald-900">قائمة الطلاب المشاركين (<span id="students-count">0</span>)</h3>
+            <span class="text-xs text-slate-500">اضغط على زر «ابدأ المسابقة» بجانب اسم الطالب</span>
+          </div>
+          <div id="students-list-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="col-span-full text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-slate-400 font-medium">
+              لم يتم إضافة أي طالب بعد. أضف الأسماء أعلاه لبدء المسابقة!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- المرحلة 2: شاشة الأسئلة للطالب -->
+      <div id="quiz-active-panel" class="hidden bg-white rounded-3xl shadow-xl border-2 border-emerald-500 p-6 md:p-8 max-w-3xl mx-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl font-black">
+              🎓
+            </div>
+            <div>
+              <span class="text-xs font-bold text-emerald-600">المتسابق الحالي:</span>
+              <h3 id="active-student-name" class="text-xl font-black text-emerald-950">اسم الطالب</h3>
+            </div>
+          </div>
+          <div class="text-left">
+            <span id="question-progress-badge" class="bg-amber-100 text-amber-900 font-extrabold px-4 py-1.5 rounded-full text-sm">
+              السؤال ١ من ٢
+            </span>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <span id="question-category-tag" class="inline-block bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1 rounded-lg mb-3">الفهم والاستيعاب</span>
+          <h4 id="question-text" class="text-2xl font-extrabold text-slate-800 leading-relaxed">
+            نص السؤال يظهر هنا؟
+          </h4>
+        </div>
+
+        <div id="options-container" class="grid gap-3 mb-6">
+          <!-- الخيارات تضاف برمجياً -->
+        </div>
+
+        <div id="answer-feedback" class="hidden p-4 rounded-2xl mb-6 font-bold text-center text-lg"></div>
+
+        <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+          <button onclick="cancelStudentQuiz()" class="text-slate-500 hover:text-slate-700 font-bold text-sm">
+            ✕ إلغاء والعودة للقائمة
+          </button>
+          <button id="next-question-btn" onclick="handleNextStep()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white px-8 py-3 rounded-xl font-extrabold shadow-lg transition">
+            السؤال التالي ⬅️
+          </button>
+        </div>
+      </div>
+
+      <!-- المرحلة 3: شهادة التقدير الفورية -->
+      <div id="certificate-panel" class="hidden space-y-6">
+        <div class="flex flex-wrap justify-center gap-3 no-print">
+          <button onclick="window.print()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-xl font-extrabold shadow-lg flex items-center gap-2 transition">
+            <span>🖨️</span> طباعة الشهادة / حفظ PDF
+          </button>
+          <button onclick="returnToStudentsList()" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 px-6 py-3 rounded-xl font-extrabold shadow-lg flex items-center gap-2 transition">
+            <span>👥</span> العودة لقائمة الطلاب (المتسابق التالي)
+          </button>
+        </div>
+
+        <!-- قالب الشهادة القابل للطباعة -->
+        <div id="certificate-printable" class="cert-border max-w-4xl mx-auto rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+          <!-- زخارف الزوايا -->
+          <div class="text-emerald-800/10 text-8xl font-black absolute top-4 right-6 select-none">🇸🇦</div>
+          <div class="text-amber-600/10 text-8xl font-black absolute bottom-4 left-6 select-none">🏆</div>
+
+          <div class="relative z-10 space-y-5">
+            <div class="inline-block bg-emerald-900 text-amber-300 px-6 py-1.5 rounded-full text-sm font-bold tracking-wide">
+              المملكة العربية السعودية • وزارة التعليم • مادة لغتي الجميلة
+            </div>
+
+            <h2 class="quran-font text-4xl md:text-5xl font-bold text-emerald-950 pt-2">
+              شَهَادَةُ شُكْرٍ وَتَقْدِيرٍ
+            </h2>
+
+            <div class="w-32 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto"></div>
+
+            <p class="text-lg md:text-xl text-slate-700 font-medium">
+              يسر معلم مادة لغتي الجميلة أن يتقدم بخالص الشكر والتقدير للطالب المبدع:
+            </p>
+
+            <div class="py-2">
+              <span id="cert-student-name" class="quran-font text-3xl md:text-5xl font-bold text-emerald-800 border-b-2 border-dashed border-amber-500 px-8 pb-2 inline-block">
+                اسم الطالب هنا
+              </span>
+            </div>
+
+            <p class="text-base md:text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed font-medium">
+              وذلك لتفوقه ومشاركته الفاعلة في المسابقة التفاعلية لدرس
+              <strong class="text-emerald-900">«الرِّيَاضُ وَالْمَلِكُ الشُّجَاعُ»</strong>،
+              وحصوله على نتيجة (<span id="cert-score" class="font-extrabold text-amber-700">٢ / ٢</span>)، متمنين له دوام التوفيق والنجاح.
+            </p>
+
+            <div class="pt-8 grid grid-cols-2 gap-8 max-w-xl mx-auto items-end">
+              <div class="text-center">
+                <span class="text-xs text-slate-500 block mb-1">التاريخ</span>
+                <span id="cert-date" class="font-bold text-slate-700 text-sm"></span>
+              </div>
+              <div class="text-center">
+                <span class="text-xs text-emerald-700 font-bold block mb-1">تحت إشراف معلم لغتي</span>
+                <span class="quran-font text-2xl font-bold text-emerald-950 block">أ. أحمد مكي</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- التذييل -->
+  <footer class="bg-emerald-950 text-emerald-200/80 text-center py-4 text-xs mt-12 border-t border-emerald-800 no-print">
+    تم التصميم خصيصاً لطلاب الصف الثالث الابتدائي • درس «الرياض والملك الشجاع» • إشراف معلم لغتي: <strong class="text-amber-400">أحمد مكي</strong>
+  </footer>
+
+  <script>
+    // ==================== التنقل بين الصفحات ====================
+    function switchPage(pageNum) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`page-${i}`).classList.add('hidden');
+        const tab = document.getElementById(`tab-${i}`);
+        if (i === 4) {
+          tab.className = 'bg-amber-500 hover:bg-amber-400 text-emerald-950 px-5 py-2.5 rounded-xl font-extrabold text-sm md:text-base transition-all flex items-center gap-2 shadow-md';
+        } else {
+          tab.className = 'bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl font-bold text-sm md:text-base transition-all flex items-center gap-2';
+        }
+      }
+      document.getElementById(`page-${pageNum}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`tab-${pageNum}`);
+      activeTab.className = 'tab-active px-5 py-2.5 rounded-xl font-extrabold text-sm md:text-base transition-all flex items-center gap-2';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== القراءة الصوتية ومعاني الكلمات ====================
+    function showWordMeaning(word, meaning) {
+      const box = document.getElementById('word-meaning-box');
+      document.getElementById('wm-word').textContent = word;
+      document.getElementById('wm-desc').textContent = meaning;
+      box.classList.remove('hidden');
+    }
+
+    function readTextAloud() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const text = "زارت نورة مع أسرتها مدينة الرياض، وفي الطريق قالت الأم: سأحدثكم عن موحد مملكتنا الحبيبة المملكة العربية السعودية، وبطل الرياض الذي استردها، ووحد البلاد تحت راية التوحيد، إنه الملك عبد العزيز آل سعود رحمه الله الملك الشجاع والقائد الذكي. سميت الرياض بهذا الاسم لأنها كانت رياضا خضراء كثيرة البساتين والحدائق الغناء وسط الصحراء القاحلة.";
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ar-SA';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+      } else {
+        alert('متصفحك لا يدعم القراءة الصوتية الآلية.');
+      }
+    }
+
+    function stopReading() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // ==================== التحقق من التدريبات التفاعلية ====================
+    function checkVocab(selectEl, correctVal) {
+      if (!selectEl.value) {
+        selectEl.classList.remove('border-emerald-600', 'bg-emerald-50', 'border-red-500', 'bg-red-50');
+        return;
+      }
+      if (selectEl.value === correctVal) {
+        selectEl.classList.remove('border-red-500', 'bg-red-50');
+        selectEl.classList.add('border-emerald-600', 'bg-emerald-50');
+      } else {
+        selectEl.classList.remove('border-emerald-600', 'bg-emerald-50');
+        selectEl.classList.add('border-red-500', 'bg-red-50');
+      }
+    }
+
+    // ==================== بنك الأسئلة الضخم (40 سؤالاً فريداً لا يتكرر بين الطلاب) ====================
+    const questionBank = [
+      { cat: "الفهم والاستيعاب", q: "مَنِ الَّتِي زَارَتْ مَدِينَةَ الرِّيَاضِ مَعَ أُسْرَتِهَا؟", options: ["نُورَةُ", "سَارَةُ", "هِنْدُ", "مَرْيَمُ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مَنْ مُوَحِّدُ الْمَمْلَكَةِ الْعَرَبِيَّةِ السُّعُودِيَّةِ وَبَطَلُ الرِّيَاضِ؟", options: ["الْمَلِكُ عَبْدُ الْعَزِيزِ آلُ سُعُودٍ", "الْمَلِكُ فَيْصَلُ", "الْمَلِكُ خَالِدٌ", "الْمَلِكُ فَهْدٌ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مَاذَا قَالَ أَحَدُ رِجَالِ الْمَلِكِ عِنْدَمَا اسْتَرَدَّ الرِّيَاضَ؟", options: ["الْحُكْمُ لِلَّهِ ثُمَّ لِعَبْدِ الْعَزِيزِ", "عَاشَتْ مَدِينَةُ الرِّيَاضِ", "أَهْلًا بِكُمْ فِي الرِّيَاضِ", "الرِّيَاضُ عَاصِمَةُ الْبِلَادِ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "لِمَاذَا سُمِّيَتْ مَدِينَةُ الرِّيَاضِ بِهَذَا الِاسْمِ؟", options: ["لِأَنَّهَا كَانَتْ رِيَاضًا خَضْرَاءَ كَثِيرَةَ الْبَسَاتِينِ", "لِكثْرَةِ جِبَالِهَا الْعَالِيَةِ", "لِوُجُودِهَا عَلَى شَاطِئِ الْبَحْرِ", "لِكثْرَةِ أَنْهَارِهَا الْجَارِيَةِ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مَا الْمَكَانُ الَّذِي حَطَّ الْمَلِكُ عَبْدُ الْعَزِيزِ رِحَالَهُ فِيهِ لَيْلَةَ اسْتِرْدَادِ الرِّيَاضِ؟", options: ["جَبَلُ أَبِي غَارِبٍ", "حِصْنُ الْمَصْمَكِ", "آثَارُ الدِّرْعِيَّةِ", "الْمُتْحَفُ الْوَطَنِيُّ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مَا الْحَدِيقَةُ الَّتِي أُقِيمَتْ عَلَى جَبَلِ أَبِي غَارِبٍ؟", options: ["حَدِيقَةُ الْمُنَاخِ", "حَدِيقَةُ الْوَطَنِ", "حَدِيقَةُ الْمَلِكِ", "حَدِيقَةُ السَّلَامِ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مَا عَاصِمَةُ الْمَمْلَكَةِ الْعَرَبِيَّةِ السُّعُودِيَّةِ وَأَكْبَرُ مُدُنِهَا؟", options: ["الرِّيَاضُ", "جَدَّةُ", "مَكَّةُ الْمُكَرَّمَةُ", "الدَّمَّامُ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "مِنَ الْمَعَالِمِ التَّارِيخِيَّةِ فِي الرِّيَاضِ الْمَذْكُورَةِ فِي النَّصِّ:", options: ["حِصْنُ الْمَصْمَكِ", "مَدَائِنُ صَالِحٍ", "جَبَلُ أُحُدٍ", "قَصْرُ إِبْرَاهِيمَ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "بِمَاذَا وَصَفَ فَوَّازٌ الْمَلِكَ عَبْدَ الْعَزِيزِ -رَحِمَهُ اللَّهُ-؟", options: ["الْمَلِكُ الْعَادِلُ", "الْمَلِكُ الشَّاعِرُ", "الْمَلِكُ الْمُسَافِرُ", "الْمَلِكُ التَّاجِرُ"], ans: 0 },
+      { cat: "الفهم والاستيعاب", q: "تَحْتَ أَيِّ رَايَةٍ وَحَّدَ الْمَلِكُ عَبْدُ الْعَزِيزِ الْبِلَادَ؟", options: ["رَايَةِ التَّوْحِيدِ", "رَايَةِ السَّفَرِ", "رَايَةِ التِّجَارَةِ", "رَايَةِ الصَّيْدِ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا مَعْنَى كَلِمَةِ (شَاهِقَةٌ) فِي جُمْلَةِ: «بِنَايَاتٌ شَاهِقَةٌ»؟", options: ["مُرْتَفِعَةٌ وَعَالِيَةٌ", "قَصِيرَةٌ وَصَغِيرَةٌ", "قَدِيمَةٌ وَمَهْدُومَةٌ", "وَاسِعَةٌ وَمُنْخَفِضَةٌ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا ضِدُّ كَلِمَةِ (شَاهِقَةٌ)؟", options: ["مُنْخَفِضَةٌ", "مُرْتَفِعَةٌ", "عَالِيَةٌ", "طَوِيلَةٌ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا مَعْنَى كَلِمَةِ (الْغَنَّاءِ) فِي قَوْلِهِ: «الْحَدَائِقِ الْغَنَّاءِ»؟", options: ["كَثِيرَةِ الشَّجَرِ وَالطُّيُورِ", "الْجَافَّةِ مِنَ الْمَاءِ", "الْخَالِيَةِ مِنَ النَّبَاتِ", "الصَّغِيرَةِ جِدًّا"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا مَعْنَى كَلِمَةِ (الْقَاحِلَةِ) فِي قَوْلِهِ: «الصَّحْرَاءِ الْقَاحِلَةِ»؟", options: ["الْجَافَّةِ الَّتِي لَا نَبَاتَ فِيهَا", "الْخَضْرَاءِ كَثِيرَةِ الْأَمْطَارِ", "الْبَارِدَةِ كَثِيرَةِ الثُّلُوجِ", "الْمَلِيئَةِ بِالْأَنْهَارِ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا الْكَلِمَةُ الَّتِي ضِدُّهَا (حُزْنٌ) فِي النَّصِّ؟", options: ["فَرَحُ", "أَمْنُ", "رَخَاءُ", "رِفْعَةُ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا الْكَلِمَةُ الَّتِي مُفْرَدُهَا (شَارِعٌ)؟", options: ["شَوَارِعُهَا", "أَحْيَاؤُهَا", "حَدَائِقُهَا", "بَسَاتِينُهَا"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا الْكَلِمَةُ الَّتِي جَمْعُهَا (حُصُونٌ)؟", options: ["حِصْنِ", "جَبَلِ", "مُتْحَفِ", "مَقَرُّ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا الْكَلِمَةُ الَّتِي مُذَكَّرُهَا (كَثِيرٌ)؟", options: ["كَثِيرَةَ", "وَاسِعَةٌ", "مُتَعَدِّدَةٌ", "خَضْرَاءَ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا الْكَلِمَةُ الَّتِي مُؤَنَّثُهَا (وَطَنِيَّةٌ)؟", options: ["الْوَطَنِيِّ", "التَّارِيخِيِّ", "الْعَادِلُ", "الذَّكِيُّ"], ans: 0 },
+      { cat: "المفردات والمعاني", q: "مَا نَوْعُ كَلِمَةِ (شَاهِقَةٌ) مِنْ أَقْسَامِ الْكَلَامِ؟", options: ["اسْمٌ", "فِعْلٌ مَاضٍ", "فِعْلٌ مُضَارِعٌ", "حَرْفُ جَرٍّ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَبْدَأُ بِـ(ال) الشَّمْسِيَّةِ؟", options: ["الطَّرِيقِ", "الْمَلِكُ", "الْأَمِيرُ", "الْحُكْمُ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَبْدَأُ بِـ(ال) الْقَمَرِيَّةِ؟", options: ["الْجُسُورِ", "الرِّيَاضُ", "السُّعُودِيَّةِ", "الشُّجَاعُ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَحْوِي مَدًّا بِالْأَلِفِ؟", options: ["عَاصِمَةُ", "نُورَةُ", "سُعُودٍ", "مَدِينَةَ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَحْوِي مَدًّا بِالْوَاوِ؟", options: ["رُبُوعِهَا", "بَسَاتِينِ", "حَدَائِقِ", "مَكَانٍ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَحْوِي مَدًّا بِالْيَاءِ؟", options: ["مَدِينَةَ", "نُورَةُ", "فَوَّازٌ", "جَبَلِ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ تَنْتَهِي بِتَاءٍ مَرْبُوطَةٍ؟", options: ["شَبَكَةٌ", "بِنَايَاتٌ", "زَارَتْ", "السَّفَارَاتُ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ تَنْتَهِي بِتَاءٍ مَفْتُوحَةٍ؟", options: ["الْوِزَارَاتُ", "عَاصِمَةُ", "مُتَعَدِّدَةٌ", "وَاسِعَةٌ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ تَنْتَهِي بِهَاءٍ وَلَيْسَتْ تَاءً مَرْبُوطَةً؟", options: ["أَبَاهَا / رِحَالَهُ", "نُورَةُ", "السُّعُودِيَّةِ", "حَدِيقَةُ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "كَلِمَةُ (الرِّيَاضُ) تَبْدَأُ بِـ:", options: ["ال الشَّمْسِيَّةِ", "ال الْقَمَرِيَّةِ", "تَنْوِينِ ضَمٍّ", "تَاءٍ مَرْبُوطَةٍ"], ans: 0 },
+      { cat: "الظواهر الصوتية", q: "أَيُّ كَلِمَةٍ مِمَّا يَأْتِي تَحْوِي حَرْفًا مُشَدَّدًا (مُضَعَّفًا)؟", options: ["الشَّابُّ", "مَدِينَةَ", "جَبَلِ", "حِصْنِ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُكْمِلُ أُسْلُوبَ التَّفْضِيلِ: هَذَا طَرِيقٌ وَاسِعٌ ⬅️ هَذَا طَرِيقٌ .......:", options: ["أَوْسَعُ", "أَطْوَلُ", "أَصْغَرُ", "أَبْعَدُ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُكْمِلُ أُسْلُوبَ التَّفْضِيلِ: هَذِهِ سَيَّارَةٌ سَرِيعَةٌ ⬅️ هَذِهِ سَيَّارَةٌ .......:", options: ["أَسْرَعُ", "أَكْبَرُ", "أَجْمَلُ", "أَقْرَبُ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُحَوِّلُ الْفِعْلَ الْمُضَارِعَ (تَقَعُ) إِلَى فِعْلٍ مَاضٍ:", options: ["وَقَعَتْ", "وَقَعَ", "يَقَعُ", "قَعْ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُحَوِّلُ الْفِعْلَ الْمُضَارِعَ (يَقَعُ) إِلَى فِعْلٍ مَاضٍ:", options: ["وَقَعَ", "وَقَعَتْ", "تَقَعُ", "وُقُوعٌ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُحَوِّلُ الْفِعْلَ الْمُضَارِعَ (تَفْتَحُ) إِلَى فِعْلٍ مَاضٍ:", options: ["فَتَحَتْ", "فَتَحَ", "يَفْتَحُ", "افْتَحْ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُحَوِّلُ الْفِعْلَ الْمُضَارِعَ (يَفْتَحُ) إِلَى فِعْلٍ مَاضٍ:", options: ["فَتَحَ", "فَتَحَتْ", "تَفْتَحُ", "فَاتِحٌ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُكْمِلُ الْفَرَاغَ: أَحْيَاءُ الرِّيَاضِ ....... وَشَوَارِعُهَا وَاسِعَةٌ.", options: ["مُتَعَدِّدَةٌ", "مُتَعَدِّدَاتٌ", "مُتَعَدِّدٌ", "مُتَعَدِّدُونَ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُكْمِلُ الْفَرَاغَ: فِي الرِّيَاضِ مَقَرُّ الْحُكْمِ وَ....... وَالسَّفَارَاتُ.", options: ["الْوِزَارَاتُ", "الْوِزَارَةُ", "الْوَزِيرُ", "الْوُزَرَاءُ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "أُكْمِلُ الْفَرَاغَ: يُوجَدُ فِي الرِّيَاضِ ....... شَاهِقَةٌ.", options: ["بِنَايَاتٌ", "بِنَايَةٌ", "مَبْنًى", "بُنْيَانٌ"], ans: 0 },
+      { cat: "التراكيب اللغوية", q: "كَلِمَةُ (زَارَتْ) هِيَ فِعْلٌ:", options: ["مَاضٍ", "مُضَارِعٌ", "أَمْرٌ", "اسْمُ إِشَارَةٍ"], ans: 0 }
+    ];
+
+    // ==================== إدارة الطلاب والمسابقة الفريدة ====================
+    let students = []; // { id, name, completed, score }
+    let usedQuestionIndices = new Set(); // ضمان عدم تكرار أي سؤال بين الطلاب
+    let currentQuizState = {
+      studentId: null,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false
+    };
+
+    function updateRemainingBadge() {
+      const rem = questionBank.length - usedQuestionIndices.size;
+      document.getElementById('remaining-questions-badge').textContent = `${rem} سؤالاً فريداً متاحاً`;
+    }
+
+    function addSingleStudent() {
+      const input = document.getElementById('single-student-input');
+      const name = input.value.trim();
+      if (!name) return;
+      students.push({ id: Date.now() + Math.random(), name, completed: false, score: 0 });
+      input.value = '';
+      renderStudentsList();
+    }
+
+    function addBulkStudents() {
+      const textarea = document.getElementById('bulk-students-input');
+      const lines = textarea.value.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+      if (lines.length === 0) return;
+      lines.forEach((name, idx) => {
+        students.push({ id: Date.now() + idx + Math.random(), name, completed: false, score: 0 });
+      });
+      textarea.value = '';
+      renderStudentsList();
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const content = e.target.result;
+        // دعم CSV و TXT
+        const items = content.split(/\r?\n|,|;/).map(s => s.replace(/^["']|["']$/g, '').trim()).filter(s => s.length > 1 && s !== 'الاسم' && s !== 'اسم الطالب');
+        items.forEach((name, idx) => {
+          students.push({ id: Date.now() + idx + Math.random(), name, completed: false, score: 0 });
+        });
+        renderStudentsList();
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function loadDemoStudents() {
+      const demo = ["محمد أحمد العتيبي", "عبد العزيز خالد القحطاني", "فهد سعد الدوسري", "تركي ناصر الشهري"];
+      demo.forEach((name, idx) => {
+        students.push({ id: Date.now() + idx + Math.random(), name, completed: false, score: 0 });
+      });
+      renderStudentsList();
+    }
+
+    function clearAllStudents() {
+      students = [];
+      usedQuestionIndices.clear();
+      updateRemainingBadge();
+      renderStudentsList();
+    }
+
+    function removeStudent(id) {
+      students = students.filter(s => s.id !== id);
+      renderStudentsList();
+    }
+
+    function renderStudentsList() {
+      const container = document.getElementById('students-list-container');
+      document.getElementById('students-count').textContent = students.length;
+
+      if (students.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-slate-400 font-medium">
+            لم يتم إضافة أي طالب بعد. أضف الأسماء أعلاه لبدء المسابقة!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = students.map((st, index) => `
+        <div class="p-4 rounded-2xl border-2 ${st.completed ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200 hover:border-emerald-400'} shadow-sm flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <span class="text-xs font-bold text-slate-400">#${index + 1}</span>
+            <h4 class="font-extrabold text-slate-800 truncate" title="${st.name}">${st.name}</h4>
+            ${st.completed 
+              ? `<span class="text-xs font-bold text-emerald-700">✅ أتم المسابقة (${st.score}/2)</span>` 
+              : `<span class="text-xs text-amber-600 font-medium">⏳ بانتظار دوره</span>`}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${st.completed 
+              ? `<button onclick="openCertificate('${st.name}', ${st.score})" class="bg-amber-500 hover:bg-amber-400 text-emerald-950 px-3 py-1.5 rounded-xl font-bold text-xs shadow">🏅 الشهادة</button>`
+              : `<button onclick="startStudentQuiz(${st.id})" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow">ابدأ 🚀</button>`
+            }
+            <button onclick="removeStudent(${st.id})" class="text-slate-400 hover:text-red-500 p-1 text-sm" title="حذف">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // سحب سؤالين مختلفين تماماً ولم يسبق استخدامهما لأي طالب آخر
+    function getTwoUniqueQuestions() {
+      let availableIndices = [];
+      for (let i = 0; i < questionBank.length; i++) {
+        if (!usedQuestionIndices.has(i)) {
+          availableIndices.push(i);
+        }
+      }
+
+      // في حال استهلاك كافة الأسئلة الـ 40 (أكثر من 20 طالباً)، نعيد تهيئة البنك مع ضمان عدم تكرار السؤالين لنفس الطالب
+      if (availableIndices.length < 2) {
+        usedQuestionIndices.clear();
+        availableIndices = questionBank.map((_, idx) => idx);
+      }
+
+      // خلط عشوائي
+      for (let i = availableIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableIndices[i], availableIndices[j]] = [availableIndices[j], availableIndices[i]];
+      }
+
+      const idx1 = availableIndices[0];
+      const idx2 = availableIndices[1];
+
+      usedQuestionIndices.add(idx1);
+      usedQuestionIndices.add(idx2);
+      updateRemainingBadge();
+
+      // خلط خيارات كل سؤال مع الحفاظ على تتبع الإجابة الصحيحة
+      return [prepareQuestion(questionBank[idx1]), prepareQuestion(questionBank[idx2])];
+    }
+
+    function prepareQuestion(rawQ) {
+      const mapped = rawQ.options.map((text, idx) => ({ text, isCorrect: idx === rawQ.ans }));
+      for (let i = mapped.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [mapped[i], mapped[j]] = [mapped[j], mapped[i]];
+      }
+      return {
+        cat: rawQ.cat,
+        q: rawQ.q,
+        options: mapped
+      };
+    }
+
+    function startStudentQuiz(studentId) {
+      const student = students.find(s => s.id === studentId);
+      if (!student) return;
+
+      const twoQuestions = getTwoUniqueQuestions();
+      currentQuizState = {
+        studentId: student.id,
+        questions: twoQuestions,
+        currentIndex: 0,
+        score: 0,
+        answered: false
+      };
+
+      document.getElementById('quiz-setup-panel').classList.add('hidden');
+      document.getElementById('certificate-panel').classList.add('hidden');
+      document.getElementById('quiz-active-panel').classList.remove('hidden');
+
+      document.getElementById('active-student-name').textContent = student.name;
+      renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+      const qObj = currentQuizState.questions[currentQuizState.currentIndex];
+      currentQuizState.answered = false;
+
+      document.getElementById('question-progress-badge').textContent = 
+        currentQuizState.currentIndex === 0 ? 'السؤال ١ من ٢' : 'السؤال ٢ من ٢';
+      document.getElementById('question-category-tag').textContent = qObj.cat;
+      document.getElementById('question-text').textContent = qObj.q;
+
+      const feedback = document.getElementById('answer-feedback');
+      feedback.classList.add('hidden');
+      const nextBtn = document.getElementById('next-question-btn');
+      nextBtn.classList.add('hidden');
+
+      const optionsContainer = document.getElementById('options-container');
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      optionsContainer.innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="selectOption(${idx})" id="opt-btn-${idx}" class="w-full text-right p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 font-bold text-lg text-slate-800 transition flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-slate-100 text-emerald-900 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span>${opt.text}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectOption(selectedIdx) {
+      if (currentQuizState.answered) return;
+      currentQuizState.answered = true;
+
+      const qObj = currentQuizState.questions[currentQuizState.currentIndex];
+      const isCorrect = qObj.options[selectedIdx].isCorrect;
+
+      if (isCorrect) {
+        currentQuizState.score++;
+      }
+
+      qObj.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-100 font-extrabold text-lg text-emerald-950 flex items-center gap-3 shadow-sm';
+        } else if (idx === selectedIdx && !opt.isCorrect) {
+          btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-red-500 bg-red-50 font-bold text-lg text-red-900 flex items-center gap-3';
+        } else {
+          btn.className = 'w-full text-right p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 opacity-60 font-bold text-lg text-slate-500 flex items-center gap-3';
+        }
+      });
+
+      const feedback = document.getElementById('answer-feedback');
+      feedback.classList.remove('hidden');
+      if (isCorrect) {
+        feedback.className = 'p-4 rounded-2xl mb-6 font-extrabold text-center text-lg bg-emerald-100 text-emerald-900 border border-emerald-300';
+        feedback.textContent = '🎉 أحسنت يا بطل! إجابة صحيحة وموفقة.';
+      } else {
+        feedback.className = 'p-4 rounded-2xl mb-6 font-extrabold text-center text-lg bg-amber-100 text-amber-950 border border-amber-300';
+        feedback.textContent = '💡 محاولة جيدة! لاحظ الإجابة الصحيحة المظللة بالأخضر.';
+      }
+
+      const nextBtn = document.getElementById('next-question-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = currentQuizState.currentIndex === 0 ? 'الانتقال للسؤال الثاني ⬅️' : 'إصدار شهادة التقدير 🏅';
+    }
+
+    function handleNextStep() {
+      if (currentQuizState.currentIndex === 0) {
+        currentQuizState.currentIndex = 1;
+        renderCurrentQuestion();
+      } else {
+        // إنهاء المسابقة للطالب وإصدار الشهادة
+        const student = students.find(s => s.id === currentQuizState.studentId);
+        if (student) {
+          student.completed = true;
+          student.score = currentQuizState.score;
+          renderStudentsList();
+          openCertificate(student.name, student.score);
+        }
+      }
+    }
+
+    function openCertificate(studentName, score) {
+      document.getElementById('quiz-setup-panel').classList.add('hidden');
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('certificate-panel').classList.remove('hidden');
+
+      document.getElementById('cert-student-name').textContent = studentName;
+      const arabicNums = ['٠', '١', '٢'];
+      document.getElementById('cert-score').textContent = `${arabicNums[score] || score} / ٢`;
+      
+      const today = new Date();
+      document.getElementById('cert-date').textContent = today.toLocaleDateString('ar-SA', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function cancelStudentQuiz() {
+      document.getElementById('quiz-active-panel').classList.add('hidden');
+      document.getElementById('quiz-setup-panel').classList.remove('hidden');
+    }
+
+    function returnToStudentsList() {
+      document.getElementById('certificate-panel').classList.add('hidden');
+      document.getElementById('quiz-setup-panel').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
