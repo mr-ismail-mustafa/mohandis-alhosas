@@ -162,7 +162,7 @@ async function handle(store, d, ctx) {
     limiter.reset('login:' + email);
     const s = await makeSession(store, u);
     await store.addLog(u.name, '', 'دخول');
-    return { ok: true, token: s.token, role: u.role, name: u.name, canDownload: canDl(u), expiresAt: s.expiresAt };
+    return { ok: true, token: s.token, role: u.role, name: u.name, canDownload: canDl(u), expiresAt: s.expiresAt, ...pubInfo(u) };
   }
 
   if (a === 'logout') {
@@ -173,7 +173,7 @@ async function handle(store, d, ctx) {
   if (a === 'me') {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
-    return { ok: true, role: u.role, name: u.name, email: u.email, canDownload: canDl(u) };
+    return { ok: true, role: u.role, name: u.name, email: u.email, canDownload: canDl(u), ...pubInfo(u) };
   }
 
   if (a === 'forgot') {
