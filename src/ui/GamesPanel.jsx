@@ -12,7 +12,7 @@ import { looksLikeGame, gameTitle, GAME_ERR, MAKERS, makerLine } from '../lib/ga
 import GameList from './GameList.jsx';
 import GAMES_PROMPT from '../data/games-prompt.txt?raw';
 
-/* الخطوة السابعة في سلسلة الحصة: تصميم الألعاب.
+/* الخطوة الثامنة في سلسلة الحصة: تصميم الألعاب (بعد برنامج الشرح).
    الأمر ملف بيانات مستقل (src/data/games-prompt.txt) يُعرض ويُنسخ كما أرسله المعلم، حرفياً، بلا أي تغيير.
    الخطوات الأربع نصّه كذلك، بالفصحى. والمساران (ChatGPT ثم Claude أو Gemini) في games-step.js. */
 const NUM = ['١', '٢', '٣', '٤'];
@@ -82,7 +82,7 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
         </div>
 
         <div className="hook-title">
-          <span className="hook-num">{tr('٧')}</span>
+          <span className="hook-num">{tr('٨')}</span>
           <div>
             <b>{tr('تصميم الألعاب')}</b>
             <small>{tr('من الخطة وملف الدرس، والأمر كما هو')}</small>
@@ -96,7 +96,8 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
           <span className="on"><Icon name="check" size={14} />{tr('٤ فيديو الانتباه')}</span>
           <span className="on"><Icon name="check" size={14} />{tr('٥ النشاط التابع')}</span>
           <span className="on"><Icon name="check" size={14} />{tr('٦ تصميم العرض')}</span>
-          <span className="now">{tr('٧ تصميم الألعاب')}</span>
+          <span className="on"><Icon name="check" size={14} />{tr('٧ برنامج الشرح')}</span>
+          <span className="now">{tr('٨ تصميم الألعاب')}</span>
         </div>
 
         {!ready ? (
