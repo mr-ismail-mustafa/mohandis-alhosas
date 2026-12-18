@@ -49,7 +49,7 @@ export default function AuthScreen() {
     setBusy(true); setErr('');
     try {
       const r = await auth({ action: 'login', email: email.trim(), password: pw });
-      if (r.ok) return login({ token: r.token, role: r.role, name: r.name, email: email.trim(), expiresAt: r.expiresAt });
+      if (r.ok) return login({ token: r.token, role: r.role, name: r.name, email: email.trim(), expiresAt: r.expiresAt, school: r.school || '', stage: r.stage || '', section: r.section || '' });
       const key = r.error || r.reason;
       if (key === 'pending') setMode('pending');
       /* لا حجب محلي: الخادم هو المرجع (٥ محاولات للبريد و٢٠٠ للعنوان)، ورسالته تقول المدة */
