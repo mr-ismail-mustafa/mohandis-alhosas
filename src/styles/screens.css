@@ -337,8 +337,9 @@ body.modal-open { overflow: hidden; }
 .explain-badges .chip .ic { color: var(--gold-ink); }
 .explain-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .explain-fields .field label { font-size: 12.5px; color: var(--muted); }
-.explain-fields .explain-school, .explain-fields .explain-lesson { grid-column: span 2; }
-@media (max-width: 719px) { .explain-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explain-fields .explain-school, .explain-fields .explain-lesson { grid-column: 1 / -1; } }
+.explain-fields .explain-school, .explain-fields .explain-teacher { grid-column: span 2; }
+.explain-fields .explain-lesson { grid-column: span 4; }
+@media (max-width: 719px) { .explain-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explain-fields .explain-school, .explain-fields .explain-teacher, .explain-fields .explain-lesson { grid-column: 1 / -1; } }
 @media (max-width: 460px) { .explain-fields { grid-template-columns: 1fr; } }
 /* أمثلة برنامج الشرح: صورة حقيقية من داخل البرنامج، وتحتها الاسم والوصف وزر التنزيل */
 .ex-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
