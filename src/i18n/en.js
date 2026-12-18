@@ -478,6 +478,7 @@ const EN = {
   'لوحة التخصيص': 'Customisation panel',
   'تبدأ من حسابك ومعلومات الدرس، وغيّر ما تشاء ثم ولّد البرومبت': 'Starts from your account and the lesson details; change what you like, then generate the prompt',
   'اسم المدرسة من حسابك': 'Your school name from your account',
+  'المعلم': 'Teacher', 'اسم المعلم من حسابك': 'Your name from your account',
   'غير محددة': 'Not set', 'غير محدد': 'Not set',
   'المادة': 'Subject', 'المرحلة': 'Stage', 'الصف': 'Grade', 'الفئة': 'Students', 'بنين': 'Boys', 'بنات': 'Girls',
   'اسم الدرس': 'Lesson name', 'مثال: جمع ثلاثة أعداد': 'Example: adding three numbers',
