@@ -77,9 +77,13 @@ var suiteA = (async () => {
   check('register dup -> email_exists', await A({ action: 'register', name: 'أخرى', email: 'sara@school.sa', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' }), { ok: false, error: 'email_exists' });
   check('register bad email', await A({ action: 'register', name: 'x', email: 'notanemail', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'email' });
   check('register no name -> field name', await A({ action: 'register', email: 'a@b.co', password: 'pass12345', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'name' });
-  check('register short password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '1234567', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
-  check('register letters-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: 'onlyletters', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
-  check('register digits-only password', await A({ action: 'register', name: 'x', email: 'a@b.co', password: '12345678', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'weak_password' });
+  /* أي كلمة مرور غير فارغة تُقبل: لا شروط طول ولا قوة */
+  check('register 4-char password ok', await A({ action: 'register', name: 'x', email: 'short@b.co', password: '1234', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
+  check('register letters-only password ok', await A({ action: 'register', name: 'x', email: 'letters@b.co', password: 'onlyletters', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
+  check('register digits-only password ok', await A({ action: 'register', name: 'x', email: 'digits@b.co', password: '12345678', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
+  check('register symbols password ok', await A({ action: 'register', name: 'x', email: 'sym@b.co', password: '@#$%', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
+  check('register blank password -> field password', await A({ action: 'register', name: 'x', email: 'blank@b.co', password: '   ', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'password' });
+  check('login tolerates spaces around password', await A({ action: 'login', email: 'short@b.co', password: ' 1234 ' }), { ok: false, error: 'pending' });
 
   // بيانات المعلم الجديدة إلزامية وتُتحقق (تصفير حد التسجيل: تجاوزنا ١٠ محاولات على نفس الـ IP)
   limiter.reset('reg:1.1.1.1');
@@ -115,7 +119,7 @@ var suiteA = (async () => {
   // صلاحيات المسؤول
   check('pending without token -> unauthorized', await A({ action: 'pending' }), { ok: false, error: 'unauthorized' });
   const pend = await A({ action: 'pending', token: AT });
-  check('pending lists sara', { ok: pend.ok, count: pend.users.length, email: pend.users[0].email, hasHash: 'passwordHash' in pend.users[0] }, { ok: true, count: 2, email: 'sara@school.sa', hasHash: false });
+  check('pending lists sara', { ok: pend.ok, count: pend.users.length, email: pend.users[0].email, hasHash: 'passwordHash' in pend.users[0] }, { ok: true, count: 6, email: 'sara@school.sa', hasHash: false } /* ٤ حسابات إضافية لكلمات مرور قصيرة/رموز مسجّلة أعلاه */);
   check('pending carries school/stage/section', { school: pend.users[0].school, stage: pend.users[0].stage, section: pend.users[0].section }, { school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' });
   check('approve', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: true });
   check('approve again -> not_found', await A({ action: 'approve', token: AT, email: 'sara@school.sa' }), { ok: false, error: 'not_found' });
@@ -123,7 +127,7 @@ var suiteA = (async () => {
   // دخول بعد القبول
   const t1 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
   check('teacher login after approval', { ok: t1.ok, role: t1.role, name: t1.name }, { ok: true, role: 'teacher', name: 'أ. سارة' });
-  check('me with token', await A({ action: 'me', token: t1.token }), { ok: true, role: 'teacher', name: 'أ. سارة', email: 'sara@school.sa', canDownload: false });
+  check('me with token', await A({ action: 'me', token: t1.token }), { ok: true, role: 'teacher', name: 'أ. سارة', email: 'sara@school.sa', canDownload: false, school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنات' });
   check('me bad token', await A({ action: 'me', token: 'nope' }), { ok: false, error: 'unauthorized' });
 
   // معلم ليس مسؤولاً لا يصل لوحة المسؤول
@@ -146,7 +150,7 @@ var suiteA = (async () => {
 
   // قائمة المعلمين + إيقاف/تفعيل الكل
   const tl = await A({ action: 'teachers', token: AT });
-  check('teachers list shape', { ok: tl.ok, count: tl.users.length, hasHash: tl.users.some(u => 'passwordHash' in u), allRevoked: tl.allRevoked }, { ok: true, count: 3, hasHash: false, allRevoked: false });
+  check('teachers list shape', { ok: tl.ok, count: tl.users.length, hasHash: tl.users.some(u => 'passwordHash' in u), allRevoked: tl.allRevoked }, { ok: true, count: 7, hasHash: false, allRevoked: false });
   const kt = tl.users.find(u => u.email === 'k@s.sa');
   check('teachers carry school/stage/section', { school: kt.school, stage: kt.stage, section: kt.section }, { school: 'مدارس النور الأهلية', stage: 'ثانوية', section: 'بنين' });
   check('revokeAll', await A({ action: 'revokeAll', token: AT }), { ok: true, count: 1 });
@@ -159,10 +163,14 @@ var suiteA = (async () => {
   // تغيير كلمة المرور
   const t3 = await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' });
   check('changePassword wrong old', await A({ action: 'changePassword', token: t3.token, oldPassword: 'nope', newPassword: 'brandnew123' }), { ok: false, error: 'wrong_password' });
-  check('changePassword weak new', await A({ action: 'changePassword', token: t3.token, oldPassword: 'pass12345', newPassword: 'short' }), { ok: false, error: 'weak_password' });
+  check('changePassword blank new -> weak', await A({ action: 'changePassword', token: t3.token, oldPassword: 'pass12345', newPassword: '   ' }), { ok: false, error: 'weak_password' });
   check('changePassword ok', await A({ action: 'changePassword', token: t3.token, oldPassword: 'pass12345', newPassword: 'brandnew123' }), { ok: true });
   check('changePassword kills old session', await A({ action: 'me', token: t3.token }), { ok: false, error: 'unauthorized' });
   check('login with new password', (await A({ action: 'login', email: 'sara@school.sa', password: 'brandnew123' })).ok, true);
+  /* كلمة مرور قصيرة جداً مقبولة، والدخول بها يعمل */
+  const t5 = await A({ action: 'login', email: 'sara@school.sa', password: 'brandnew123' });
+  check('changePassword accepts 2-char password', await A({ action: 'changePassword', token: t5.token, oldPassword: 'brandnew123', newPassword: 'ab' }), { ok: true });
+  check('login with 2-char password', (await A({ action: 'login', email: 'sara@school.sa', password: 'ab' })).ok, true);
 
   // إعادة تعيين كلمة مرور معلم من المسؤول
   check('resetPassword', await A({ action: 'resetPassword', token: AT, email: 'sara@school.sa', newPassword: 'reset12345' }), { ok: true });

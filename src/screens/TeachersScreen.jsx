@@ -59,7 +59,7 @@ export default function TeachersScreen() {
     else if (r) toast(tr('تعذر الحذف'), true);
   };
   const reset = async () => {
-    if (newPw.length < 8) return toast(tr('كلمة المرور الجديدة ٨ خانات فأكثر'), true);
+    if (!newPw) return toast(tr('اكتب كلمة المرور الجديدة'), true);
     const r = await call({ action: 'resetPassword', email: pwFor, newPassword: newPw });
     if (r?.ok) { toast(tr('تم تغيير كلمة المرور وأُنهيت جلساته')); setPwFor(null); setNewPw(''); loadTeachers(); }
     else if (r) toast(r.error === 'weak_password' ? tr('كلمة المرور ضعيفة') : tr('تعذر التغيير'), true);
@@ -109,7 +109,7 @@ export default function TeachersScreen() {
             </div>
             {pwFor === u.email && (
               <div className="row" style={{ margin: '4px 0 10px' }}>
-                <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة (٨+)')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
+                <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
                 <Button variant="primary" onClick={reset}>{tr('حفظ')}</Button>
               </div>
             )}
@@ -197,7 +197,7 @@ export default function TeachersScreen() {
                               </div>
                               {pwFor === u.email && (
                                 <div className="row" style={{ margin: '4px 0 10px' }}>
-                                  <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة (٨+)')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
+                                  <div className="grow"><PasswordInput dir="ltr" placeholder={tr('كلمة مرور جديدة')} value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="off" /></div>
                                   <Button variant="primary" onClick={reset}>{tr('حفظ')}</Button>
                                 </div>
                               )}

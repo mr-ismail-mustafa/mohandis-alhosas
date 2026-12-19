@@ -151,7 +151,7 @@ test('validateRegister: every missing field gets its own required message', () =
   assert.equal(validateRegister({ ...okReg, stage: '' }).stage, REQUIRED);
   assert.equal(validateRegister({ ...okReg, section: '' }).section, REQUIRED);
   assert.equal(validateRegister({ ...okReg, pw: '' }).pw, REQUIRED);
-  assert.equal(validateRegister({ ...okReg, pw: 'short' }).pw, 'كلمة المرور ٨ خانات فأكثر');
+  assert.equal(validateRegister({ ...okReg, pw: 'short' }).pw, undefined); // أي كلمة غير فارغة تُقبل
   assert.equal(validateRegister({ ...okReg, pw2: '' }).pw2, REQUIRED);
   assert.equal(validateRegister({ ...okReg, pw2: 'different1' }).pw2, 'كلمتا المرور غير متطابقتين');
 });
