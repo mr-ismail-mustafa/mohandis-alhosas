@@ -141,8 +141,9 @@ test('the voice description follows the lesson language, not English', () => {
   assert.equal(voiceFollowsLesson(GOOD, 'ar'), true);
   assert.equal(voiceFollowsLesson('SPOKEN LINE (VOICE): "كيف؟" — confident teacher voice — starts at 3.5s', 'ar'), false);
   assert.equal(voiceFollowsLesson('SPOKEN LINE (VOICE): "Which one?" — confident teacher voice', 'en'), true);
-  assert.ok(VIDEO_SPEC_AR.includes('وصف الأداء الصوتي بجملة واحدة بلغة الدرس'));
+  assert.ok(VIDEO_SPEC_AR.includes('صف الأداء الصوتي بجملة واحدة بلغة الدرس'));
   assert.ok(!VIDEO_SPEC_AR.includes('one English phrase'));
+  assert.doesNotMatch(VIDEO_SPEC_AR.split('===FLOW===')[1].split('===END===')[0], /\(the ANCHOR QUESTION verbatim\)[^\n]*—\s*\(/, 'template guidance must be replaceable, not copied');
 });
 
 test('flowMeta counts what the teacher sees', () => {

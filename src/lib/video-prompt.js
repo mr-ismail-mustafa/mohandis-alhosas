@@ -123,8 +123,8 @@ SCENE 4 (6.3–8.0s) — FINAL IMPACT + SUSPENSE:
 Visual: (وصف كامل)
 Camera: (حركة محددة)
 Audio (SFX only): (مؤثر ومزامنته)
-SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — وصف الأداء الصوتي بجملة واحدة بلغة الدرس — starts at (x.xs), ends at (y.ys)
-ON-SCREEN TEXT: (the exact wording verbatim) — position: (where on screen) — from (x.xs) to (y.ys)  [اكتب NONE وحدها إن لم يكن هناك نص على الشاشة]
+SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — <صف الأداء الصوتي بجملة واحدة بلغة الدرس> — starts at (x.xs), ends at (y.ys)
+ON-SCREEN TEXT: <النص الحرفي> — position: <مكانه على الشاشة> — from (x.xs) to (y.ys)  [اكتب NONE وحدها إن لم يكن هناك نص على الشاشة]
 AUDIO RULE: sound effects only, synchronized to motion; no background music, no melody
 HARD CONSTRAINTS: exactly 8.0 seconds; no real people, faces or hands; no music; no text beyond the ON-SCREEN TEXT; no answer revealed; 16:9
 ${FLOW_CLOSE}
@@ -137,7 +137,7 @@ ${FLOW_CLOSE}
 ٥) ANCHOR QUESTION يُنطق مرة واحدة فقط، ولا يُكشف جوابه في الفيديو.
 ٦) كل الأرقام والأمثلة من الخطة وملف الدرس حرفياً. لو كان الدرس عربياً فالأرقام عربية هندية (٠١٢٣٤٥٦٧٨٩)، ولو إنجليزياً فلاتينية (0123456789).
 ٧) جسم الأمر داخل ${FLOW_OPEN} بالإنجليزية، وأي نص يُنطق أو يظهر على الشاشة بلغة الدرس. ووصف الأداء الصوتي في سطر SPOKEN LINE (VOICE) يُكتب كذلك بلغة الدرس، مثل «صوت معلّم واثق واضح، يبطئ عند السؤال»، لا بالإنجليزية. التوقيت فقط إنجليزي (starts at / ends at).
-٨) ممنوع داخل الأمر: أقواس مربعة أو معقوفة، أو نقطة حذف «…»، أو كلمة «اختر»، أو TBD، أو أي خانة فارغة. كل بند مكتوب بقيمة نهائية.
+٨) ممنوع داخل الأمر النهائي: الأقواس الزاوية أو المربعة أو المعقوفة أو أي نص تعليمي من القالب، أو نقطة حذف «…»، أو كلمة «اختر»، أو TBD، أو أي خانة فارغة. كل بند مكتوب بقيمة نهائية.
 ٩) لا تكتب تحليلاً ولا شرحاً ولا أسئلة للمستخدم خارج البنود المطلوبة.
 ١٠) قبل الإخراج راجع الأمر بنفسك: هل فيه مشاهد أربعة بمدد؟ كاميرا لكل مشهد؟ صوت لكل مشهد؟ نص السؤال حرفياً؟ قيود الموسيقى والأشخاص والمدة؟ إن نقص بند فأكمله قبل الإخراج.`;
 
