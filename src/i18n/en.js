@@ -401,6 +401,8 @@ const EN = {
   'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً': 'Too many attempts. Wait a moment and try again.',
   'تحقق من الاسم والبريد وكلمة المرور': 'Check the name, email and password',
   'اكتب كلمة المرور (لا يمكن تركها فارغة)': 'Enter a password (it cannot be left empty)',
+  'لا يوجد حساب بهذا البريد. تأكد من كتابته كما سجّلت به، أو اضغط «معلم جديد؟ سجّل حساباً»': 'No account with this email. Check that it is written as you registered, or tap "New teacher? Create an account".',
+  'البريد صحيح، لكن كلمة المرور غير مطابقة. تأكد من لغة الكيبورد (إنجليزي) ومن عدم وجود مسافة في آخرها، أو اضغط «نسيت كلمة المرور؟»': 'The email is correct, but the password does not match. Check the keyboard language (English) and that there is no space at the end, or tap "Forgot password?".',
   'هذا البريد مسجل مسبقاً، سجّل دخولك': 'This email is already registered. Please log in.',
   'تحتاج اتصالاً بالإنترنت': 'You need an internet connection',
   // deck: the presentation-design step (sixth)

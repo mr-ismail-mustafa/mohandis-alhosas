@@ -100,8 +100,8 @@ var suiteA = (async () => {
 
   // دخول قبل القبول
   check('login pending', await A({ action: 'login', email: 'sara@school.sa', password: 'pass12345' }), { ok: false, error: 'pending' });
-  check('login wrong password', await A({ action: 'login', email: 'sara@school.sa', password: 'wrong-pass' }), { ok: false, error: 'invalid_credentials' });
-  check('login unknown email', await A({ action: 'login', email: 'no@no.no', password: 'pass12345' }), { ok: false, error: 'invalid_credentials' });
+  check('login wrong password -> bad_password', await A({ action: 'login', email: 'sara@school.sa', password: 'wrong-pass' }), { ok: false, error: 'bad_password' });
+  check('login unknown email -> no_account', await A({ action: 'login', email: 'no@no.no', password: 'pass12345' }), { ok: false, error: 'no_account' });
 
   // حد محاولات الدخول: ٥ محاولات فاشلة ثم too_many_attempts (الدخول الناجح وحده يصفّر)
   await A({ action: 'login', email: 'sara@school.sa', password: 'w1' });
@@ -193,7 +193,7 @@ var suiteA = (async () => {
   check('delete teacher ok', await A({ action: 'delete', token: AT, email: 'k@s.sa' }), { ok: true });
   check('deleted user gone', await s.findUserByEmail('k@s.sa'), null);
   check('delete kills sessions', await A({ action: 'me', token: t4.token }), { ok: false, error: 'unauthorized' });
-  check('login after delete -> invalid_credentials', await A({ action: 'login', email: 'k@s.sa', password: 'pass12345' }), { ok: false, error: 'invalid_credentials' });
+  check('login after delete -> no_account', await A({ action: 'login', email: 'k@s.sa', password: 'pass12345' }), { ok: false, error: 'no_account' });
   check('delete logged', (await A({ action: 'logs', token: AT })).logs.some(l => l.note === 'حذف نهائي لحساب: أ. خالد'), true);
   check('re-register after delete allowed', await A({ action: 'register', name: 'أ. خالد', email: 'k@s.sa', password: 'pass12345', school: 'مدارس النور الأهلية', stage: 'ثانوية', section: 'بنين' }), { ok: true });
   check('deleted-then-registered back in pending', (await A({ action: 'pending', token: AT })).users.some(u => u.email === 'k@s.sa'), true);

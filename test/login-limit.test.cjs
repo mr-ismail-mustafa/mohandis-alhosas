@@ -18,7 +18,7 @@ const right = (run, email, ip) => run({ action: 'login', email, password: PW }, 
 
 test('خمس محاولات فاشلة تحجب البريد وحده، وبريد آخر من نفس العنوان يدخل', async () => {
   const { run } = await setup();
-  for (let i = 0; i < 5; i++) assert.equal((await wrong(run, 'a@x.sa')).error, 'invalid_credentials');
+  for (let i = 0; i < 5; i++) assert.equal((await wrong(run, 'a@x.sa')).error, 'bad_password');
   const blocked = await right(run, 'a@x.sa');
   assert.equal(blocked.ok, false); assert.equal(blocked.error, 'too_many_attempts');
   const other = await right(run, 'b@x.sa');
@@ -29,7 +29,7 @@ test('الدخول الناجح يصفّر عدّاد البريد', async () =>
   const { run } = await setup();
   for (let i = 0; i < 4; i++) await wrong(run, 'a@x.sa');
   assert.equal((await right(run, 'a@x.sa')).ok, true);
-  for (let i = 0; i < 4; i++) assert.equal((await wrong(run, 'a@x.sa')).error, 'invalid_credentials');
+  for (let i = 0; i < 4; i++) assert.equal((await wrong(run, 'a@x.sa')).error, 'bad_password');
   assert.equal((await right(run, 'a@x.sa')).ok, true);
 });
 

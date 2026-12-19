@@ -159,11 +159,19 @@ async function handle(store, d, ctx) {
        العدّ للمحاولات الفاشلة فقط، فدخول مدرسة كاملة من شبكة واحدة لا يُحجب؛ والدخول الناجح
        يصفّر عدّاد البريد. المسؤول نفسه يخضع للحدّين. */
     if (limiter.at('login:' + email, 5, 900000) || limiter.at('loginip:' + ip, 200, 900000)) return { ok: false, error: 'too_many_attempts' };
+    /* رسالتان منفصلتان بدل «البريد أو كلمة المرور» المبهمة (طلب مولاي، ١٩ ديسمبر ٢٠٢٦):
+       لا حساب بهذا البريد، أو البريد صحيح وكلمة المرور لا تطابق. الحالة (موقوف/معلّق/مرفوض)
+       تُفحص بعد مطابقة كلمة المرور، فلكل حالة رسالتها. */
     const u = await store.findUserByEmail(email);
-    if (!u || !checkPw(d.password || '', u.passwordHash)) {
+    if (!u) {
       limiter.bump('login:' + email);
       limiter.bump('loginip:' + ip);
-      return { ok: false, error: 'invalid_credentials' };
+      return { ok: false, error: 'no_account' };
+    }
+    if (!checkPw(d.password || '', u.passwordHash)) {
+      limiter.bump('login:' + email);
+      limiter.bump('loginip:' + ip);
+      return { ok: false, error: 'bad_password' };
     }
     if (u.status === 'pending') return { ok: false, error: 'pending' };
     if (u.status === 'rejected') return { ok: false, error: 'rejected' };
