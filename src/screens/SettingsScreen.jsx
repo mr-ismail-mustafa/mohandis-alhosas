@@ -16,7 +16,7 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
 
   const changePw = async () => {
-    if (newPw.length < 8) return toast(tr('كلمة المرور الجديدة ٨ خانات فأكثر'), true);
+    if (!newPw) return toast(tr('اكتب كلمة المرور الجديدة'), true);
     if (newPw !== newPw2) return toast(tr('كلمتا المرور غير متطابقتين'), true);
     setBusy(true);
     try {
@@ -38,7 +38,7 @@ export default function SettingsScreen() {
         <SectionTitle icon="key">{tr('تغيير كلمة المرور')}</SectionTitle>
         <Field label={tr('كلمة المرور الحالية')}><PasswordInput maxLength={128} autoComplete="current-password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} /></Field>
         <div className="grid-2 stack-sm">
-          <Field label={tr('الجديدة (٨ خانات فأكثر)')}><PasswordInput maxLength={128} autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
+          <Field label={tr('الجديدة')}><PasswordInput maxLength={128} autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} /></Field>
           <Field label={tr('تأكيد الجديدة')}><PasswordInput maxLength={128} autoComplete="new-password" value={newPw2} onChange={(e) => setNewPw2(e.target.value)} /></Field>
         </div>
         <div><Button variant="primary" icon="save" disabled={busy} onClick={changePw}>{tr('حفظ كلمة المرور')}</Button></div>

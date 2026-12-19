@@ -14,7 +14,6 @@ export function validateRegister({ name, email, school, otherSchool, stage, sect
   if (!stage) e.stage = REQUIRED;
   if (!section) e.section = REQUIRED;
   if (!pw) e.pw = REQUIRED;
-  else if (pw.length < 8) e.pw = 'كلمة المرور ٨ خانات فأكثر';
   if (!pw2) e.pw2 = REQUIRED;
   else if (pw && pw2 !== pw) e.pw2 = 'كلمتا المرور غير متطابقتين';
   return e;

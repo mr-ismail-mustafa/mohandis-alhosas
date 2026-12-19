@@ -8,7 +8,6 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
-const MIN_PW = 8;
 const sha = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
 const RESET_TTL_MS = 24 * 3600 * 1000;
 /* بيانات المعلم عند التسجيل: المرحلة والقسم قيم ثابتة، المدرسة نص حر (الرقي أول القائمة في الواجهة) */
@@ -26,10 +25,20 @@ function pubInfo(u) { return { school: u.school || '', stage: u.stage || '', sec
 function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest('hex'); }
 function normEmail(e) { return String(e || '').toLowerCase().trim(); }
 function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
-function hashPw(pw) { return bcrypt.hashSync(String(pw), 10); }
-/* قاعدة كلمة المرور: ٨ خانات فأكثر، فيها حرف ورقم */
-function weakPw(pw) { const p = String(pw); return p.length < MIN_PW || !/[A-Za-z]/.test(p) || !/[0-9]/.test(p); }
-function checkPw(pw, h) { try { return bcrypt.compareSync(String(pw), String(h)); } catch (e) { return false; } }
+/* كلمة المرور: أي كلمة غير فارغة تُقبل — لا شروط طول ولا قوة (طلب مولاي، ١٩ ديسمبر ٢٠٢٦).
+   تُحفظ بعد قصّ المسافات من الطرفين، والدخول يقبل المكتوبة كما هي أو مقصوصة،
+   حتى لا يظهر «البريد أو كلمة المرور غير صحيحة» بسبب مسافة زائدة من لوحة الجوال. */
+function normPw(pw) { return String(pw == null ? '' : pw).trim(); }
+function hashPw(pw) { return bcrypt.hashSync(normPw(pw), 10); }
+function weakPw(pw) { return normPw(pw) === ''; }
+function checkPw(pw, h) {
+  try {
+    const raw = String(pw == null ? '' : pw);
+    if (bcrypt.compareSync(raw, String(h))) return true;
+    const t = raw.trim();
+    return t !== raw && bcrypt.compareSync(t, String(h));
+  } catch (e) { return false; }
+}
 
 /* حدود المحاولات: ذاكرة محلية لكل نسخة (تُعاد عند cold start، تحد الإساءة ولا تدّعي الدقة) */
 function makeLimiter() {
@@ -125,7 +134,7 @@ async function handle(store, d, ctx) {
     if (!limiter.hit('reg:' + ip, 10, 3600000)) return { ok: false, error: 'rate_limited' };
     const name = String(d.name || '').trim();
     const email = normEmail(d.email);
-    const pw = String(d.password || '');
+    const pw = normPw(d.password);
     const school = normSchool(d.school);
     /* كل الحقول إلزامية، ونحدد أول حقل ناقص حتى تعلّمه الواجهة برسالة «هذا الحقل مطلوب» */
     if (!name) return { ok: false, error: 'invalid_input', field: 'name' };
@@ -202,7 +211,7 @@ async function handle(store, d, ctx) {
     const approved = requested && !!u.resetApprovedAt && (Date.now() - new Date(u.resetApprovedAt).getTime()) < RESET_TTL_MS;
     if (a === 'resetStatus') return { ok: true, state: !requested ? 'none' : approved ? 'approved' : (u.resetApprovedAt ? 'expired' : 'pending') };
     if (!approved) return { ok: false, error: 'not_approved' };
-    const pw = String(d.newPassword || '');
+    const pw = normPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
     await store.deleteUserSessions(email);
@@ -214,7 +223,7 @@ async function handle(store, d, ctx) {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
     if (!checkPw(d.oldPassword || '', u.passwordHash)) return { ok: false, error: 'wrong_password' };
-    const pw = String(d.newPassword || '');
+    const pw = normPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(u.email, { passwordHash: hashPw(pw) });
     await store.deleteUserSessions(u.email);
@@ -284,7 +293,7 @@ async function handle(store, d, ctx) {
     const email = normEmail(d.email);
     const u = await store.findUserByEmail(email);
     if (!u) return { ok: false, error: 'not_found' };
-    const pw = String(d.newPassword || '');
+    const pw = normPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
     await store.deleteUserSessions(email);
