@@ -34,6 +34,7 @@ const EN = {
   'حذف نهائي لحساب معلم': 'Permanently delete a teacher account', 'سيُحذف حساب': 'This will delete the account of',
   'نهائياً مع جميع جلساته، ولا يمكن التراجع عن هذا الإجراء.': 'permanently with all his sessions. This cannot be undone.',
   'حذف نهائي': 'Delete permanently', 'جارٍ التحميل…': 'Loading…', 'السجل فارغ': 'The log is empty',
+  'ناقص': 'Missing', 'تم': 'Done',
   // video step: app-side generator
   'يبني التطبيق أمر الفيديو كاملاً من الخطة وملف الدرس، جاهزاً لـ Flow أو Vids.': 'The app builds the full video prompt from the plan and the lesson file, ready for Flow or Vids.',
   'المسار الثاني: التطبيق ينشئ أمر الفيديو': 'Second path: the app creates the video prompt',

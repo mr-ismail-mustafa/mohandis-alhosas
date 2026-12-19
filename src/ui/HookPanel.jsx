@@ -197,7 +197,8 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               {checks.list.map((c) => (
                 <div className="hook-src-row" key={c.id}>
                   <Icon name={c.ok ? 'check' : 'info'} size={16} />
-                  <span className={c.ok ? '' : 'muted'}>{tr(c.label)}</span>
+                  <b>{tr(c.label)}</b>
+                  <span className={c.ok ? 'muted' : 'hook-error'}>{tr(c.ok ? 'تم' : 'ناقص')}</span>
                 </div>
               ))}
               {repaired && <p className="muted tiny">{tr('أُعيد بناء الأمر مرة واحدة لإكمال البنود الناقصة.')}</p>}
