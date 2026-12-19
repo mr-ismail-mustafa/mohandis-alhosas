@@ -185,6 +185,6 @@ test('the steps open over the create screen so the plan and files are there', ()
 
 test('the video step hands its prompt to the activity step', () => {
   assert.match(hookPanel, /useSteps/);
-  assert.match(hookPanel, /steps\?\.setVideoPrompt\?\.\(clean\)/);
+  assert.match(hookPanel, /steps\?\.setVideoPrompt\?\.\(parsed\.full\)/);
   assert.match(planner, /videoPrompt=\{steps\?\.videoPrompt \|\| ''\}/);
 });

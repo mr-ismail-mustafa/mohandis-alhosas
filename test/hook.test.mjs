@@ -65,7 +65,7 @@ test('the step offers two paths and links the video tools', () => {
   assert.match(panel, /نسخ البرومبت/);
   assert.match(panel, /HOOK_PROMPT_AR/);
   assert.doesNotMatch(panel, /تنزيل الخطة|نسخ الخطة/); // الخطة تُنزّل من شاشة الخطة فقط، والخطوة فيها البرومبت وحده
-  assert.match(panel, /buildHookVideoParts/);
+  assert.match(panel, /buildVideoParts/);
   assert.match(panel, /generateRemote/);
   assert.match(panel, /فتح Flow/);
   const step = fs.readFileSync('src/lib/hook-step.js', 'utf8');
