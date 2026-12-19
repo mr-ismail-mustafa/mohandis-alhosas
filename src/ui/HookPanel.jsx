@@ -58,7 +58,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
   /* نتيجة النموذج: نفصل الأمر الجاهز عن بقية الرد، ونفحص البنود، ونصلح مرة واحدة إن نقص بند */
   const accept = (raw) => {
     const parsed = parseVideoOutput(stripEmoji(stripLeak(raw)));
-    const c = videoChecks(parsed.flow, lang);
+    const c = videoChecks(parsed.flow, lang, parsed.anchor);
     return { parsed, c };
   };
 

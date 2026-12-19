@@ -55,7 +55,7 @@ export function videoLanguageLock(lang) {
     '- جسم أمر الفيديو بين العلامتين يُكتب بالإنجليزية: وصف المشاهد، حركة الكاميرا، الصوت، النبرة، والقيود. هذا هو الشكل الذي يقرأه Flow.',
     '- النص المنطوق (ANCHOR QUESTION) والنص الظاهر على الشاشة (ON-SCREEN TEXT) بالعربية الفصحى البسيطة، وكل رقم فيهما بالأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩).',
     '- بنود HERO OBJECT وANCHOR QUESTION وWHY THIS QUESTION WORKS وON-SCREEN TEXT التي تسبق الأمر: محتواها بالعربية، وأسماؤها بالإنجليزية كما هي حرفياً.',
-    '- ممنوع وصف المشهد أو الكاميرا أو الصوت بالعربية داخل الأمر.',
+    '- ممنوع وصف المشهد أو الكاميرا أو الصوت بالعربية داخل الأمر، وكذلك بنود AUDIO RULE وHARD CONSTRAINTS وتوقيتات النطق: كلها إنجليزية.',
   ].join('\n');
 }
 
@@ -92,6 +92,9 @@ HERO OBJECT:
 
 ANCHOR QUESTION:
 (سؤال واحد قصير بلغة الدرس، يسمّي شيئاً ظاهراً في هذا المشهد ولا يمكن الجواب عنه دون مشاهدته)
+اختبار إلزامي قبل اعتماده: تخيّل استبدال الفيديو بشاشة فارغة. إن ظل السؤال مفهوماً أو قابلاً للإجابة بالطريقة نفسها من دون مشاهدة المشهد، فارفضه واكتب سؤالاً يسمّي تفصيلاً مرئياً بعينه.
+أسئلة مرفوضة لأنها عامة: «ماذا لاحظتم؟» و«لماذا بدأنا بهذه الكلمة؟» و«ماذا سيحدث الآن؟» و«ما رأيك فيما حدث؟».
+الشكل المطلوب (للفهم فقط، ولا تنقله إلى دروس أخرى): «أيّ الكلمتين في الجملة هي المبتدأ؟» أو «أيّ الصينيّتين فيها سبعةُ مكعبات؟».
 
 WHY THIS QUESTION WORKS:
 (جملة واحدة: كيف يخدم السؤال هدف الدرس والسيناريو)
@@ -100,16 +103,16 @@ ON-SCREEN TEXT:
 (النص الحرفي الوحيد الذي يظهر على الشاشة، أو NONE إن لم يكن هناك نص)
 
 ${FLOW_OPEN}
-STYLE & TONE: (سطر واحد: نوع المعالجة البصرية والنبرة، مثل Premium 3D / Stylized Cinematic 3D، ومناسب لسن الصف)
-HERO OBJECT: (وصف الشكل والمواد والألوان والحجم)
+STYLE & TONE: (one line: art direction and tone, such as Premium 3D / Stylized Cinematic 3D, fitting the grade)
+HERO OBJECT: (shape, materials, colours, scale)
 SCENE 1 (0.0–1.5s) — ATTENTION SNAP:
-Visual: (ما يظهر بالضبط)
-Camera: (حركة الكاميرا)
-Audio (SFX only): (المؤثر ومزامنته)
+Visual: (the exact frame)
+Camera: (the exact move)
+Audio (SFX only): (the exact sound and its sync)
 SCENE 2 (1.5–3.5s) — HERO REVEAL:
-Visual: (وصف كامل)
-Camera: (حركة محددة)
-Audio (SFX only): (مؤثر ومزامنته)
+Visual: (the exact frame)
+Camera: (the exact move)
+Audio (SFX only): (the exact sound and its sync)
 SCENE 3 (3.5–6.3s) — TRIGGER EVENT:
 Visual: (وصف كامل)
 Camera: (حركة محددة)
@@ -118,10 +121,10 @@ SCENE 4 (6.3–8.0s) — FINAL IMPACT + SUSPENSE:
 Visual: (وصف كامل)
 Camera: (حركة محددة)
 Audio (SFX only): (مؤثر ومزامنته)
-SPOKEN LINE (VOICE): "(نص ANCHOR QUESTION حرفياً)" — وصف الأداء الصوتي — يبدأ عند (الثانية) وينتهي عند (الثانية)
-ON-SCREEN TEXT: (النص الحرفي نفسه، مكانه على الشاشة، ومدة ظهوره — أو NONE)
-AUDIO RULE: (مؤثرات فقط متزامنة مع الحركة؛ بلا موسيقى خلفية وبلا لحن)
-HARD CONSTRAINTS: (قائمة واحدة: ٨ ثوانٍ بالضبط، بلا أشخاص حقيقيين، بلا موسيقى، بلا نصوص غير المذكورة، بلا كشف الإجابة، 16:9)
+SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — voice performance in one English phrase — starts at (x.xs), ends at (y.ys)
+ON-SCREEN TEXT: (the exact wording verbatim) — position: (where on screen) — from (x.xs) to (y.ys) — or NONE
+AUDIO RULE: sound effects only, synchronized to motion; no background music, no melody
+HARD CONSTRAINTS: exactly 8.0 seconds; no real people, faces or hands; no music; no text beyond the ON-SCREEN TEXT; no answer revealed; 16:9
 ${FLOW_CLOSE}
 
 ━━ ٥ | قواعد ملزمة ━━
@@ -237,10 +240,14 @@ const arabicCount = (s) => (String(s || '').match(/[\u0600-\u06FF]/g) || []).len
 export const bodyIsEnglish = (s) => latinCount(s) > arabicCount(s) * 2;
 
 /** فحص جاهزية الأمر: كل بند مطلوب ومتحقق منه نصياً، لا بالثقة في النموذج. */
-export function videoChecks(flow, lang = 'ar') {
+export function videoChecks(flow, lang = 'ar', anchor = '') {
   const s = String(flow || '');
   const scenes = (s.match(SCENE_RE) || []).length;
   const ar = /[\u0600-\u06FF]/.test(s);
+  const line = (label) => (s.split('\n').find((l) => new RegExp('^\\s*' + label, 'i').test(l)) || '');
+  const noArabic = (t) => t !== '' && !/[\u0600-\u06FF]/.test(t);
+  const GENERIC_Q = /لماذا بدأنا|ماذا لاحظت|ماذا سيحدث|ما رأيك|ماذا ترى|ماذا تعرف|what do you (?:see|notice|think)|what happens next/i;
+  const words = String(anchor || '').trim().split(/\s+/).filter(Boolean).length;
   const list = [
     { id: 'scenes', ok: scenes >= 4, label: 'أربعة مشاهد بمدد محددة' },
     { id: 'length', ok: has(s, /(?:8(?:\.0)?|٨(?:٫٠)?)\s*(?:s\b|seconds|ثانية)/i) && has(s, /SCENE\s*4/i), label: 'المدة ٨ ثوانٍ بالضبط' },
@@ -253,6 +260,8 @@ export function videoChecks(flow, lang = 'ar') {
     { id: 'text', ok: !has(s, /\{\{|\}\}|\[\[|\]\]|…|\bTBD\b|\bchoose\b/i), label: 'لا أقواس ولا فراغات ولا «اختر»' },
     { id: 'lang', ok: lang === 'en' ? !ar : ar, label: lang === 'en' ? 'النصوص الإنجليزية داخل الأمر' : 'النصوص العربية داخل الأمر' },
     { id: 'body', ok: bodyIsEnglish(s), label: 'جسم الأمر بالإنجليزية كما يقرأه Flow' },
+    { id: 'exec', ok: noArabic(line('AUDIO RULE')) && noArabic(line('HARD CONSTRAINTS')), label: 'بنود الصوت والقيود بالإنجليزية' },
+    { id: 'anchor', ok: words >= 3 && !GENERIC_Q.test(String(anchor || '')), label: 'سؤال مرساة يسمّي شيئاً في المشهد' },
   ];
   return { list, passed: list.filter((x) => x.ok).length, total: list.length, ready: list.every((x) => x.ok) };
 }

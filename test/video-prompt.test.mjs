@@ -102,16 +102,16 @@ HARD CONSTRAINTS: exactly 8.0 seconds, no real people, no music, no extra text, 
 ${FLOW_CLOSE}`;
 
 test('the readiness check passes a complete prompt and catches a weak one', () => {
-  const good = videoChecks(GOOD, 'ar');
+  const good = videoChecks(GOOD, 'ar', 'كيف نطرح ٨ من ٣؟');
   assert.equal(good.passed, good.total, 'unexpected misses: ' + good.list.filter((x) => !x.ok).map((x) => x.label).join(', '));
   assert.equal(good.ready, true);
 
   /* الرد القديم (مولّد قبل التقوية): بلا مشاهد ولا نصوص على الشاشة ولا قيود */
   const weak = 'A high-impact cinematic product reveal, 8 seconds. Camera orbits the hero object. Voice Performance: the question is spoken. Sound Design: whoosh and bass.';
-  const bad = videoChecks(weak, 'ar');
+  const bad = videoChecks(weak, 'ar', 'لماذا بدأنا بهذه الكلمة؟');
   assert.ok(bad.passed < 5, 'the old weak output must not pass: ' + bad.passed);
   assert.equal(bad.ready, false);
-  for (const id of ['scenes', 'screen', 'people', 'audio', 'tone']) assert.equal(bad.list.find((x) => x.id === id).ok, false, id);
+  for (const id of ['scenes', 'screen', 'people', 'audio', 'tone', 'exec', 'anchor']) assert.equal(bad.list.find((x) => x.id === id).ok, false, id);
   /* جسم عربي بالكامل = ليس جاهزاً لـ Flow */
   assert.equal(bodyIsEnglish('مشهد أول: تقريب سريع على المكعبات الثلاثة ثم صوت'), false);
 });
