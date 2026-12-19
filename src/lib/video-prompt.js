@@ -55,7 +55,7 @@ export function videoLanguageLock(lang) {
     '- جسم أمر الفيديو بين العلامتين يُكتب بالإنجليزية: وصف المشاهد، حركة الكاميرا، الصوت، النبرة، والقيود. هذا هو الشكل الذي يقرأه Flow.',
     '- النص المنطوق (ANCHOR QUESTION) والنص الظاهر على الشاشة (ON-SCREEN TEXT) بالعربية الفصحى البسيطة، وكل رقم فيهما بالأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩).',
     '- بنود HERO OBJECT وANCHOR QUESTION وWHY THIS QUESTION WORKS وON-SCREEN TEXT التي تسبق الأمر: محتواها بالعربية، وأسماؤها بالإنجليزية كما هي حرفياً.',
-    '- ممنوع وصف المشهد أو الكاميرا أو الصوت بالعربية داخل الأمر، وكذلك بنود AUDIO RULE وHARD CONSTRAINTS وتوقيتات النطق: كلها إنجليزية.',
+    '- ممنوع وصف المشهد أو الكاميرا أو الصوت بالعربية داخل الأمر، وكذلك بنود AUDIO RULE وHARD CONSTRAINTS وتوقيتات النطق: كلها إنجليزية. الاستثناء الوحيد: وصف الأداء الصوتي في سطر SPOKEN LINE (VOICE) يُكتب بلغة الدرس.',
   ].join('\n');
 }
 
@@ -123,7 +123,7 @@ SCENE 4 (6.3–8.0s) — FINAL IMPACT + SUSPENSE:
 Visual: (وصف كامل)
 Camera: (حركة محددة)
 Audio (SFX only): (مؤثر ومزامنته)
-SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — voice performance in one English phrase — starts at (x.xs), ends at (y.ys)
+SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — وصف الأداء الصوتي بجملة واحدة بلغة الدرس — starts at (x.xs), ends at (y.ys)
 ON-SCREEN TEXT: (the exact wording verbatim) — position: (where on screen) — from (x.xs) to (y.ys)  [اكتب NONE وحدها إن لم يكن هناك نص على الشاشة]
 AUDIO RULE: sound effects only, synchronized to motion; no background music, no melody
 HARD CONSTRAINTS: exactly 8.0 seconds; no real people, faces or hands; no music; no text beyond the ON-SCREEN TEXT; no answer revealed; 16:9
@@ -136,7 +136,7 @@ ${FLOW_CLOSE}
 ٤) النصوص على الشاشة: لا يظهر أي نص غير النص المكتوب في ON-SCREEN TEXT، ولا أكثر من أربع كلمات أو رقمين. بلا ترجمة، بلا لوجو، بلا علامة مائية.
 ٥) ANCHOR QUESTION يُنطق مرة واحدة فقط، ولا يُكشف جوابه في الفيديو.
 ٦) كل الأرقام والأمثلة من الخطة وملف الدرس حرفياً. لو كان الدرس عربياً فالأرقام عربية هندية (٠١٢٣٤٥٦٧٨٩)، ولو إنجليزياً فلاتينية (0123456789).
-٧) جسم الأمر داخل ${FLOW_OPEN} بالإنجليزية، وأي نص يُنطق أو يظهر على الشاشة بلغة الدرس.
+٧) جسم الأمر داخل ${FLOW_OPEN} بالإنجليزية، وأي نص يُنطق أو يظهر على الشاشة بلغة الدرس. ووصف الأداء الصوتي في سطر SPOKEN LINE (VOICE) يُكتب كذلك بلغة الدرس، مثل «صوت معلّم واثق واضح، يبطئ عند السؤال»، لا بالإنجليزية. التوقيت فقط إنجليزي (starts at / ends at).
 ٨) ممنوع داخل الأمر: أقواس مربعة أو معقوفة، أو نقطة حذف «…»، أو كلمة «اختر»، أو TBD، أو أي خانة فارغة. كل بند مكتوب بقيمة نهائية.
 ٩) لا تكتب تحليلاً ولا شرحاً ولا أسئلة للمستخدم خارج البنود المطلوبة.
 ١٠) قبل الإخراج راجع الأمر بنفسك: هل فيه مشاهد أربعة بمدد؟ كاميرا لكل مشهد؟ صوت لكل مشهد؟ نص السؤال حرفياً؟ قيود الموسيقى والأشخاص والمدة؟ إن نقص بند فأكمله قبل الإخراج.`;
@@ -242,6 +242,15 @@ const arabicCount = (s) => (String(s || '').match(/[\u0600-\u06FF]/g) || []).len
 export const bodyIsEnglish = (s) => latinCount(s) > arabicCount(s) * 2;
 
 /** فحص جاهزية الأمر: كل بند مطلوب ومتحقق منه نصياً، لا بالثقة في النموذج. */
+/* وصف الأداء الصوتي بعد النص المنطوق: يتبع لغة الدرس (عربي في الدرس العربي) */
+export function voiceFollowsLesson(flow, lang = 'ar') {
+  const s = String(flow || '');
+  const line = s.split('\n').find((l) => /SPOKEN LINE|VOICE:/i.test(l)) || '';
+  const after = line.split(/["”»]/).pop() || '';
+  const ar = /[\u0600-\u06FF]/.test(after);
+  return lang === 'en' ? !ar : ar;
+}
+
 export function videoChecks(flow, lang = 'ar', anchor = '') {
   const s = String(flow || '');
   const scenes = (s.match(SCENE_RE) || []).length;
@@ -266,6 +275,7 @@ export function videoChecks(flow, lang = 'ar', anchor = '') {
     { id: 'lang', ok: lang === 'en' ? !ar : ar, label: lang === 'en' ? 'النصوص الإنجليزية داخل الأمر' : 'النصوص العربية داخل الأمر' },
     { id: 'body', ok: bodyIsEnglish(s), label: 'جسم الأمر بالإنجليزية كما يقرأه Flow' },
     { id: 'exec', ok: noArabic(line('AUDIO RULE')) && noArabic(line('HARD CONSTRAINTS')), label: 'بنود الصوت والقيود بالإنجليزية' },
+    { id: 'voicelang', ok: voiceFollowsLesson(s, lang), label: 'وصف الأداء الصوتي بلغة الدرس' },
     { id: 'anchor', ok: words >= 3 && !GENERIC_Q.test(String(anchor || '')) && points, label: 'سؤال مرساة يسمّي شيئاً في المشهد' },
   ];
   return { list, passed: list.filter((x) => x.ok).length, total: list.length, ready: list.every((x) => x.ok) };

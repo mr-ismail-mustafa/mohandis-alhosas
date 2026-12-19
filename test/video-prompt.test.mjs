@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {
   VIDEO_SPEC_AR, VIDEO_SPEC_EN, FLOW_OPEN, FLOW_CLOSE,
   buildVideoParts, buildVideoBrief, videoLanguageLock,
-  parseVideoOutput, fieldValue, videoChecks, buildRepairParts, flowMeta, bodyIsEnglish,
+  parseVideoOutput, fieldValue, videoChecks, buildRepairParts, flowMeta, bodyIsEnglish, voiceFollowsLesson,
 } from '../src/lib/video-prompt.js';
 
 const panel = fs.readFileSync('src/ui/HookPanel.jsx', 'utf8');
@@ -95,7 +95,7 @@ SCENE 4 (6.3–8.0s) — FINAL IMPACT + SUSPENSE:
 Visual: red question mark, hard freeze.
 Camera: abrupt push-in stop.
 Audio (SFX only): bass hit then silence.
-SPOKEN LINE (VOICE): "كيف نطرح ٨ من ٣؟" — confident teacher voice — starts at 3.5s and ends at 6.0s
+SPOKEN LINE (VOICE): "كيف نطرح ٨ من ٣؟" — صوت معلّم واثق وواضح، يبطئ عند السؤال — starts at 3.5s and ends at 6.0s
 ON-SCREEN TEXT: ٤٣ − ٨ = ؟ centered at the top, from 3.5s to 8.0s
 AUDIO RULE: sound effects only, no background music, no melody
 HARD CONSTRAINTS: exactly 8.0 seconds, no real people, no music, no extra text, no answer revealed, 16:9
@@ -135,6 +135,14 @@ test('a repair request names the missing blocks and keeps the same shape', () =>
   assert.ok(all.includes(GOOD));
   assert.ok(all.includes('أعد إخراج المخرَج كاملاً'));
   assert.ok(parts.at(-1).text.includes(FLOW_OPEN));
+});
+
+test('the voice description follows the lesson language, not English', () => {
+  assert.equal(voiceFollowsLesson(GOOD, 'ar'), true);
+  assert.equal(voiceFollowsLesson('SPOKEN LINE (VOICE): "كيف؟" — confident teacher voice — starts at 3.5s', 'ar'), false);
+  assert.equal(voiceFollowsLesson('SPOKEN LINE (VOICE): "Which one?" — confident teacher voice', 'en'), true);
+  assert.ok(VIDEO_SPEC_AR.includes('وصف الأداء الصوتي بجملة واحدة بلغة الدرس'));
+  assert.ok(!VIDEO_SPEC_AR.includes('one English phrase'));
 });
 
 test('flowMeta counts what the teacher sees', () => {
