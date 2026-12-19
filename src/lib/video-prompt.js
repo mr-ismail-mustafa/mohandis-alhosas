@@ -93,7 +93,8 @@ HERO OBJECT:
 ANCHOR QUESTION:
 (سؤال واحد قصير بلغة الدرس، يسمّي شيئاً ظاهراً في هذا المشهد ولا يمكن الجواب عنه دون مشاهدته)
 اختبار إلزامي قبل اعتماده: تخيّل استبدال الفيديو بشاشة فارغة. إن ظل السؤال مفهوماً أو قابلاً للإجابة بالطريقة نفسها من دون مشاهدة المشهد، فارفضه واكتب سؤالاً يسمّي تفصيلاً مرئياً بعينه.
-أسئلة مرفوضة لأنها عامة: «ماذا لاحظتم؟» و«لماذا بدأنا بهذه الكلمة؟» و«ماذا سيحدث الآن؟» و«ما رأيك فيما حدث؟».
+أسئلة مرفوضة لأنها عامة: «ماذا لاحظتم؟» و«لماذا بدأنا بهذه الكلمة؟» و«ماذا سيحدث الآن؟» و«ما رأيك فيما حدث؟» و«لماذا تحب هذه الكلمات أن تقف معاً؟».
+صيغة السؤال إلزامية: إما أداة تحديد تسمّي شيئاً مرئياً («أي…» أو «أين…» أو «كم…» أو «أيّهما…»)، أو ذكر رقم/كلمة من محتوى الدرس نفسه بالحرف (مثل «كيف نطرح ٨ من ٣؟»).
 الشكل المطلوب (للفهم فقط، ولا تنقله إلى دروس أخرى): «أيّ الكلمتين في الجملة هي المبتدأ؟» أو «أيّ الصينيّتين فيها سبعةُ مكعبات؟».
 
 WHY THIS QUESTION WORKS:
@@ -101,6 +102,7 @@ WHY THIS QUESTION WORKS:
 
 ON-SCREEN TEXT:
 (النص الحرفي الوحيد الذي يظهر على الشاشة، أو NONE إن لم يكن هناك نص)
+ممنوع أن يكون النص عنوان الدرس أو اسم المادة أو هدفاً تعليمياً. يكون جزءاً من محتوى الدرس نفسه الذي عليه السؤال (رقم أو كلمة من التمرين)، أو NONE.
 
 ${FLOW_OPEN}
 STYLE & TONE: (one line: art direction and tone, such as Premium 3D / Stylized Cinematic 3D, fitting the grade)
@@ -122,7 +124,7 @@ Visual: (وصف كامل)
 Camera: (حركة محددة)
 Audio (SFX only): (مؤثر ومزامنته)
 SPOKEN LINE (VOICE): "(the ANCHOR QUESTION verbatim)" — voice performance in one English phrase — starts at (x.xs), ends at (y.ys)
-ON-SCREEN TEXT: (the exact wording verbatim) — position: (where on screen) — from (x.xs) to (y.ys) — or NONE
+ON-SCREEN TEXT: (the exact wording verbatim) — position: (where on screen) — from (x.xs) to (y.ys)  [اكتب NONE وحدها إن لم يكن هناك نص على الشاشة]
 AUDIO RULE: sound effects only, synchronized to motion; no background music, no melody
 HARD CONSTRAINTS: exactly 8.0 seconds; no real people, faces or hands; no music; no text beyond the ON-SCREEN TEXT; no answer revealed; 16:9
 ${FLOW_CLOSE}
@@ -246,7 +248,10 @@ export function videoChecks(flow, lang = 'ar', anchor = '') {
   const ar = /[\u0600-\u06FF]/.test(s);
   const line = (label) => (s.split('\n').find((l) => new RegExp('^\\s*' + label, 'i').test(l)) || '');
   const noArabic = (t) => t !== '' && !/[\u0600-\u06FF]/.test(t);
-  const GENERIC_Q = /لماذا بدأنا|ماذا لاحظت|ماذا سيحدث|ما رأيك|ماذا ترى|ماذا تعرف|what do you (?:see|notice|think)|what happens next/i;
+  const GENERIC_Q = /لماذا بدأنا|ماذا لاحظت|ماذا سيحدث|ما رأيك|ماذا ترى|ماذا تعرف|لماذا تحب|what do you (?:see|notice|think)|what happens next/i;
+  /* سؤال المرساة يسمّي ما في المشهد: أداة تحديد، أو رقم/كلمة من الدرس نفسه */
+  const POINTING = /(?:^|[\s«"(])(?:أي|أيّ|اي|أين|اين|كم|أيّهما|أيهما)(?:[\s«"؟?:]|$)|^(?:which|where|how many)/i;
+  const points = POINTING.test(String(anchor || '')) || /[0-9٠-٩]/.test(String(anchor || ''));
   const words = String(anchor || '').trim().split(/\s+/).filter(Boolean).length;
   const list = [
     { id: 'scenes', ok: scenes >= 4, label: 'أربعة مشاهد بمدد محددة' },
@@ -261,7 +266,7 @@ export function videoChecks(flow, lang = 'ar', anchor = '') {
     { id: 'lang', ok: lang === 'en' ? !ar : ar, label: lang === 'en' ? 'النصوص الإنجليزية داخل الأمر' : 'النصوص العربية داخل الأمر' },
     { id: 'body', ok: bodyIsEnglish(s), label: 'جسم الأمر بالإنجليزية كما يقرأه Flow' },
     { id: 'exec', ok: noArabic(line('AUDIO RULE')) && noArabic(line('HARD CONSTRAINTS')), label: 'بنود الصوت والقيود بالإنجليزية' },
-    { id: 'anchor', ok: words >= 3 && !GENERIC_Q.test(String(anchor || '')), label: 'سؤال مرساة يسمّي شيئاً في المشهد' },
+    { id: 'anchor', ok: words >= 3 && !GENERIC_Q.test(String(anchor || '')) && points, label: 'سؤال مرساة يسمّي شيئاً في المشهد' },
   ];
   return { list, passed: list.filter((x) => x.ok).length, total: list.length, ready: list.every((x) => x.ok) };
 }

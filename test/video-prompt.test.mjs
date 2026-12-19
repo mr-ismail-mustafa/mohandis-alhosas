@@ -116,6 +116,17 @@ test('the readiness check passes a complete prompt and catches a weak one', () =
   assert.equal(bodyIsEnglish('مشهد أول: تقريب سريع على المكعبات الثلاثة ثم صوت'), false);
 });
 
+
+test('the anchor question must point at something visible', () => {
+  const ok = (q) => videoChecks(GOOD, 'ar', q).list.find((x) => x.id === 'anchor').ok;
+  assert.equal(ok('أيّ الكلمتين في الجملة هي المبتدأ؟'), true);
+  assert.equal(ok('أين الرقم الذي تغيّر؟'), true);
+  assert.equal(ok('كيف نطرح ٨ من ٣؟'), true);
+  assert.equal(ok('لماذا تحب هذه الكلمات أن تقف بجانب بعضها؟'), false);
+  assert.equal(ok('ماذا لاحظتم؟'), false);
+  assert.equal(ok(''), false);
+});
+
 test('a repair request names the missing blocks and keeps the same shape', () => {
   const parts = buildRepairParts({ previous: GOOD, missing: ['حركة كاميرا لكل مشهد', 'منع الأشخاص الحقيقيين'], lang: 'ar', lock: videoLanguageLock('ar') });
   const all = parts.map((p) => p.text).join('\n');
