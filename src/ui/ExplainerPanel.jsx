@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import FullscreenButton from './FullscreenButton.jsx';
 import { Button, Field, Input, Select, Textarea } from './index.jsx';
+import HtmlSaver from './HtmlSaver.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
@@ -262,6 +263,14 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
               </article>
             ))}
           </div>
+        </div>
+
+        <div className="hook-box">
+          <div className="hook-prompt-h">
+            <b>{tr('كود جيميناي → ملف HTML')}</b>
+            <small className="muted">{tr('رجّع جيميناي الكود؟ حوّله لملف HTML ينزل ويفتح على طول')}</small>
+          </div>
+          <HtmlSaver />
         </div>
 
         <div className="hook-src">

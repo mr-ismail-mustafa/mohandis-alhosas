@@ -375,3 +375,22 @@ body.modal-open { overflow: hidden; }
 .game-row-tx b { font-size: 14px; overflow-wrap: anywhere; }
 .game-row-tx small { color: var(--muted); font-size: 12.5px; }
 .game-row-actions { display: inline-flex; gap: 8px; flex: none; }
+
+/* ---------- أداة تحويل كود جيميناي إلى ملف HTML ---------- */
+.saver .section-title { margin-bottom: 6px; }
+.saver-intro { font-size: 13.5px; line-height: 1.85; max-width: 70ch; margin-bottom: 14px; }
+.saver-code { min-height: clamp(14rem, 34vh, 26rem); font: 500 13.5px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow: auto; tab-size: 2; }
+.saver-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.saver-actions .btn { flex: 1 1 220px; justify-content: center; min-height: 48px; }
+.saver-msg { display: none; }
+.saver-msg.on { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.8; font-weight: 600; }
+.saver-msg.on .ic { flex: none; margin-top: 2px; }
+.saver-msg.on.ok { background: var(--success-soft); color: var(--success); }
+.saver-msg.on.bad { background: var(--danger-soft); color: var(--danger); }
+.saver-msg.on.warn { background: var(--gold-soft); color: var(--gold-ink); }
+.saver-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 12px; line-height: 1.7; }
+.saver-note .ic { flex: none; margin-top: 3px; }
+@media (max-width: 480px) {
+  .saver-actions .btn { flex: 1 1 100%; }
+  .saver-code { min-height: 13rem; font-size: 12.5px; }
+}
