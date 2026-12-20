@@ -106,6 +106,7 @@ test('the explainer step wires the box: upload, read, editable text, copy', () =
   assert.match(panel, /انسخ نص الدرس/, 'a copy action for the lesson text');
   assert.match(panel, /اقرأ صفحات الكتاب المرفقة/, 'can also read the pages attached on the create screen');
   assert.match(panel, /bookErr && <div className="src-note err"/, 'a visible Arabic error that does not block');
+  assert.match(panel, /readPages\(pages, \{ replace: true \}\)/, 'reading again replaces the text instead of duplicating it');
   /* البرومبت الأصلي لا يتغير: النص منفصل عنه ويُنسخ وحده */
   assert.doesNotMatch(panel, /buildExplainerPrompt\(EXPLAINER_PROMPT, \{[^}]*bookText/, 'the prompt never takes the lesson text');
 });

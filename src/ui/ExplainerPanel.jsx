@@ -77,7 +77,9 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
 
   /* القراءة تعمل على الصفحات المضافة هنا، وإن لم تُضف شيئاً فعلى صفحات الكتاب المرفقة في شاشة الإنشاء */
   const attachedPages = (files || []).filter((x) => x && x.data && x.mime && (/^image\//.test(x.mime) || x.kind === 'pdf'));
-  const readPages = async (list, label) => {
+  /* القراءة الأولى بعد رفع صفحات جديدة تُضاف للنص، و«أعد القراءة» يستبدل النص بقراءة جديدة
+     حتى لا يتكرر النص على المعلم */
+  const readPages = async (list, opts = {}) => {
     const use = (list && list.length ? list : attachedPages);
     if (!use.length) return;
     if (pagesTooBig(use)) { setBookErr(tr('الصفحات كبيرة على الخدمة، ارفع صفحة أو صفحتين في المرة')); return; }
@@ -85,7 +87,7 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
     const r = await readBookPages({ token: account && account.token, pages: use });
     setReading(false);
     if (r.ok) {
-      setBookText((prev) => (String(prev).trim() ? prev.trimEnd() + '\n\n' + r.text : r.text));
+      setBookText((prev) => (opts.replace === true || !String(prev).trim() ? r.text : prev.trimEnd() + '\n\n' + r.text));
       setBookNote(tr('تمت قراءة {n} صفحة — راجع النص وعدّله قبل النسخ', { n: toAr(use.length) }));
     } else {
       setBookNote('');
@@ -208,7 +210,7 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
           <input ref={bookFileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={onBookFiles} aria-label={tr('إرفاق صورة صفحة من الكتاب')} />
           <div className="pp-actions">
             <Button icon="upload" onClick={() => bookFileRef.current?.click()} disabled={reading}>{tr('إرفاق صورة صفحة')}</Button>
-            {pages.length > 0 && <Button icon="refresh" onClick={() => readPages(pages)} disabled={reading}>{tr('أعد القراءة')}</Button>}
+            {pages.length > 0 && <Button icon="refresh" onClick={() => readPages(pages, { replace: true })} disabled={reading}>{tr('أعد القراءة')}</Button>}
             {!pages.length && attachedPages.length > 0 && <Button icon="book" onClick={() => readPages(attachedPages)} disabled={reading}>{tr('اقرأ صفحات الكتاب المرفقة ({n})', { n: toAr(attachedPages.length) })}</Button>}
             {bookText.trim() && <Button icon="copy" onClick={copyBookText}>{tr('انسخ نص الدرس')}</Button>}
           </div>
