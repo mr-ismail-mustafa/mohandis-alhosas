@@ -92,20 +92,24 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
       setBookErr(r.message || tr('تعذر قراءة الصفحة الآن. اكتب النص أو الصقه بنفسك، والخطوة شغالة عادي.'));
     }
   };
+  const MAX_PAGES = 6;
   const onBookFiles = async (e) => {
     const picked = [...((e.target && e.target.files) || [])];
     if (e.target) e.target.value = '';
     if (!picked.length) return;
     setBookErr('');
+    const room = Math.max(0, MAX_PAGES - pages.length);
+    if (!room) { setBookErr(tr('الحد الأقصى {n} صفحات في المرة، أزل صفحة قبل إضافة أخرى', { n: toAr(MAX_PAGES) })); return; }
+    if (picked.length > room) setBookErr(tr('الحد الأقصى {n} صفحات في المرة، وأُخذت أول {room} صفحات', { n: toAr(MAX_PAGES), room: toAr(room) }));
     const added = [];
-    for (const file of picked.slice(0, 6)) {
+    for (const file of picked.slice(0, room)) {
       try {
         const r = await prepareFile(file);
         if (r && r.data) added.push(r);
       } catch { setBookErr(tr('تعذر قراءة الملف {name}', { name: file.name })); }
     }
     if (!added.length) return;
-    setPages((prev) => [...prev, ...added].slice(0, 6));
+    setPages((prev) => [...prev, ...added]);
     await readPages(added);
   };
 

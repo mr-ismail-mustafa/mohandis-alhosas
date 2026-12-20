@@ -566,5 +566,7 @@ const EN = {
   'لم يُقرأ نص واضح من الصفحة. جرّب صورة أوضح أو اكتب النص بنفسك.': 'No clear text was read from the page. Try a sharper photo or type the text yourself.',
   'القراءة أخذت وقتاً أطول من اللازم. اكتب النص أو الصقه بنفسك، والخطوة شغالة عادي.': 'Reading took too long. Type or paste the text yourself; the step still works.',
   'تعذر الاتصال بخدمة القراءة. اكتب النص أو الصقه بنفسك، والخطوة شغالة عادي.': 'Could not reach the reading service. Type or paste the text yourself; the step still works.',
+  'الحد الأقصى {n} صفحات في المرة، أزل صفحة قبل إضافة أخرى': 'At most {n} pages at a time. Remove a page before adding another.',
+  'الحد الأقصى {n} صفحات في المرة، وأُخذت أول {room} صفحات': 'At most {n} pages at a time; the first {room} were taken.',
 };
 export default EN;
