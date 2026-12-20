@@ -7,6 +7,7 @@ import HistoryScreen from './screens/HistoryScreen.jsx';
 import { loadHistoryEntry } from './lib/history-store.js';
 import TeachersScreen from './screens/TeachersScreen.jsx';
 import ExplainScreen from './screens/ExplainScreen.jsx';
+import SaverScreen from './screens/SaverScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
 import { Glows, Spinner } from './ui/index.jsx';
 import { tr, useLang } from './lib/i18n.jsx';
@@ -14,6 +15,7 @@ import { StepsProvider } from './state/steps.jsx';
 
 const TITLES = {
   create: ['مهندس الحصص', 'اكتب الدرس واحصل على خطة حصة مهندَسة بالمحفزات السبعة'],
+  saver: ['كود جيميناي → ملف HTML', 'حوّل كود البرنامج اللي رجّعه جيميناي إلى ملف HTML ينزل ويفتح على طول'],
   explain: ['الشرح', 'شرائح المحفزات وشرح الدورة، للعرض داخل البرنامج فقط'],
   history: ['المحفوظات', 'آخر ١٠ خطط حفظتها على هذا الجهاز'],
   users: ['المعلمون', 'الطلبات والحسابات وسجل النشاط'],
@@ -32,6 +34,7 @@ function Inner() {
   return (
     <AppShell route={r} onNavigate={setRoute} title={title} subtitle={subtitle}>
       <div hidden={r !== 'create'}><PlannerScreen loadedPlan={loaded} /></div>
+      {r === 'saver' && <SaverScreen />}
       {r === 'explain' && <ExplainScreen />}
       {r === 'history' && <HistoryScreen onPick={async (entry) => { const full = await loadHistoryEntry(entry.id); setLoaded({ ...(full || entry), editing: true, n: Date.now() }); setRoute('create'); }} />}
       {r === 'users' && <TeachersScreen />}

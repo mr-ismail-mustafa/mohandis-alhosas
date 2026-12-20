@@ -13,6 +13,7 @@ export const NAV = [
   { id: 'deck', icon: 'presentation', label: 'تصميم العرض التقديمي', panel: 'deck', tab: 'العرض' },
   { id: 'explainer', icon: 'screen', label: 'برنامج الشرح', panel: 'explainer', tab: 'البرنامج' },
   { id: 'games', icon: 'games', label: 'تصميم الألعاب', panel: 'games', tab: 'الألعاب', needsPlan: true },
+  { id: 'saver', icon: 'fileCode', label: 'كود جيميناي → ملف HTML', tab: 'ملف HTML', desktopOnly: true },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
@@ -25,6 +26,8 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
   const { open: step, requestStep, hasPlan } = useSteps();
   /* خطوة تصميم الألعاب تحتاج خطة قائمة: لا تظهر قبل توليد الخطة، فلا يرى المعلم أمراً بلا خطة */
   const items = NAV.filter((n) => (!n.admin || isAdmin) && (!n.needsPlan || hasPlan));
+  /* شريط الجوال بيضيق مع الأيقونات الكتير: الأداة تظهر في الشريط الجانبي، وعلى الجوال مدخلها في خطوة «برنامج الشرح» */
+  const tabItems = items.filter((n) => !n.desktopOnly);
   /* خطوات الفيديو والنشاط وتصميم العرض تفتح فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
   const isOn = (n) => (n.panel ? step === n.panel : route === n.id && !step);
   const pick = (n) => { if (n.panel) { onNavigate('create'); requestStep(n.panel); } else onNavigate(n.id); };
@@ -67,7 +70,7 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
       </div>
 
       <nav className="tabbar glass" aria-label={tr('التنقل')}>
-        {items.map((n) => (
+        {tabItems.map((n) => (
           <button key={n.id} className={'tab-btn' + (isOn(n) ? ' on' : '')} onClick={() => pick(n)} aria-current={isOn(n) ? 'page' : undefined}>
             <span className="tab-ic"><Icon name={n.icon} size={21} /></span>
             <span>{tr(n.tab || n.label)}</span>
