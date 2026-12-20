@@ -249,6 +249,7 @@ body.modal-open { overflow: hidden; }
 .gen-actions { display: flex; flex-direction: column; gap: 10px; }
 .src-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); color: var(--gold-ink); font-size: 12.5px; line-height: 1.6; }
 .src-note svg { flex: none; margin-top: 2px; }
+.src-note.err { background: rgba(192, 57, 43, 0.12); color: #a83224; }
 /* خطوة فيديو الانتباه: صفحة كاملة داخل سلسلة الحصة، لا نافذة صغيرة */
 .hook-step { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: var(--bg); padding: 16px 14px calc(28px + env(safe-area-inset-bottom)); }
 .hook-wrap { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }

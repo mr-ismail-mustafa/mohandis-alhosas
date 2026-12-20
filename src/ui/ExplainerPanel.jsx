@@ -2,10 +2,12 @@ import { createPortal } from 'react-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import FullscreenButton from './FullscreenButton.jsx';
-import { Button, Field, Input, Select } from './index.jsx';
+import { Button, Field, Input, Select, Textarea } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
+import { prepareFile } from '../lib/plan.js';
+import { readBookPages, pagesTooBig } from '../lib/book-text.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import {
   EXPLAINER_SUBJECTS, EXPLAINER_STAGES, EXPLAINER_APPS, EXPLAINER_FEATURES,
@@ -26,6 +28,15 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
   const [sel, setSel] = useState(() => explainerSeed(form, account));
   const promptRef = useRef(null);
   const copyRef = useRef(null);
+  const bookFileRef = useRef(null);
+  const lessonKeyRef = useRef('');
+  /* محتوى الدرس: صفحات الكتاب المرفوعة هنا + النص الذي يقرأه النظام ويعدّله المعلم.
+     الخانة نص عادي يعمل بلا قراءة أيضاً، فلا تتعطّل الخطوة إن فشلت. */
+  const [pages, setPages] = useState([]);
+  const [bookText, setBookText] = useState('');
+  const [reading, setReading] = useState(false);
+  const [bookErr, setBookErr] = useState('');
+  const [bookNote, setBookNote] = useState('');
 
   /* الحساب قبل الشرط: لا خطافات بعد return، وإلا تغيّر عددها بين عرضين */
   const prompt = useMemo(() => buildExplainerPrompt(EXPLAINER_PROMPT, sel), [sel]);
@@ -34,6 +45,9 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
   useEffect(() => {
     if (!open) return undefined;
     setSel(explainerSeed(form, account));
+    /* درس جديد باسم مختلف: نبدأ بمحتوى فاضي حتى لا يختلط نص درس قديم بدرس جديد */
+    const key = String((form && form.lesson) || '').trim();
+    if (key && key !== lessonKeyRef.current) { lessonKeyRef.current = key; setPages([]); setBookText(''); setBookErr(''); setBookNote(''); }
     const k = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
     document.body.classList.add('modal-open');
@@ -55,6 +69,44 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
   const copyPrompt = async () => {
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ البرومبت' : 'تعذر النسخ'), !ok);
+  };
+  const copyBookText = async () => {
+    const ok = await writeClipboard(bookText);
+    toast(tr(ok ? 'تم نسخ نص الدرس' : 'تعذر النسخ'), !ok);
+  };
+
+  /* القراءة تعمل على الصفحات المضافة هنا، وإن لم تُضف شيئاً فعلى صفحات الكتاب المرفقة في شاشة الإنشاء */
+  const attachedPages = (files || []).filter((x) => x && x.data && x.mime && (/^image\//.test(x.mime) || x.kind === 'pdf'));
+  const readPages = async (list, label) => {
+    const use = (list && list.length ? list : attachedPages);
+    if (!use.length) return;
+    if (pagesTooBig(use)) { setBookErr(tr('الصفحات كبيرة على الخدمة، ارفع صفحة أو صفحتين في المرة')); return; }
+    setReading(true); setBookErr(''); setBookNote(tr('جاري قراءة الصفحة…'));
+    const r = await readBookPages({ token: account && account.token, pages: use });
+    setReading(false);
+    if (r.ok) {
+      setBookText((prev) => (String(prev).trim() ? prev.trimEnd() + '\n\n' + r.text : r.text));
+      setBookNote(tr('تمت قراءة {n} صفحة — راجع النص وعدّله قبل النسخ', { n: toAr(use.length) }));
+    } else {
+      setBookNote('');
+      setBookErr(r.message || tr('تعذر قراءة الصفحة الآن. اكتب النص أو الصقه بنفسك، والخطوة شغالة عادي.'));
+    }
+  };
+  const onBookFiles = async (e) => {
+    const picked = [...((e.target && e.target.files) || [])];
+    if (e.target) e.target.value = '';
+    if (!picked.length) return;
+    setBookErr('');
+    const added = [];
+    for (const file of picked.slice(0, 6)) {
+      try {
+        const r = await prepareFile(file);
+        if (r && r.data) added.push(r);
+      } catch { setBookErr(tr('تعذر قراءة الملف {name}', { name: file.name })); }
+    }
+    if (!added.length) return;
+    setPages((prev) => [...prev, ...added].slice(0, 6));
+    await readPages(added);
   };
 
   const steps = [
@@ -146,6 +198,33 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
 
         <div className="hook-box">
           <div className="hook-prompt-h">
+            <b>{tr('محتوى الدرس من صور الكتاب')}</b>
+            <small className="muted">{tr('ارفع صورة صفحة الكتاب، يقرأها النظام ويحوّلها نصاً، وتعدّله هنا أو تكتب نصك بنفسك')}</small>
+          </div>
+          <input ref={bookFileRef} type="file" accept="image/*,application/pdf" multiple hidden onChange={onBookFiles} aria-label={tr('إرفاق صورة صفحة من الكتاب')} />
+          <div className="pp-actions">
+            <Button icon="upload" onClick={() => bookFileRef.current?.click()} disabled={reading}>{tr('إرفاق صورة صفحة')}</Button>
+            {pages.length > 0 && <Button icon="refresh" onClick={() => readPages(pages)} disabled={reading}>{tr('أعد القراءة')}</Button>}
+            {!pages.length && attachedPages.length > 0 && <Button icon="book" onClick={() => readPages(attachedPages)} disabled={reading}>{tr('اقرأ صفحات الكتاب المرفقة ({n})', { n: toAr(attachedPages.length) })}</Button>}
+            {bookText.trim() && <Button icon="copy" onClick={copyBookText}>{tr('انسخ نص الدرس')}</Button>}
+          </div>
+          {pages.length > 0 && (
+            <div className="files">
+              {pages.map((p, i) => (
+                <span key={(p.name || 'page') + i} className="file-chip"><Icon name="image" size={16} /><span className="nm">{p.name}{p.pg ? ' · ' + tr('صفحة') + ' ' + toAr(p.pg) : ''}</span><button type="button" aria-label={tr('إزالة')} onClick={() => setPages(pages.filter((_, j) => j !== i))}><Icon name="close" size={14} /></button></span>
+              ))}
+            </div>
+          )}
+          {bookNote && <div className="src-note"><Icon name={reading ? 'refresh' : 'check'} size={16} />{bookNote}</div>}
+          {bookErr && <div className="src-note err"><Icon name="info" size={16} />{bookErr}</div>}
+          <Field label={tr('نص الدرس (قابل للتعديل)')}>
+            <Textarea className="textarea hook-text" dir="auto" maxLength={20000} value={bookText} onChange={(e) => setBookText(e.target.value)} placeholder={tr('اقرأ الصفحة أو الصق هنا نص الدرس من دليل المعلم…')} aria-label={tr('نص الدرس (قابل للتعديل)')} />
+          </Field>
+          <small className="muted tiny">{tr('النص هنا للصقه في المحادثة بعد البرومبت؛ والبرومبت نفسه يُنسخ كما هو بلا تعديل.')}</small>
+        </div>
+
+        <div className="hook-box">
+          <div className="hook-prompt-h">
             <b>{tr('البرومبت الجاهز')}</b>
             <small className="muted">{tr('انسخه كما هو، والصقه في المحادثة قبل محتوى الدرس')}</small>
           </div>
@@ -182,6 +261,7 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
         <div className="hook-src">
           <div className="hook-src-row"><Icon name="check" size={16} /><b>{tr('الدرس')}</b><span className="muted">{[(form && form.lesson) || tr('بدون عنوان'), form && form.subject, form && form.grade].filter(Boolean).join(' · ') + ' · ' + tr('مأخوذ تلقائياً من معلومات الدرس')}</span></div>
           <div className="hook-src-row"><Icon name={src ? 'check' : 'info'} size={16} /><b>{tr('ملف الدرس')}</b><span className="muted">{src || tr('لم يُرفق ملف، والبرومبت مبني على ما أدخلته')}</span></div>
+          <div className="hook-src-row"><Icon name={bookText.trim() ? 'check' : 'info'} size={16} /><b>{tr('نص الدرس')}</b><span className="muted">{bookText.trim() ? tr('{n} حرفاً جاهزة للصق', { n: toAr(bookText.trim().length) }) : tr('لا نص بعد؛ ارفع صورة صفحة أو الصق النص')}</span></div>
           <div className="hook-src-row"><Icon name="check" size={16} /><b>{tr('البرومبت')}</b><span className="muted">{tr('الأصل وحده، كما أرسلته')}</span></div>
         </div>
       </div>
