@@ -35,7 +35,7 @@
 .topbar h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.25; }
 .topbar p { font-size: 14px; margin-top: 4px; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
-.mobile-logo, .mobile-only, .tabbar { display: none; }
+.mobile-logo, .mobile-only, .tabbar, .more-sheet, .more-backdrop { display: none; }
 .content { flex: 1; min-width: 0; }
 
 /* Mobile and tablet: bottom tab bar replaces the sidebar */
@@ -51,10 +51,25 @@
   .top-actions { flex: none; gap: 6px; }
   .top-actions .pill { display: none; }
   .tabbar { display: flex; position: fixed; z-index: 50; bottom: max(14px, env(safe-area-inset-bottom)); left: 14px; right: 14px; height: var(--bar-h); align-items: center; justify-content: space-around; padding: 0 6px; background: var(--bar-bg); border-radius: 26px; }
-  .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); min-width: 0; flex: 1 1 0; padding: 0 2px; white-space: nowrap; }
+  .tab-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); min-width: 0; flex: 1 1 0; padding: 0 2px; white-space: nowrap; }
   .tab-ic { width: 40px; height: 32px; border-radius: 13px; display: grid; place-items: center; transition: all 0.2s; }
   .tab-btn.on { color: var(--gold-ink); font-weight: 600; }
   .tab-btn.on .tab-ic { background: linear-gradient(135deg, #f5d78a, #e0a931); color: var(--on-gold); box-shadow: 0 6px 16px rgba(232, 184, 75, 0.4); }
+
+  /* قائمة «المزيد»: بتفتح من الترس فوق الشريط، وفيها باقي الشاشات */
+  .more-backdrop { display: block; position: fixed; inset: 0; z-index: 48; background: rgba(3, 8, 18, 0.5); }
+  .more-sheet {
+    display: grid; gap: 4px; position: fixed; z-index: 49; left: 14px; right: 14px;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--bar-h) + 10px);
+    max-height: min(62vh, 460px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px; border-radius: 22px; box-shadow: var(--shadow);
+  }
+  .more-sheet.glass { background: var(--bar-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--glass-border); }
+  .more-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px; color: var(--ink); font-size: 15px; text-align: start; }
+  .more-row .ic { flex: none; color: var(--muted); }
+  .more-row.on { background: var(--gold-soft); color: var(--gold-ink); font-weight: 600; }
+  .more-row.on .ic { color: var(--gold-ink); }
+  .more-row .more-check { margin-inline-start: auto; color: var(--gold); }
 }
 .btn.icon.logout-top { display: inline-grid; place-items: center; color: var(--danger, #c0392b); }
 .side-btn.side-logout { color: #c0392b; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.25); }
