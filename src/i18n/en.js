@@ -571,6 +571,7 @@ const EN = {
   // Gemini code -> HTML file tool
   'كود جيميناي → ملف HTML': 'Gemini code → HTML file',
   'ملف HTML': 'HTML file',
+  'الخطة': 'Plan', 'المزيد': 'More',
   'رجّع جيميناي الكود؟ حوّله لملف HTML ينزل ويفتح على طول': 'Got the code back from Gemini? Turn it into an HTML file that downloads and opens right away',
   'حوّل كود البرنامج اللي رجّعه جيميناي إلى ملف HTML ينزل ويفتح على طول': 'Turn the program code Gemini returns into an HTML file that downloads and opens right away',
   'الصق كود البرنامج اللي رجّعه جيميناي زي ما هو، حتى لو جاي جوه أسوار ماركداون أو وراه كلام. الأداة تشيل الأسوار والكلام الزيادة، وتنزّل ملف .html باسم الدرس اللي تكتبه هنا. ولو الكود مش HTML (بايثون مثلًا) تقول لك قبل ما تنزّل أي ملف.': 'Paste the program code Gemini returned exactly as it came, even inside markdown fences or with chatter around it. The tool strips the fences and the extra talk and downloads an .html file named after the lesson you type here. If the code is not HTML (Python, for example) it tells you before downloading anything.',

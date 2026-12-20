@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Icon from '../ui/Icon.jsx';
 import { Logo, ThemeToggle, LangToggle, Glows, LogoutButton } from '../ui/index.jsx';
 import FullscreenButton from '../ui/FullscreenButton.jsx';
@@ -7,18 +7,22 @@ import { tr, useLang } from '../lib/i18n.jsx';
 import { useSteps } from '../state/steps.jsx';
 
 export const NAV = [
-  { id: 'create', icon: 'create', label: 'إنشاء' },
+  { id: 'create', icon: 'create', label: 'إنشاء', tab: 'الخطة' },
   { id: 'video', icon: 'video', label: 'فيديو الانتباه (٤)', panel: 'video', tab: 'فيديو' },
   { id: 'activity', icon: 'image', label: 'النشاط التابع للفيديو', panel: 'activity', tab: 'النشاط' },
   { id: 'deck', icon: 'presentation', label: 'تصميم العرض التقديمي', panel: 'deck', tab: 'العرض' },
   { id: 'explainer', icon: 'screen', label: 'برنامج الشرح', panel: 'explainer', tab: 'البرنامج' },
   { id: 'games', icon: 'games', label: 'تصميم الألعاب', panel: 'games', tab: 'الألعاب', needsPlan: true },
-  { id: 'saver', icon: 'fileCode', label: 'كود جيميناي → ملف HTML', tab: 'ملف HTML', desktopOnly: true },
+  { id: 'saver', icon: 'fileCode', label: 'كود جيميناي → ملف HTML', tab: 'ملف HTML' },
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
   { id: 'settings', icon: 'settings', label: 'الإعدادات' },
 ];
+
+/* شريط الجوال: ٣ تابات أساسية بس (الخطة والفيديو والنشاط)، والباقي جوّه الترس
+   — طلب مولاي ٢١ ديسمبر ٢٠٢٦ بالفويس: «تلات تابات… والباقي كله حطه في علامة الترس» */
+const TAB_IDS = ['create', 'video', 'activity'];
 
 export default function AppShell({ route, onNavigate, title, subtitle, actions, children }) {
   useLang();
@@ -26,11 +30,21 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
   const { open: step, requestStep, hasPlan } = useSteps();
   /* خطوة تصميم الألعاب تحتاج خطة قائمة: لا تظهر قبل توليد الخطة، فلا يرى المعلم أمراً بلا خطة */
   const items = NAV.filter((n) => (!n.admin || isAdmin) && (!n.needsPlan || hasPlan));
-  /* شريط الجوال بيضيق مع الأيقونات الكتير: الأداة تظهر في الشريط الجانبي، وعلى الجوال مدخلها في خطوة «برنامج الشرح» */
-  const tabItems = items.filter((n) => !n.desktopOnly);
+  const tabItems = TAB_IDS.map((id) => items.find((n) => n.id === id)).filter(Boolean);
+  const moreItems = items.filter((n) => !TAB_IDS.includes(n.id));
+  const [moreOpen, setMoreOpen] = useState(false);
+  /* القائمة تتقفل بـ Escape كمان، مش باللمس بس */
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const k = (e) => { if (e.key === 'Escape') setMoreOpen(false); };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [moreOpen]);
   /* خطوات الفيديو والنشاط وتصميم العرض تفتح فوق شاشة الإنشاء لأن الخطة وملف الدرس عندها */
   const isOn = (n) => (n.panel ? step === n.panel : route === n.id && !step);
   const pick = (n) => { if (n.panel) { onNavigate('create'); requestStep(n.panel); } else onNavigate(n.id); };
+  /* لو الشاشة الحالية من اللي جوّه القائمة، الترس بيبان مفعّل وباسم الشاشة */
+  const moreActive = moreItems.find((n) => isOn(n));
   return (
     <div className="shell">
       <Glows />
@@ -69,6 +83,21 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
         <main className="content">{children}</main>
       </div>
 
+      {moreOpen && (
+        <>
+          <div className="more-backdrop" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+          <div className="more-sheet glass" role="menu" aria-label={tr('المزيد')}>
+            {moreItems.map((n) => (
+              <button key={n.id} type="button" role="menuitem" className={'more-row' + (isOn(n) ? ' on' : '')} onClick={() => { setMoreOpen(false); pick(n); }}>
+                <Icon name={n.icon} size={22} />
+                <span>{tr(n.label)}</span>
+                {isOn(n) && <Icon name="check" size={18} className="more-check" />}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
       <nav className="tabbar glass" aria-label={tr('التنقل')}>
         {tabItems.map((n) => (
           <button key={n.id} className={'tab-btn' + (isOn(n) ? ' on' : '')} onClick={() => pick(n)} aria-current={isOn(n) ? 'page' : undefined}>
@@ -76,6 +105,10 @@ export default function AppShell({ route, onNavigate, title, subtitle, actions, 
             <span>{tr(n.tab || n.label)}</span>
           </button>
         ))}
+        <button type="button" className={'tab-btn' + (moreOpen || moreActive ? ' on' : '')} onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} aria-haspopup="menu" aria-label={tr('المزيد')} title={tr('المزيد')}>
+          <span className="tab-ic"><Icon name="settings" size={21} /></span>
+          <span>{moreActive ? tr(moreActive.tab || moreActive.label) : tr('المزيد')}</span>
+        </button>
       </nav>
     </div>
   );
