@@ -1,12 +1,35 @@
 .shell { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; gap: 22px; padding: 22px; }
 .shell > .sidebar, .shell > .main { position: relative; z-index: 1; }
 .shell > .sidebar { position: sticky; } .sidebar { width: var(--sidebar-w); flex: none; position: sticky; top: 22px; height: calc(100vh - 44px); height: calc(100dvh - 44px); display: flex; flex-direction: column; align-items: center; padding: 20px 0; gap: 10px; }
-.side-nav { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; align-items: center; }
-.side-btn, .side-tool { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: var(--muted); transition: all 0.2s; }
+/* الشريط الجانبي: القائمة وحدها هي التي تنزل بسكرول، فتصل لكل أيقوناتها على أي ارتفاع شاشة،
+   وأدوات الأسفل (اللغة والوضع والخروج) تبقى مثبتة في مكانها. */
+.side-nav { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; width: 100%; align-items: center; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 0 4px; overscroll-behavior: contain; }
+.side-nav::-webkit-scrollbar { width: 4px; }
+.side-nav::-webkit-scrollbar-track { background: transparent; }
+.side-nav::-webkit-scrollbar-thumb { background: rgba(232, 184, 75, 0.6); border-radius: 4px; }
+.side-nav::-webkit-scrollbar-thumb:hover { background: rgba(232, 184, 75, 0.9); }
+.side-foot { margin-top: auto; flex: none; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.side-btn, .side-tool { width: 52px; height: 52px; flex: none; border-radius: 16px; display: grid; place-items: center; color: var(--muted); transition: all 0.2s; }
 .side-btn:hover, .side-tool:hover { background: var(--gold-soft); color: var(--gold-ink); }
 .side-btn.on { background: linear-gradient(135deg, #f5d78a, #e0a931); color: var(--on-gold); box-shadow: 0 8px 22px rgba(232, 184, 75, 0.4); }
 .side-tool { background: transparent !important; border: 0 !important; width: 52px; min-height: 52px; }
+
+/* لابتوب قصير (٧٦٨ أو ٦٥٠ بعد شرائط المتصفح): نضغط المقاسات فتظهر معظم الأيقونات بلا سكرول،
+   ويبقى السكرول احتياطاً لما لا يسع. لا نغيّر التصميم، فقط المقاس والمسافات. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .sidebar { padding: 14px 0; gap: 8px; }
+  .sidebar .logo { width: 44px !important; height: 44px !important; }
+  .side-nav { gap: 6px; margin-top: 10px; }
+  .side-btn, .side-tool { width: 46px; height: 46px; min-height: 46px; border-radius: 14px; }
+  .side-foot { gap: 8px; }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .sidebar { top: 12px; height: calc(100vh - 24px); height: calc(100dvh - 24px); padding: 10px 0; gap: 6px; }
+  .sidebar .logo { width: 38px !important; height: 38px !important; }
+  .side-nav { gap: 6px; margin-top: 6px; }
+  .side-btn, .side-tool { width: 40px; height: 40px; min-height: 40px; border-radius: 12px; }
+  .side-foot { gap: 6px; }
+}
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .topbar { display: flex; align-items: center; gap: 14px; padding: 4px 6px 0; }
 .topbar h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.25; }
