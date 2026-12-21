@@ -3,6 +3,16 @@
 .ic .ic-wrap, .ic-wrap { width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); margin: 0 auto 12px; }
 .ic-chip { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold-ink); flex: none; }
 .form-err { display: flex; align-items: center; gap: 8px; color: var(--danger); background: var(--danger-soft); padding: 10px 12px; border-radius: 12px; font-size: 13.5px; }
+/* رسالة «كلمة المرور غير مطابقة» مع قائمة أسبابها: صندوق واحد، السطر الأول خطر والأسباب تحته */
+.form-err.has-hint { align-items: flex-start; }
+.form-err.has-hint > svg { flex: none; margin-top: 2px; }
+.form-err.has-hint > div { flex: 1 1 auto; min-width: 0; }
+.pw-hint { text-align: start; font-weight: 400; line-height: 1.75; margin-top: 6px; color: var(--ink); }
+.pw-hint-t { font-weight: 700; }
+.pw-hint ul { margin: 4px 0 0; padding-inline-start: 20px; }
+.pw-hint li { margin: 2px 0; }
+.pw-hint li::marker { color: var(--danger); }
+.pw-hint-f { margin-top: 6px; color: var(--muted); }
 .link-btn { color: var(--gold-ink); text-decoration: underline; font-size: 14px; min-height: 44px; }
 .btn.sm { min-height: 40px; padding: 0 12px; font-size: 13px; border-radius: 12px; }
 .btn.icon { width: 44px; min-height: 44px; padding: 0; border-radius: 14px; }

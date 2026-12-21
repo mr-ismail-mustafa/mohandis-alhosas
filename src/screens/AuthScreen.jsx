@@ -9,7 +9,7 @@ import { tr, useLang } from '../lib/i18n.jsx';
 
 export const LOGIN_ERR = {
   no_account: 'لا يوجد حساب بهذا البريد. تأكد من كتابته كما سجّلت به، أو اضغط «معلم جديد؟ سجّل حساباً»',
-  bad_password: 'البريد صحيح، لكن كلمة المرور غير مطابقة. تأكد من لغة الكيبورد (إنجليزي) ومن عدم وجود مسافة في آخرها، أو اضغط «نسيت كلمة المرور؟»',
+  bad_password: 'البريد صحيح، لكن كلمة المرور غير مطابقة.',
   invalid_credentials: 'البريد أو كلمة المرور غير صحيحة',
   pending: 'حسابك بانتظار موافقة المسؤول',
   rejected: 'تم رفض طلب التسجيل. يمكنك التسجيل من جديد.',
@@ -17,6 +17,14 @@ export const LOGIN_ERR = {
   rate_limited: 'محاولات كثيرة، انتظر قليلاً ثم حاول مجدداً',
   too_many_attempts: 'محاولات كثيرة على هذا الحساب. جرّب بعد ربع ساعة.',
 };
+/* أسباب «كلمة المرور غير مطابقة» التي يسهل تفويتها: تظهر تحت الرسالة كقائمة مساعدة
+   بدل رسالة الخطأ الجافة (طلب مولاي، ٢١ ديسمبر ٢٠٢٦). */
+export const PW_HINT = [
+  'مسافة في أول كلمة المرور أو آخرها (لوحة المفاتيح بتضيفها أحياناً)',
+  'مفتاح Caps Lock شغال، فالحروف الإنجليزي بتطلع كبيرة',
+  'لغة الكيبورد عربي بدل إنجليزي',
+  'نسخ ولصق جاب حروف زيادة قبل كلمة المرور أو بعدها',
+];
 export const REG_ERR = {
   invalid_input: 'تحقق من الاسم والبريد وكلمة المرور',
   weak_password: 'اكتب كلمة المرور (لا يمكن تركها فارغة)',
@@ -25,6 +33,16 @@ export const REG_ERR = {
 };
 const OFFLINE = 'تحتاج اتصالاً بالإنترنت';
 const off = () => tr(OFFLINE);
+
+function PwHint() {
+  return (
+    <div className="pw-hint">
+      <div className="pw-hint-t">{tr('تأكد من الأسباب المحتملة دي:')}</div>
+      <ul>{PW_HINT.map((h) => <li key={h}>{tr(h)}</li>)}</ul>
+      <div className="pw-hint-f">{tr('ولو لسه مش بيدخل، اضغط «نسيت كلمة المرور؟» تحت ونظبطها.')}</div>
+    </div>
+  );
+}
 
 export default function AuthScreen() {
   useLang();
@@ -39,11 +57,12 @@ export default function AuthScreen() {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [err, setErr] = useState(notice || '');
+  const [errKey, setErrKey] = useState('');
   const [fErr, setFErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [noAdmin, setNoAdmin] = useState(false);
   const [info, setInfo] = useState('');
-  const fail = (m) => setErr(m);
+  const fail = (m, key = '') => { setErr(m); setErrKey(key); };
   useEffect(() => { health().then((h) => setNoAdmin(h.ok && h.initialized === false)).catch(() => {}); }, []);
 
   const doLogin = async () => {
@@ -55,7 +74,7 @@ export default function AuthScreen() {
       const key = r.error || r.reason;
       if (key === 'pending') setMode('pending');
       /* لا حجب محلي: الخادم هو المرجع (٥ محاولات للبريد و٢٠٠ للعنوان)، ورسالته تقول المدة */
-      else fail(tr(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى'));
+      else fail(tr(LOGIN_ERR[key] || 'تعذر الدخول، حاول مرة أخرى'), key === 'bad_password' ? 'bad_password' : '');
     } catch { fail(off()); }
     setBusy(false);
   };
@@ -108,7 +127,7 @@ export default function AuthScreen() {
     } catch { fail(off()); }
     setBusy(false);
   };
-  const go = (m) => { setErr(''); setFErr({}); setInfo(''); setMode(m); };
+  const go = (m) => { setErr(''); setErrKey(''); setFErr({}); setInfo(''); setMode(m); };
   const submit = (e) => { e.preventDefault(); if (!busy) (mode === 'register' ? doRegister : mode === 'forgot' ? doForgot : mode === 'reset' ? doReset : doLogin)(); };
 
   return (
@@ -164,7 +183,12 @@ export default function AuthScreen() {
             {mode !== 'forgot' && <Field label={mode === 'reset' ? tr('كلمة المرور الجديدة') : tr('كلمة المرور')}><PasswordInput maxLength={128} autoComplete={mode === 'register' || mode === 'reset' ? 'new-password' : 'current-password'} value={pw} onChange={(e) => setPw(e.target.value)} />{mode === 'register' && fErr.pw && <div className="field-err" role="alert">{tr(fErr.pw)}</div>}</Field>}
             {(mode === 'register' || mode === 'reset') && <Field label={tr('تأكيد كلمة المرور')}><PasswordInput maxLength={128} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} />{fErr.pw2 && <div className="field-err" role="alert">{tr(fErr.pw2)}</div>}</Field>}
             {info && <Notice icon="ok">{tr(info)}</Notice>}
-            {err && <div className="form-err" role="alert"><Icon name="warn" size={16} />{tr(err)}</div>}
+            {err && (
+              <div className={'form-err' + (errKey === 'bad_password' ? ' has-hint' : '')} role="alert">
+                <Icon name="warn" size={16} />
+                {errKey === 'bad_password' ? <div>{tr(err)}<PwHint /></div> : tr(err)}
+              </div>
+            )}
             <Button variant="primary lg" icon={mode === 'login' ? 'login' : 'mail'} disabled={busy} type="submit">{mode === 'register' ? tr('إرسال طلب التسجيل') : mode === 'forgot' ? tr('إرسال الطلب للمسؤول') : mode === 'reset' ? tr('حفظ كلمة المرور') : tr('دخول')}</Button>
             {mode === 'forgot' && <button type="button" className="link-btn" onClick={doCheck}>{tr('تحقق من موافقة المسؤول')}</button>}
             {mode === 'login' && <button type="button" className="link-btn" onClick={() => go('forgot')}>{tr('نسيت كلمة المرور؟')}</button>}

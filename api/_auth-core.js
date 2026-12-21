@@ -26,19 +26,13 @@ function hashToken(t) { return crypto.createHash('sha256').update(String(t)).dig
 function normEmail(e) { return String(e || '').toLowerCase().trim(); }
 function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 /* كلمة المرور: أي كلمة غير فارغة تُقبل — لا شروط طول ولا قوة (طلب مولاي، ١٩ ديسمبر ٢٠٢٦).
-   تُحفظ بعد قصّ المسافات من الطرفين، والدخول يقبل المكتوبة كما هي أو مقصوصة،
-   حتى لا يظهر «البريد أو كلمة المرور غير صحيحة» بسبب مسافة زائدة من لوحة الجوال. */
-function normPw(pw) { return String(pw == null ? '' : pw).trim(); }
-function hashPw(pw) { return bcrypt.hashSync(normPw(pw), 10); }
-function weakPw(pw) { return normPw(pw) === ''; }
-function checkPw(pw, h) {
-  try {
-    const raw = String(pw == null ? '' : pw);
-    if (bcrypt.compareSync(raw, String(h))) return true;
-    const t = raw.trim();
-    return t !== raw && bcrypt.compareSync(t, String(h));
-  } catch (e) { return false; }
-}
+   تُحفظ وتُقارن كما كُتبت تماماً، بلا قصّ مسافات (طلب مولاي، ٢١ ديسمبر ٢٠٢٦): مسافة في أولها
+   أو آخرها تُفشل الدخول زي الأول، والواجهة تعرض رسالة مساعدة تذكر الأسباب المحتملة. */
+function rawPw(pw) { return String(pw == null ? '' : pw); }
+function hashPw(pw) { return bcrypt.hashSync(rawPw(pw), 10); }
+/* الفارغ فقط مرفوض؛ كلمة مرور من مسافات وحدها تعني «لا كلمة مرور» */
+function weakPw(pw) { return rawPw(pw).trim() === ''; }
+function checkPw(pw, h) { try { return bcrypt.compareSync(rawPw(pw), String(h)); } catch (e) { return false; } }
 
 /* حدود المحاولات: ذاكرة محلية لكل نسخة (تُعاد عند cold start، تحد الإساءة ولا تدّعي الدقة) */
 function makeLimiter() {
@@ -134,7 +128,7 @@ async function handle(store, d, ctx) {
     if (!limiter.hit('reg:' + ip, 10, 3600000)) return { ok: false, error: 'rate_limited' };
     const name = String(d.name || '').trim();
     const email = normEmail(d.email);
-    const pw = normPw(d.password);
+    const pw = rawPw(d.password);
     const school = normSchool(d.school);
     /* كل الحقول إلزامية، ونحدد أول حقل ناقص حتى تعلّمه الواجهة برسالة «هذا الحقل مطلوب» */
     if (!name) return { ok: false, error: 'invalid_input', field: 'name' };
@@ -142,8 +136,8 @@ async function handle(store, d, ctx) {
     if (!school) return { ok: false, error: 'invalid_input', field: 'school' };
     if (!validStage(d.stage)) return { ok: false, error: 'invalid_input', field: 'stage' };
     if (!validSection(d.section)) return { ok: false, error: 'invalid_input', field: 'section' };
-    if (!pw) return { ok: false, error: 'invalid_input', field: 'password' };
-    if (weakPw(pw)) return { ok: false, error: 'weak_password' };
+    /* الفارغ أو المسافات وحدها: الحقل ناقص */
+    if (weakPw(pw)) return { ok: false, error: 'invalid_input', field: 'password' };
     const existing = await store.findUserByEmail(email);
     if (existing && existing.status !== 'rejected') return { ok: false, error: 'email_exists' };
     const doc = { email, name, school, stage: d.stage, section: d.section, passwordHash: hashPw(pw), role: 'teacher', status: 'pending', createdAt: new Date() };
@@ -219,7 +213,7 @@ async function handle(store, d, ctx) {
     const approved = requested && !!u.resetApprovedAt && (Date.now() - new Date(u.resetApprovedAt).getTime()) < RESET_TTL_MS;
     if (a === 'resetStatus') return { ok: true, state: !requested ? 'none' : approved ? 'approved' : (u.resetApprovedAt ? 'expired' : 'pending') };
     if (!approved) return { ok: false, error: 'not_approved' };
-    const pw = normPw(d.newPassword);
+    const pw = rawPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
     await store.deleteUserSessions(email);
@@ -231,7 +225,7 @@ async function handle(store, d, ctx) {
     const u = await userByToken(store, d.token);
     if (!u) return { ok: false, error: 'unauthorized' };
     if (!checkPw(d.oldPassword || '', u.passwordHash)) return { ok: false, error: 'wrong_password' };
-    const pw = normPw(d.newPassword);
+    const pw = rawPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(u.email, { passwordHash: hashPw(pw) });
     await store.deleteUserSessions(u.email);
@@ -301,7 +295,7 @@ async function handle(store, d, ctx) {
     const email = normEmail(d.email);
     const u = await store.findUserByEmail(email);
     if (!u) return { ok: false, error: 'not_found' };
-    const pw = normPw(d.newPassword);
+    const pw = rawPw(d.newPassword);
     if (weakPw(pw)) return { ok: false, error: 'weak_password' };
     await store.updateUser(email, { passwordHash: hashPw(pw), resetRequestedAt: null, resetApprovedAt: null, resetTokenHash: null });
     await store.deleteUserSessions(email);

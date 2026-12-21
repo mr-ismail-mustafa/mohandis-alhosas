@@ -83,7 +83,7 @@ var suiteA = (async () => {
   check('register digits-only password ok', await A({ action: 'register', name: 'x', email: 'digits@b.co', password: '12345678', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
   check('register symbols password ok', await A({ action: 'register', name: 'x', email: 'sym@b.co', password: '@#$%', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: true });
   check('register blank password -> field password', await A({ action: 'register', name: 'x', email: 'blank@b.co', password: '   ', school: 'مدارس الرقي', stage: 'ابتدائية', section: 'بنين' }), { ok: false, error: 'invalid_input', field: 'password' });
-  check('login tolerates spaces around password', await A({ action: 'login', email: 'short@b.co', password: ' 1234 ' }), { ok: false, error: 'pending' });
+  check('login rejects spaces around password -> bad_password', await A({ action: 'login', email: 'short@b.co', password: ' 1234 ' }), { ok: false, error: 'bad_password' });
 
   // بيانات المعلم الجديدة إلزامية وتُتحقق (تصفير حد التسجيل: تجاوزنا ١٠ محاولات على نفس الـ IP)
   limiter.reset('reg:1.1.1.1');
@@ -171,6 +171,11 @@ var suiteA = (async () => {
   const t5 = await A({ action: 'login', email: 'sara@school.sa', password: 'brandnew123' });
   check('changePassword accepts 2-char password', await A({ action: 'changePassword', token: t5.token, oldPassword: 'brandnew123', newPassword: 'ab' }), { ok: true });
   check('login with 2-char password', (await A({ action: 'login', email: 'sara@school.sa', password: 'ab' })).ok, true);
+  /* المسافة في آخر كلمة المرور جزء منها: تُحفظ كما كُتبت، والدخول يلزمه كتابتها بالمسافة (طلب مولاي، ٢١ ديسمبر ٢٠٢٦) */
+  const t6 = await A({ action: 'login', email: 'sara@school.sa', password: 'ab' });
+  check('changePassword stores a trailing space as typed', await A({ action: 'changePassword', token: t6.token, oldPassword: 'ab', newPassword: 'ab ' }), { ok: true });
+  check('login with the trailing space works', (await A({ action: 'login', email: 'sara@school.sa', password: 'ab ' })).ok, true);
+  check('login without the trailing space -> bad_password', await A({ action: 'login', email: 'sara@school.sa', password: 'ab' }), { ok: false, error: 'bad_password' });
 
   // إعادة تعيين كلمة مرور معلم من المسؤول
   check('resetPassword', await A({ action: 'resetPassword', token: AT, email: 'sara@school.sa', newPassword: 'reset12345' }), { ok: true });
