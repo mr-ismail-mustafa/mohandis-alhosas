@@ -13,6 +13,7 @@ import { buildVideoParts, parseVideoOutput, videoChecks, buildRepairParts, flowM
 import VideoSamples from './VideoSamples.jsx';
 import { useSteps } from '../state/steps.jsx';
 import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
+import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 
 const CHATGPT = 'https://chatgpt.com/';
 const FLOW = 'https://labs.google/fx/tools/flow';
@@ -24,7 +25,7 @@ const VIDS = 'https://vids.google.com/';
    وفيه يقرأ التطبيق الخطة وملف الدرس ويبني أمر فيديو كاملاً جاهزاً لـ Flow أو Vids:
    مشاهد بمدد، وصف بصري، كاميرا، صوت، نص منطوق، نص على الشاشة، نبرة، وقيود.
    المولّد في video-prompt.js، ومساره الأول لا يتغيّر. */
-export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, form }) {
+export default function HookPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, form, phases }) {
   const steps = useSteps();
   const { lang: uiLang } = useLang();
   const promptRef = useRef();
@@ -41,7 +42,9 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
   const [repaired, setRepaired] = useState(false);
   const detected = useMemo(() => detectLessonLang({ lesson: form?.lesson, lessonText, files, plan, lang: uiLang }), [form, lessonText, files, plan, uiLang]);
   const [lang, setLang] = useState(detected);
-  const guard = useMemo(() => guardBlocks({ kind: 'video', lang }), [lang]);
+  /* أمثلة المحفزات في مادة الدرس لمحفز الافتتاح: تخيّل لشكل المحفز في المادة، وليست محتوى الدرس */
+  const examples = useMemo(() => triggerExamplesBlock({ subject: form?.subject, triggerIds: chosenTriggerIds(phases, { only: 'open' }), lang: 'ar', breadth: 'focus' }), [form?.subject, phases]);
+  const guard = useMemo(() => [...guardBlocks({ kind: 'video', lang }), examples && [examples, EXAMPLES_END_AR].join('\n\n')].filter(Boolean), [lang, examples]);
   const guardedPrompt = useMemo(() => [...guard, HOOK_PROMPT_AR].join('\n\n'), [guard]);
   const src = lessonSourceLine(files, lessonText);
 
@@ -160,7 +163,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج')}</small></div>
+              <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج وأمثلة المحفزات في مادتك')}</small></div>
               <textarea ref={originalPromptRef} className="textarea hook-text" dir="rtl" readOnly value={guardedPrompt} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(guardedPrompt, originalPromptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>

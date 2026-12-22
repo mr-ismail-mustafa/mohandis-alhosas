@@ -53,7 +53,9 @@ test('each line of the prompt gets its own reading direction, without touching t
 
 test('the copy action hands over the whole prompt', () => {
   assert.match(panel, /writeClipboard\(prompt\)/, 'copies the full prompt value');
-  assert.ok(panel.includes('const prompt = String(GAMES_PROMPT || \'\')'), 'prompt read whole from the data file');
+  /* بأمر المعلم ٢٢ ديسمبر: يُضاف قبل أمره كتلة أمثلة المحفزات في مادة الدرس، وأمره يبقى كاملاً بعده كما هو */
+  assert.ok(panel.includes('String(GAMES_PROMPT || \'\')'), 'his prompt read whole from the data file');
+  assert.match(panel, /\[examples, EXAMPLES_END_AR, String\(GAMES_PROMPT/, 'examples first, his prompt whole after them');
 });
 
 test('his four steps are written in formal Arabic, in his order', () => {
