@@ -7,7 +7,7 @@ import { tr, useLang } from '../lib/i18n.jsx';
 
 export default function SettingsScreen() {
   useLang();
-  const { session, expired, logout } = useSession();
+  const { session, expired, logout, isAdmin } = useSession();
   const toast = useToast();
   const [oldPw, setOldPw] = useState('');
   const [newPw, setNewPw] = useState('');
@@ -43,12 +43,15 @@ export default function SettingsScreen() {
         </div>
         <div><Button variant="primary" icon="save" disabled={busy} onClick={changePw}>{tr('حفظ كلمة المرور')}</Button></div>
       </Card>
+      {/* بطاقة المفتاح للمالك وحده: المعلم لا يرى مفاتيح API ولا يضبطها (٢١ ديسمبر ٢٠٢٦) */}
+      {isAdmin && (
       <Card className="stack">
         <SectionTitle icon="cpu">{tr('خيارات متقدمة')}</SectionTitle>
         <Notice>{tr('التوليد يتم عبر خدمة المهندس تلقائياً ولا تحتاج مفتاحاً. إن وضعت مفتاح Gemini الخاص بك يُستخدم من جهازك بدل الخدمة. اتركه فارغاً للاستخدام العادي.')}</Notice>
         <Field label={tr('مفتاح Gemini (اختياري)')}><PasswordInput dir="ltr" placeholder="AIza..." value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" /></Field>
         <div className="row"><Button icon="save" onClick={saveKey}>{tr('حفظ')}</Button>{key && <Button variant="danger" icon="trash" onClick={() => { setKey(''); localStorage.removeItem('sab3a_key'); toast(tr('حُذف المفتاح من جهازك')); }}>{tr('حذف مفتاحي')}</Button>}</div>
       </Card>
+      )}
       <Card className="stack">
         <SectionTitle icon="logout">{tr('الحساب')}</SectionTitle>
         <div><LogoutButton className="btn danger" onConfirm={() => logout()}>{tr('تسجيل الخروج')}</LogoutButton></div>

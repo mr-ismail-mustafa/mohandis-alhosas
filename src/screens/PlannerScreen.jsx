@@ -4,7 +4,7 @@ import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, renderPdfPages, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
 import { getModels, generateRemote } from '../lib/api.js';
-import { optionLabel, optionDisabled, anyExhausted, firstAvailable, quotaCompact, shortLabel } from '../lib/model-quota.js';
+import { optionLabel, optionDisabled, firstAvailable, quotaCompact, shortLabel } from '../lib/model-quota.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
 import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Empty } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -50,7 +50,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const { session, expired, isAdmin } = useSession();
   const toast = useToast();
   const [models, setModels] = useState([]);
-  const [model, setModel] = useState(localStorage.getItem('sab3a_model') || '');
+  /* النموذج للمسؤول وحده: المعلم لا يرى القائمة ولا يُرسل نموذجاً (٢١ ديسمبر ٢٠٢٦) */
+  const [model, setModel] = useState(() => (isAdmin ? localStorage.getItem('sab3a_model') || '' : ''));
   const [f, setF] = useState({ subject: 'رياضيات', grade: 'الثاني الابتدائي', lesson: '', duration: '٤٥', notes: '', lessonText: '', ...DEFAULT_EXTRAS });
   const [phases, setPhases] = useState({});
   const [phaseModes, setPhaseModes] = useState({});
@@ -95,6 +96,8 @@ export default function PlannerScreen({ loadedPlan, onView }) {
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   useEffect(() => {
+    /* قائمة النماذج وأرقام الحصة للمسؤول وحده: لا نداء لغير المسؤول حتى لا يكون في الكونسول طلب 401 */
+    if (!isAdmin) { setModels([]); return; }
     getModels(session?.token).then((r) => {
       if (!r || r.ok === false) { setAi('down'); return; }
       const list = (r.models || []).map((m) => (typeof m === 'string'
@@ -108,7 +111,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
         return next;
       });
     }).catch(() => setAi('down'));
-  }, [session?.token]);
+  }, [session?.token, isAdmin]);
   useEffect(() => {
     if (!loadedPlan) return;
     if (loadedPlan.form) {
@@ -198,11 +201,12 @@ export default function PlannerScreen({ loadedPlan, onView }) {
     if (busy) return;
     setHistoryId(null);
     if (!f.lesson.trim() && !files.length && !f.lessonText.trim()) return toast(tr('اكتب عنوان الدرس على الأقل'), true);
+    /* مفتاح Gemini الخاص على الجهاز للمسؤول وحده؛ المعلم يولّد عبر خدمة المهندس دائماً */
+    const ownKey = isAdmin ? localStorage.getItem('sab3a_key') : '';
     /* حد جسم الطلب في الخادم نحو ٤٫٥ ميجابايت: نكتشف الملفات الكبيرة قبل الإرسال بدل خطأ غامض */
-    if (!localStorage.getItem('sab3a_key') && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
+    if (!ownKey && files.reduce((n, x) => n + (x.data ? x.data.length : (x.text || '').length), 0) > 4200000) return toast(tr('الملفات كبيرة جداً على الخدمة، قلّل الصفحات أو استخدم البرومبت الجاهز'), true);
     setBusy(true);
     const parts = buildParts({ ...f, mode, lang: planLang, attn, phases: effPhases(), phaseModes: effPhaseModes() }, active, files);
-    const ownKey = localStorage.getItem('sab3a_key');
     try {
       if (ownKey) { const r = await generate(ownKey, model || 'gemini-2.5-flash', parts); show(r.text); }
       else {
@@ -363,7 +367,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             <span className="attn-knob" aria-hidden="true" />
             <span className="attn-tx"><b>{tr('هندسة الانتباه (منهجية المحاضرة)')}</b><small>{tr('تضيف للخطة: خريطة الانتباه، فلاتر المحفزات، توقيت الفيديو والسؤال المرساة، دورات الانتباه، اللعبة متعددة المراحل، والكشف النهائي. أوقفها لتحصل على الخطة المعتادة كما كانت.')}</small></span>
           </button>
-          {models.length > 0 && (
+          {isAdmin && models.length > 0 && (
             <Field label={tr('النموذج (غيّره إذا وصلت الحد المؤقت)')}>
               <Select value={model} onChange={(e) => { setModel(e.target.value); localStorage.setItem('sab3a_model', e.target.value); }}>
                 {models.map((m) => <option key={m.id} value={m.id} disabled={optionDisabled(m)}>{optionLabel(m, { isAdmin, lang })}</option>)}
@@ -381,7 +385,6 @@ export default function PlannerScreen({ loadedPlan, onView }) {
                   <small className="muted tiny">{tr('المتبقي من الحصة اليومية المجانية لكل نموذج، وتُصفَّر ١١:٠٠ صباحاً بتوقيتك.')}</small>
                 </>
               )}
-              {!isAdmin && anyExhausted(models) && <small className="muted tiny">{tr('النماذج الباهتة وصلت حدّها اليوم، اختر غيرها.')}</small>}
             </Field>
           )}
           <div className="gen-actions">

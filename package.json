@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs test/hook.test.mjs test/video-prompt.test.mjs test/activity.test.mjs test/deck.test.mjs test/explainer.test.mjs test/games.test.mjs test/game.test.mjs test/fullscreen.test.mjs test/model-quota.test.mjs test/prompt-guard.test.mjs test/trigger-examples.test.mjs test/history-store.test.mjs test/extraction.test.mjs test/book-text.test.mjs test/html-saver.test.mjs",
-    "test": "node test/run-tests.cjs && node --test test/slide.test.cjs test/download.test.cjs test/grant.test.cjs test/quota.test.cjs test/login-limit.test.cjs"
+    "test:frontend": "node --test test/frontend.test.mjs test/i18n-files.test.mjs test/hook.test.mjs test/video-prompt.test.mjs test/activity.test.mjs test/deck.test.mjs test/explainer.test.mjs test/games.test.mjs test/game.test.mjs test/fullscreen.test.mjs test/model-quota.test.mjs test/prompt-guard.test.mjs test/trigger-examples.test.mjs test/history-store.test.mjs test/extraction.test.mjs test/book-text.test.mjs test/html-saver.test.mjs test/admin-only.test.mjs",
+    "test": "node test/run-tests.cjs && node --test test/slide.test.cjs test/download.test.cjs test/grant.test.cjs test/quota.test.cjs test/login-limit.test.cjs test/admin-api.test.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
