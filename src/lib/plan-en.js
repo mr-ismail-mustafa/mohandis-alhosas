@@ -30,7 +30,7 @@ export function buildPromptEn(f, active) {
   const grade = en(f.grade);
   const trig = chosenEn(active, mode).map((t) => `- ${en(t.name)}: ${en(t.desc)}`).join('\n');
   /* Per-subject trigger examples, for imagination only and explicitly not lesson content */
-  const examplesEn = triggerExamplesBlock({ subject: f.subject, triggerIds: chosenEn(active, mode).map((t) => t.id), lang: 'en', breadth: 'all' });
+  const examplesEn = triggerExamplesBlock({ subject: f.subject, triggerIds: chosenEn(active, mode).map((t) => t.id), lang: 'en', breadth: 'all', mode });
   return `You are an expert instructional designer for ${st.adj} teaching in Saudi Arabia, specialised in engineering lessons with the seven attention triggers.
 
 Task: write a complete, integrated, professional lesson plan for this lesson:

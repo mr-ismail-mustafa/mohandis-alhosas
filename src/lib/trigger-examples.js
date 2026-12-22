@@ -565,7 +565,7 @@ const HEAD_EN = [
  * breadth = 'focus': مادة الدرس بمثالها وخطواتها، ثم عناوين أمثلة المواد الأخرى (لبقية البرومبتات).
  * مادة بلا مثال في العرض (مهارات رقمية / أخرى): مثالان من مواد أخرى بخطواتهما مع تنبيه القياس.
  */
-export function triggerExamplesBlock({ subject = '', triggerIds = [], lang = 'ar', breadth = 'all' } = {}) {
+export function triggerExamplesBlock({ subject = '', triggerIds = [], lang = 'ar', breadth = 'all', mode = '' } = {}) {
   const en = lang === 'en';
   const L = en ? 'en' : 'ar';
   const ids = (triggerIds && triggerIds.length ? triggerIds : TRIGGER_ORDER).filter((id) => TRIGGER_ORDER.includes(id));
@@ -573,9 +573,14 @@ export function triggerExamplesBlock({ subject = '', triggerIds = [], lang = 'ar
   if (!items.length) return '';
   const key = deckSubject(subject);
   const out = [...(en ? HEAD_EN : HEAD_AR)];
+  if (mode === 'online') {
+    out.push(en
+      ? '- Online lesson: replace every hands-on device in these examples (a box, an envelope, a card, moving around the room) with a digital one (a slide, a poll, the chat, a shared screen, a movement in front of the camera), and never ask students to bring a physical object.'
+      : '- حصة أونلاين: استبدل كل أداة ملموسة في هذه الأمثلة (صندوق، ظرف، بطاقة، تنقل في الفصل) بأداة رقمية (شريحة، استطلاع، الدردشة، الشاشة المشتركة، حركة أمام الكاميرا)، ولا تطلب من الطالب إحضار أداة ملموسة.');
+  }
   if (!key) {
     out.push(en
-      ? '- The lecture has no example for this lesson\'s subject, so read the examples below as a scale to derive the like for this subject by analogy.'
+      ? '- The lecture has no example for this lesson\'s subject: read the examples below for their execution steps only and derive the like for this subject from the lesson\'s own content. Never mention the example\'s topic or its elements (a plant, ice, a map, a door, an envelope) in this subject.'
       : '- لا يوجد في المحاضرة مثال لمادة هذا الدرس، فاقرأ الأمثلة التالية كمقياس وقِس عليها مثيلها في هذه المادة بالقياس.');
   }
   const names = { 'رياضيات': 'Maths', 'لغتي': 'Arabic (Lughati)', 'إنجليزي': 'English', 'علوم': 'Science', 'إسلاميات': 'Islamic Studies', 'دراسات اجتماعية': 'Social Studies' };
@@ -602,7 +607,7 @@ export function triggerExamplesBlock({ subject = '', triggerIds = [], lang = 'ar
     } else {
       out.push(en
         ? '- The lecture has no example for this subject, so take these two and derive the like for this lesson by analogy:'
-        : '- لا يوجد مثال لهذه المادة في المحاضرة، فخُذ هذين المثالين وقِس عليهما مثيلًا لهذا الدرس:');
+        : '- لا يوجد مثال لهذه المادة في المحاضرة، فخُذ هذين المثالين لخطوات التنفيذ فقط، وقِس عليهما مثيلًا لهذا الدرس بمحتواه: ممنوع ذكر موضوع المثال أو عناصره (نبتة، ثلج، خريطة، باب، ظرف) في مادة هذا الدرس.');
       for (const s of DECK_SUBJECTS.filter((x) => t.examples[x]).slice(0, 2)) out.push(line(subjLabel(s), t.examples[s]));
     }
   });
