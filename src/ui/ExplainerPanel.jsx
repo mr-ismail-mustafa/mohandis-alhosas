@@ -15,6 +15,7 @@ import {
   buildExplainerPrompt, explainerSeed, gradesOf,
 } from '../lib/explainer-step.js';
 import { EXPLAINER_EXAMPLES } from '../lib/explainer-examples.js';
+import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 import EXPLAINER_PROMPT from '../data/explainer-prompt.txt?raw';
 
 /* الخطوة السابعة في سلسلة الحصة: برنامج الشرح.
@@ -24,7 +25,7 @@ import EXPLAINER_PROMPT from '../data/explainer-prompt.txt?raw';
 const NUM = ['١', '٢', '٣', '٤'];
 const STEP_NO = '٧';
 
-export default function ExplainerPanel({ open, onClose, files, lessonText, toast, form, account }) {
+export default function ExplainerPanel({ open, onClose, files, lessonText, toast, form, account, phases }) {
   useLang();
   const [sel, setSel] = useState(() => explainerSeed(form, account));
   const promptRef = useRef(null);
@@ -40,7 +41,9 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
   const [bookNote, setBookNote] = useState('');
 
   /* الحساب قبل الشرط: لا خطافات بعد return، وإلا تغيّر عددها بين عرضين */
-  const prompt = useMemo(() => buildExplainerPrompt(EXPLAINER_PROMPT, sel), [sel]);
+  /* برومبت المعلم كما هو بعد تعبئة اختياراته، ثم كتلة أمثلة المحفزات في مادة الدرس (تخيّل فقط، لا تُنسخ) */
+  const examples = useMemo(() => triggerExamplesBlock({ subject: sel.subject || form?.subject, triggerIds: chosenTriggerIds(phases), lang: 'ar', breadth: 'focus' }), [sel.subject, form?.subject, phases]);
+  const prompt = useMemo(() => [examples, EXAMPLES_END_AR, buildExplainerPrompt(EXPLAINER_PROMPT, sel)].filter(Boolean).join('\n\n'), [sel, examples]);
   const meta = useMemo(() => ({ chars: prompt.length, lines: prompt.split('\n').length }), [prompt]);
 
   useEffect(() => {

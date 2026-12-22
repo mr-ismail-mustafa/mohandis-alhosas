@@ -10,6 +10,7 @@ import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js'
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
 import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
 import { detectLessonLang, guardBlocks } from '../lib/prompt-guard.js';
+import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 import { buildActivityParts, extractImagePrompt } from '../lib/activity-step.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import Sample from './Sample.jsx';
@@ -21,7 +22,7 @@ const CREATE_IMAGE = 'create image';
    نفس مسارات خطوة الفيديو: الخطة وملف الدرس وبرومبت الفيديو وبرومبت المعلم على حدة،
    أو رسالة واحدة تجمعها، أو أن ينشئ التطبيق FINAL IMAGE PROMPT عبر سلسلة التوليد الموجودة.
    الصورة نفسها تُنشأ عند المعلم في ChatGPT بكلمة create image. */
-export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form }) {
+export default function ActivityPanel({ open, onClose, plan, files, lessonText, session, expired, model, toast, videoPrompt, setVideoPrompt, form, phases }) {
   const { lang: uiLang } = useLang();
   const promptRef = useRef();
   const videoRef = useRef();
@@ -36,7 +37,9 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
   const [error, setError] = useState('');
   const detected = useMemo(() => detectLessonLang({ lesson: form?.lesson, lessonText, files, plan, lang: uiLang }), [form, lessonText, files, plan, uiLang]);
   const [lang, setLang] = useState(detected);
-  const guard = useMemo(() => guardBlocks({ kind: 'image', lang }), [lang]);
+  /* أمثلة المحفزات في مادة الدرس لمحفز الافتتاح: تُوضع مع الحارس قبل نص المعلم، وتخيّل فقط لا محتوى درس */
+  const examples = useMemo(() => triggerExamplesBlock({ subject: form?.subject, triggerIds: chosenTriggerIds(phases, { only: 'open' }), lang: 'ar', breadth: 'focus' }), [form?.subject, phases]);
+  const guard = useMemo(() => [...guardBlocks({ kind: 'image', lang }), examples && [examples, EXAMPLES_END_AR].join('\n\n')].filter(Boolean), [lang, examples]);
   const src = lessonSourceLine(files, lessonText);
   const promptText = useMemo(() => buildActivityPrompt({ form, plan, videoPrompt: video, lang, guard }), [form, plan, video, lang, guard]);
   const brief = useMemo(() => lessonBrief({ form, plan, videoPrompt: video, lang }), [form, plan, video, lang]);

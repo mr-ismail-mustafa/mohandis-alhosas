@@ -8,6 +8,7 @@ import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { DECK_PATHS, DECK_LINKS, deckPath } from '../lib/deck-step.js';
+import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 import DECK_PROMPT from '../data/deck-prompt.txt?raw';
 
 /* الخطوة السادسة في سلسلة الحصة: تصميم العرض التقديمي (الباوربوينت) من الخطة وملف الدرس.
@@ -15,12 +16,14 @@ import DECK_PROMPT from '../data/deck-prompt.txt?raw';
    المسارات في deck-step.js وكلود أولها؛ إضافة مسار ثانٍ لاحقاً لا تحتاج إعادة كتابة الشاشة. */
 const NUM = ['١', '٢', '٣', '٤'];
 
-export default function DeckPanel({ open, onClose, plan, files, lessonText, toast, form }) {
+export default function DeckPanel({ open, onClose, plan, files, lessonText, toast, form, phases }) {
   useLang();
   const promptRef = useRef(null);
   const [pathId, setPathId] = useState(DECK_PATHS[0].id);
   const path = deckPath(pathId);
-  const prompt = String(DECK_PROMPT || '');
+  /* برومبت المعلم كما هو، ثم كتلة أمثلة المحفزات في مادة الدرس (تخيّل فقط، لا تُنسخ) */
+  const examples = useMemo(() => triggerExamplesBlock({ subject: form?.subject, triggerIds: chosenTriggerIds(phases), lang: 'ar', breadth: 'focus' }), [form?.subject, phases]);
+  const prompt = useMemo(() => [examples, EXAMPLES_END_AR, String(DECK_PROMPT || '')].filter(Boolean).join('\n\n'), [examples]);
   const meta = useMemo(() => ({ chars: prompt.length, lines: prompt.split('\n').length }), [prompt]);
   const src = lessonSourceLine(files, lessonText);
   const planText = String(plan || '');

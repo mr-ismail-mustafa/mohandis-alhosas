@@ -8,6 +8,7 @@ import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { GAMES_SOURCES, GAMES_TARGETS, lineDirection } from '../lib/games-step.js';
+import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 import { looksLikeGame, gameTitle, GAME_ERR, MAKERS, makerLine } from '../lib/game-step.js';
 import GameList from './GameList.jsx';
 import GAMES_PROMPT from '../data/games-prompt.txt?raw';
@@ -17,9 +18,11 @@ import GAMES_PROMPT from '../data/games-prompt.txt?raw';
    الخطوات الأربع نصّه كذلك، بالفصحى. والمساران (ChatGPT ثم Claude أو Gemini) في games-step.js. */
 const NUM = ['١', '٢', '٣', '٤'];
 
-export default function GamesPanel({ open, onClose, plan, files, lessonText, toast, form, games, onAddGame, onRemoveGame, onPlay }) {
+export default function GamesPanel({ open, onClose, plan, files, lessonText, toast, form, games, onAddGame, onRemoveGame, onPlay, phases }) {
   useLang();
-  const prompt = String(GAMES_PROMPT || '');
+  /* أمر المعلم كما هو، ثم كتلة أمثلة المحفزات في مادة الدرس (تخيّل فقط، لا تُنسخ) */
+  const examples = useMemo(() => triggerExamplesBlock({ subject: form?.subject, triggerIds: chosenTriggerIds(phases), lang: 'ar', breadth: 'focus' }), [form?.subject, phases]);
+  const prompt = useMemo(() => [examples, EXAMPLES_END_AR, String(GAMES_PROMPT || '')].filter(Boolean).join('\n\n'), [examples]);
   const [paste, setPaste] = useState('');
   const [showPaste, setShowPaste] = useState(false);
   const [maker, setMaker] = useState('');

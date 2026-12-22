@@ -431,11 +431,11 @@ export default function PlannerScreen({ loadedPlan, onView }) {
         </Card>
       </div>
 
-      <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} form={f} />
-      <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} />
-      <DeckPanel open={deckOpen} onClose={() => setDeckOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} />
-      <ExplainerPanel open={explainerOpen} onClose={() => setExplainerOpen(false)} files={files} lessonText={f.lessonText} toast={toast} form={f} account={session} />
-      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} games={games} onAddGame={onAddGame} onRemoveGame={onRemoveGame} onPlay={playGame} />
+      <HookPanel open={hookOpen} onClose={() => setHookOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} form={f} phases={effPhases()} />
+      <ActivityPanel open={actOpen} onClose={() => setActOpen(false)} plan={plan} files={files} lessonText={f.lessonText} session={session} expired={expired} model={model} toast={toast} videoPrompt={steps?.videoPrompt || ''} setVideoPrompt={steps?.setVideoPrompt} form={f} phases={effPhases()} />
+      <DeckPanel open={deckOpen} onClose={() => setDeckOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} phases={effPhases()} />
+      <ExplainerPanel open={explainerOpen} onClose={() => setExplainerOpen(false)} files={files} lessonText={f.lessonText} toast={toast} form={f} account={session} phases={effPhases()} />
+      <GamesPanel open={gamesOpen} onClose={() => setGamesOpen(false)} plan={plan} files={files} lessonText={f.lessonText} toast={toast} form={f} games={games} onAddGame={onAddGame} onRemoveGame={onRemoveGame} onPlay={playGame} phases={effPhases()} />
       {gamesListOpen && (
         <div className="hook-step" role="dialog" aria-modal="true" aria-label={tr('ألعاب الدرس')}>
           <div className="hook-wrap">
