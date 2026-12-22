@@ -163,7 +163,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
               <p className="muted tiny">{tr('البرومبت محفوظ كما أرسلته، دون أي تغيير.')}</p>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج')}</small></div>
+              <div className="hook-prompt-h"><b>{tr('البرومبت (أصلي + تقوية)')}</b><small className="muted">{tr('نصك حرفياً، وقبله قفل اللغة والأرقام وقواعد الإخراج وأمثلة المحفزات في مادتك')}</small></div>
               <textarea ref={originalPromptRef} className="textarea hook-text" dir="rtl" readOnly value={guardedPrompt} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(guardedPrompt, originalPromptRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>

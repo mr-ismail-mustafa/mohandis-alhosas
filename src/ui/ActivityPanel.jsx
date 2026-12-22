@@ -220,7 +220,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
               </div>
             </div>
             <div className="hook-box">
-              <div className="hook-prompt-h"><b>{tr('البرومبت (ثابت + ملخص درسك)')}</b><small className="muted">{tr('تعليماتك الثابتة، وآخر فقرة تتغيّر تلقائياً على درسك')}</small></div>
+              <div className="hook-prompt-h"><b>{tr('البرومبت (ثابت + ملخص درسك)')}</b><small className="muted">{tr('تعليماتك الثابتة وأمثلة المحفزات في مادتك، وآخر فقرة تتغيّر تلقائياً على درسك')}</small></div>
               <textarea ref={originalRef} className="textarea hook-text" dir="rtl" readOnly value={promptText} aria-label={tr('البرومبت الأصلي')} onFocus={(e) => e.target.select()} />
               <div className="pp-actions">
                 <Button variant="primary" icon="copy" onClick={() => copy(promptText, originalRef, tr('تم نسخ البرومبت'))}>{tr('نسخ البرومبت')}</Button>
