@@ -15,8 +15,9 @@ export const health = () => fetch(`${API_BASE}/api/health`).then((r) => r.json()
 
 // ---- Server-side generation (assumed contract, adjust here only if the backend differs) ----
 // GET  /api/models   -> {ok, models:[{id,label?}|string], default?}
-// POST /api/generate {code, model, parts:[{text}|{inlineData:{mimeType,data}}]} -> {ok, text, model, fellBack?} | {ok:false, error}
-/* الرمز يُمرَّر للمسؤول وحده ليعرف أرقام الحصة اليومية؛ بدونه تعود القائمة بلا أرقام */
+// POST /api/generate {token, model?, parts:[{text}|{inlineData:{mimeType,data}}]} -> {ok, text, model} | {ok:false, error}
+//   (provider / fellBack / usedSecondKey تخص المسؤول وحده؛ الخادم يحذفها من رد المعلم)
+/* قائمة النماذج للمسؤول وحده: الخادم يردّ 401 بلا رمز مسؤول صالح */
 export const getModels = (token) => fetch(`${API_BASE}/api/models` + (token ? `?token=${encodeURIComponent(token)}` : '')).then((r) => r.json());
 export async function generateRemote({ token, model, parts }) {
   const ctrl = new AbortController();
@@ -24,7 +25,8 @@ export async function generateRemote({ token, model, parts }) {
   try {
     const r = await fetch(`${API_BASE}/api/generate`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token, model, parts }), signal: ctrl.signal,
+      /* لا نرسل نموذجاً إن لم يكن هناك اختيار (المعلم): الخادم يأخذ ترتيبه الافتراضي */
+      body: JSON.stringify(model ? { token, model, parts } : { token, parts }), signal: ctrl.signal,
     });
     return await r.json();
   } finally { clearTimeout(t); }

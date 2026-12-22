@@ -16,7 +16,8 @@ POST /api/access  body {action, ...}  -> always HTTP 200 JSON { ok:boolean, ... 
 
 ## Server-side generation (new)
 
-GET /api/models -> {ok:true, models:[{id,label}], default}   (open endpoint; chain from GEMINI_MODELS env or built-in default)
+GET /api/models?token=... -> {ok:true, models:[{id,label,used,limit,remaining,exhausted}], default}
+  (admin session only since 21 Dec 2026: no valid admin token -> HTTP 401 {ok:false,error:"unauthorized"}; chain from GEMINI_MODELS env or built-in default)
 
 POST /api/generate  body {code, model?, parts[]}  -> always HTTP 200 JSON
 - code: the caller's access code (master or an active teacher code) — validated like enter
@@ -57,7 +58,9 @@ Admin (token of the admin user; anything else -> {ok:false, error:"unauthorized"
 - resetPassword {email, newPassword} -> {ok:true} | not_found | weak_password  (kills the teacher's sessions)
 - logs -> {ok:true, logs:[{time,name,note}]}  (latest 100, newest first)
 
-POST /api/generate — unchanged except auth: send {token, model?, parts[]} instead of {code,...}; unauthorized on bad/expired/revoked token.
+POST /api/generate — auth: send {token, model?, parts[]} instead of {code,...}; unauthorized on bad/expired/revoked token.
+  Owner-only, enforced in the HTTP layer (21 Dec 2026): `model` is ignored unless the token belongs to the admin, and the
+  response for a teacher carries only {ok, text, model} — provider / fellBack / usedSecondKey are stripped.
 GET /api/health — initialized now means "admin account exists".
-GET /api/models — unchanged.
+GET /api/models — admin session only (see above); the client calls it for the admin alone.
 /api/access is removed (codes are dead).

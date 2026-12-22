@@ -259,10 +259,15 @@ suiteA.then(async () => {
   await auth.handle(s, { action: 'revoke', token: AT, email: 'n@s.sa' }, ctx);
   check('revoked teacher token dies for generate', await G({ token: TT, parts }), { ok: false, error: 'unauthorized' });
 
-  // models endpoint
+  // models endpoint — للمسؤول وحده منذ ٢١ ديسمبر ٢٠٢٦: بلا رمز مسؤول = 401 بلا بيانات
+  const dbPath = require.resolve('../api/_db.js');
+  require.cache[dbPath] = { id: dbPath, filename: dbPath, loaded: true, exports: { getStore: async () => s } };
   const modelsHandler = require('../api/models');
+  const r0 = mockRes();
+  await modelsHandler({ method: 'GET', headers: {}, query: {} }, r0);
+  check('models without a token is 401', { code: r0.code, body: r0.body }, { code: 401, body: { ok: false, error: 'unauthorized' } });
   const r1 = mockRes();
-  await modelsHandler({ method: 'GET', headers: {} }, r1);
+  await modelsHandler({ method: 'GET', headers: {}, query: { token: AT } }, r1);
   check('models shape', { ok: r1.body.ok, count: r1.body.models.length, def: r1.body.default }, { ok: true, count: 6, def: 'gemini-3.5-flash-lite' });
 
   // health: initialized عبر وجود المسؤول

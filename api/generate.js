@@ -1,11 +1,16 @@
 /*
- * Vercel serverless function: POST /api/generate  {code, model?, parts[]}
- * Server-side Gemini generation behind the access-code auth. See api/_generate-core.js.
+ * Vercel serverless function: POST /api/generate  {token, model?, parts[]}
+ * Server-side Gemini generation behind the account auth. See api/_generate-core.js.
+ *
+ * طبقة HTTP هنا تحمي ما يخصّ المالك وحده (٢١ ديسمبر ٢٠٢٦):
+ *  - اختيار النموذج للمسؤول فقط؛ طلب المعلم لا يغيّر ترتيب السلسلة مهما أرسل.
+ *  - من أين جاء الرد (provider) وهل بدّل المفتاح (usedSecondKey/fellBack) لا يخرج للمعلم.
+ * الحذف هنا لا في النواة، لتبقى اختبارات ترتيب السلسلة وتبديل المفاتيح كما هي.
  */
 const { getStore } = require('./_db');
 const gen = require('./_generate-core');
 const keys = require('./_gemini-keys');
-const { tokenAuth } = require('./_auth-core');
+const { tokenAuth, userByToken } = require('./_auth-core');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -22,7 +27,16 @@ module.exports = async function handler(req, res) {
     // any project still has room. See api/_gemini-keys.js.
     const own = keys.ownKeys();
     const legacy = keys.legacyKeys();
-    const out = await gen.handle(store, fetch, own.length ? own : legacy, d, tokenAuth);
+    const u = await userByToken(store, d.token);
+    const isAdmin = !!(u && u.role === 'admin');
+    const body = { ...d };
+    if (!isAdmin) delete body.model;
+    const out = await gen.handle(store, fetch, own.length ? own : legacy, body, tokenAuth);
+    if (!isAdmin && out && typeof out === 'object') {
+      delete out.provider;
+      delete out.fellBack;
+      delete out.usedSecondKey;
+    }
     res.status(200).json(out);
   } catch (e) {
     res.status(200).json({ ok: false, error: 'server_error' });
