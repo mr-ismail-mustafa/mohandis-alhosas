@@ -58,3 +58,15 @@ export async function downloadDeckFile({ token, deck, kind, onProgress }) {
   }
   return { blob: new Blob(parts), name: info.name };
 }
+
+// ---- سجل الأحداث والتقارير (٢٥ ديسمبر ٢٠٢٦) ----
+// تسجيل فعل مهم: بلا انتظار وبلا إفشال للفعل نفسه لو الشبكة سقطت.
+export function logEvent(token, type, meta) {
+  if (!token || !type) return;
+  try {
+    post('/api/auth', { action: 'event', token, type, meta: meta || {} }, 6000).catch(() => {});
+  } catch { /* السجل لا يوقف الفعل */ }
+}
+
+// تقارير المعلمين: للمسؤول وحده، والتجميع على السيرفر.
+export const reports = (body) => post('/api/reports', body, 25000);
