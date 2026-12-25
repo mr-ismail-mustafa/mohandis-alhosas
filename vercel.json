@@ -19,6 +19,9 @@
     "api/download.js": {
       "maxDuration": 30,
       "includeFiles": "api/_files/**"
+    },
+    "api/reports.js": {
+      "maxDuration": 30
     }
   }
 }
