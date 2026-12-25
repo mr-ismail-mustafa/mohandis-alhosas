@@ -8,6 +8,7 @@ import { writeClipboard } from '../lib/clipboard.js';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { DECK_PATHS, DECK_LINKS, deckPath } from '../lib/deck-step.js';
+import { DECK_EXAMPLES } from '../lib/deck-examples.js';
 import { triggerExamplesBlock, chosenTriggerIds, EXAMPLES_END_AR } from '../lib/trigger-examples.js';
 import DECK_PROMPT from '../data/deck-prompt.txt?raw';
 
@@ -106,6 +107,26 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
             ))}
             <Button icon="copy" onClick={copyPrompt}>{tr('نسخ البرومبت')}</Button>
             <small className="muted tiny">{tr('{n} حرفاً · {lines} سطراً', { n: toAr(meta.chars), lines: toAr(meta.lines) })}</small>
+          </div>
+        </div>
+
+        <div className="hook-box">
+          <div className="hook-prompt-h">
+            <b>{tr('أمثلة جاهزة')}</b>
+            <small className="muted">{tr('ثلاثة عروض قدّمها المعلم فعلاً. اضغط الصورة تكبر، والملف المتاح ينزل بزراره.')}</small>
+          </div>
+          <div className="ex-grid">
+            {DECK_EXAMPLES.map((ex) => (
+              <article key={ex.slug} className="ex-card">
+                <a className="ex-shot" href={ex.img} target="_blank" rel="noopener noreferrer" aria-label={tr('افتح صورة من داخل عرض {name}', { name: tr(ex.title) })}>
+                  <img src={ex.img} alt={tr('شريحة من عرض {name}', { name: tr(ex.title) })} width="1200" height="675" loading="lazy" />
+                </a>
+                <b className="ex-title">{tr(ex.title)}</b>
+                <span className="ex-desc muted">{tr(ex.desc)}</span>
+                <span className="ex-meta muted">{tr(ex.meta)}</span>
+                {ex.file && <a className="btn ex-dl" href={ex.file} download><Icon name="download" size={18} />{tr('نزّل الملف')}</a>}
+              </article>
+            ))}
           </div>
         </div>
 
