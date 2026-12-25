@@ -5,6 +5,8 @@ import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
+import { logEvent } from '../lib/api.js';
+import { useSession } from '../state/session.jsx';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { GAMES_SOURCES, GAMES_TARGETS, lineDirection } from '../lib/games-step.js';
@@ -20,6 +22,7 @@ const NUM = ['١', '٢', '٣', '٤'];
 
 export default function GamesPanel({ open, onClose, plan, files, lessonText, toast, form, games, onAddGame, onRemoveGame, onPlay, phases }) {
   useLang();
+  const { session } = useSession();
   /* أمر المعلم كما هو، ثم كتلة أمثلة المحفزات في مادة الدرس (تخيّل فقط، لا تُنسخ) */
   const examples = useMemo(() => triggerExamplesBlock({ subject: form?.subject, triggerIds: chosenTriggerIds(phases), lang: 'ar', breadth: 'focus' }), [form?.subject, phases]);
   const prompt = useMemo(() => [examples, EXAMPLES_END_AR, String(GAMES_PROMPT || '')].filter(Boolean).join('\n\n'), [examples]);
@@ -44,6 +47,7 @@ export default function GamesPanel({ open, onClose, plan, files, lessonText, toa
   const copyPrompt = async () => {
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ الأمر' : 'تعذر النسخ'), !ok);
+    if (ok) logEvent(session?.token, 'games', { lesson: form?.lesson, subject: form?.subject });
   };
   const receive = (html, name) => {
     if (!maker) { toast(tr(GAME_ERR.no_maker), true); return false; }
