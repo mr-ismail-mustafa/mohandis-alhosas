@@ -13,3 +13,16 @@
   [hidden] { display: none !important; }
 }
 @media print { .explain { display: none !important; } }
+
+/* التقارير: رأس الجدول يتكرر في كل صفحة، والسجل يطبع أول ١٥ حدثاً فقط */
+@media print {
+  .rep-table thead { display: table-header-group; }
+  .rep-table tr { page-break-inside: avoid; }
+  .rep-chart-card, .rep-kpis { page-break-inside: avoid; }
+  .rep-log .list-row:nth-child(n+16) { display: none !important; }
+  .rep-scroll { overflow: visible !important; border: 0 !important; }
+  .rep-table { min-width: 0 !important; font-size: 11px; }
+  .rep-chips { display: none !important; }
+  .rep-kpi, .rep-chart-card { border-color: #ddd !important; background: #fff !important; }
+  .rep-kpi-val { color: #111 !important; }
+}
