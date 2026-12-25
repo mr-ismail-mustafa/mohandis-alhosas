@@ -4,12 +4,15 @@ import Icon from './Icon.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { classifyPaste, downloadHtml, lessonFileName } from '../lib/html-saver.js';
 import { loadHistory } from '../lib/history-store.js';
+import { logEvent } from '../lib/api.js';
+import { useSession } from '../state/session.jsx';
 
 /* أداة تحويل كود جيميناي إلى ملف HTML — واجهة واحدة تظهر في مكانين:
    شاشة مستقلة (أيقونة الشريط)، وداخل خطوة «برنامج الشرح» تحت الأمثلة.
    المنطق كله في src/lib/html-saver.js، منقول من أداة المنصة بكل إصلاحاتها. */
 export default function HtmlSaver() {
   useLang();
+  const { session } = useSession();
   const [lesson, setLesson] = useState('');
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState(null);
@@ -48,6 +51,7 @@ export default function HtmlSaver() {
     }
     const name = lessonFileName(lesson);
     downloadHtml(r.html, name);
+    logEvent(session?.token, 'html', { lesson: lesson });
     if (r.truncated) {
       setMsg({ tone: 'warn', text: tr('اتنزّل ملف «{name}»، بس الكود ناقص: مفيش </html> في آخره، فممكن البرنامج ما يكمّلش. خد الكود كامل من جيميناي والصقه من الأول.', { name }) });
     } else {

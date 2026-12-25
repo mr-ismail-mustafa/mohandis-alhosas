@@ -5,7 +5,7 @@ import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
-import { generateRemote } from '../lib/api.js';
+import { generateRemote, logEvent } from '../lib/api.js';
 import { remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { HOOK_PROMPT_AR } from '../lib/hook-prompt.js';
@@ -89,6 +89,7 @@ export default function HookPanel({ open, onClose, plan, files, lessonText, sess
           }
         }
         setVideoPrompt(parsed.full);
+        logEvent(session?.token, 'video', { lesson: form?.lesson, subject: form?.subject });
         setFlowText(parsed.flow);
         setChecks(c);
         setVideoMeta(flowMeta(parsed.flow));

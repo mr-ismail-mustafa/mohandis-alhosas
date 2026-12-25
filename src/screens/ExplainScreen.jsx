@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Button, Card, Spinner } from '../ui/index.jsx';
 import Icon from '../ui/Icon.jsx';
-import { auth, fetchSlide, downloadDeckFile } from '../lib/api.js';
+import { auth, fetchSlide, downloadDeckFile, logEvent } from '../lib/api.js';
 import { useSession } from '../state/session.jsx';
 import { toAr } from '../lib/constants.js';
 import { tr, useLang } from '../lib/i18n.jsx';
@@ -73,6 +73,7 @@ export default function ExplainScreen() {
       const { blob, name } = await downloadDeckFile({ token: session.token, deck, kind, onProgress: (p) => setDl({ kind, p }) });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      logEvent(session.token, 'download', { kind: kind, lesson: deck });
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     } catch (e) {
       if (e.code === 'unauthorized') { logout(); return; }

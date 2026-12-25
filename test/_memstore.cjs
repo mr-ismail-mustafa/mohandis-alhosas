@@ -1,5 +1,5 @@
 function memStore() {
-  const conf = {}, codes = [], logs = [], users = [], sessions = [], usage = {};
+  const conf = {}, codes = [], logs = [], users = [], sessions = [], usage = {}, events = [];
   return {
     async getConf(k) { return conf[k] || ''; },
     async setConf(k, v) { conf[k] = String(v); },
@@ -24,7 +24,18 @@ function memStore() {
     async bumpUsage(day, model, n) { const k = day + '|' + model; const r = usage[k] || (usage[k] = { day, model, ok: 0, exhausted: false }); r.ok += Number(n) || 1; },
     async markModelExhausted(day, model) { const k = day + '|' + model; const r = usage[k] || (usage[k] = { day, model, ok: 0, exhausted: false }); r.exhausted = true; },
     async readUsage(day) { return Object.values(usage).filter((r) => r.day === day).map((r) => ({ model: r.model, ok: r.ok, exhausted: r.exhausted })); },
-    _logs: logs, _users: users, _sessions: sessions, _usage: usage
+    /* سجل الأحداث (api/_events-core.js): نفس عقد التخزين الحقيقي في api/_db.js */
+    async addEvent(ev) { const e = ev || {}; const at = e.at ? new Date(e.at) : new Date(); events.push({ at, day: String(e.day || ''), email: String(e.email || '').toLowerCase(), name: String(e.name || ''), role: String(e.role || 'teacher'), type: String(e.type || ''), meta: e.meta && typeof e.meta === 'object' ? e.meta : {} }); return true; },
+    async listEvents(fromMs, toMs, limit) {
+      const from = Number(fromMs) || 0, to = Number(toMs) || Date.now();
+      return events.filter((e) => e.at.getTime() >= from && e.at.getTime() <= to)
+        .sort((a, b) => b.at - a.at)
+        .slice(0, Math.min(Number(limit) || 20000, 50000))
+        .map((e) => ({ at: e.at, day: e.day, email: e.email, name: e.name, role: e.role, type: e.type, meta: e.meta }));
+    },
+    async countEvents() { return events.length; },
+    async firstEventAt() { return events.length ? new Date(Math.min(...events.map((e) => e.at.getTime()))) : null; },
+    _logs: logs, _users: users, _sessions: sessions, _usage: usage, _events: events
   };
 }
 module.exports = memStore;

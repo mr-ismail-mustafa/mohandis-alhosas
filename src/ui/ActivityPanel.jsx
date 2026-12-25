@@ -5,7 +5,7 @@ import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
-import { generateRemote } from '../lib/api.js';
+import { generateRemote, logEvent } from '../lib/api.js';
 import { prepareFile, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { ACTIVITY_LAYOUT_AR } from '../lib/activity-layout.js';
 import { buildActivityPrompt, lessonBrief } from '../lib/lesson-brief.js';
@@ -71,6 +71,7 @@ export default function ActivityPanel({ open, onClose, plan, files, lessonText, 
         setError(tr('لم يصل نص صالح. حاول مرة أخرى أو استخدم أحد المسارين الآخرين.'));
       } else {
         setResult(stripEmoji(stripLeak(r.text)).trim());
+        logEvent(session?.token, 'activity', { lesson: form?.lesson, subject: form?.subject });
       }
     } catch (e) {
       setError(e.name === 'AbortError' ? tr('انتهت مهلة التوليد. المساران الأول والثاني ما زالا متاحين.') : tr('تعذر الاتصال بخدمة التوليد. المساران الأول والثاني ما زالا متاحين.'));

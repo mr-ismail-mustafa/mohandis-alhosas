@@ -20,6 +20,9 @@ async function client() {
     await d0.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
     /* عدّاد الحصة اليومية لكل نموذج: وثيقة واحدة لكل نموذج في اليوم، وتُحذف وحدها بعد ٩٠ يوماً */
     await d0.collection('usage').createIndex({ at: 1 }, { expireAfterSeconds: 90 * 24 * 3600 });
+    /* سجل الأحداث والتقارير (٢٥ ديسمبر ٢٠٢٦): حدث لكل دخول ناجح وكل فعل مهم. انظر api/_events-core.js */
+    await d0.collection('events').createIndex({ at: -1 });
+    await d0.collection('events').createIndex({ email: 1, at: -1 });
   }
   return cached;
 }
@@ -137,6 +140,40 @@ async function getStore() {
     async readUsage(day) {
       const docs = await db.collection('usage').find({ day: String(day) }).toArray();
       return docs.map((d) => ({ model: String(d.model), ok: Number(d.ok) || 0, exhausted: !!d.exhaustedAt }));
+    },
+    /* ==== سجل الأحداث (انظر api/_events-core.js) ==== */
+    async addEvent(ev) {
+      const e = ev || {};
+      const at = e.at ? new Date(e.at) : new Date();
+      await db.collection('events').insertOne({
+        at,
+        day: String(e.day || ''),
+        email: String(e.email || '').toLowerCase(),
+        name: String(e.name || ''),
+        role: String(e.role || 'teacher'),
+        type: String(e.type || ''),
+        meta: e.meta && typeof e.meta === 'object' ? e.meta : {},
+      });
+      return true;
+    },
+    /* أحداث نطاق واحد بترتيب الأحدث، مع الحقول التي يحتاجها التقرير فقط */
+    async listEvents(fromMs, toMs, limit) {
+      const from = Number(fromMs) || 0;
+      const to = Number(toMs) || Date.now();
+      const q = { at: { $gte: new Date(from), $lte: new Date(to) } };
+      const docs = await db.collection('events')
+        .find(q, { projection: { _id: 0, at: 1, day: 1, email: 1, name: 1, role: 1, type: 1, meta: 1 } })
+        .sort({ at: -1 })
+        .limit(Math.min(Number(limit) || 20000, 50000))
+        .toArray();
+      return docs.map((d) => ({ at: d.at, day: String(d.day || ''), email: String(d.email || ''), name: String(d.name || ''), role: String(d.role || 'teacher'), type: String(d.type || ''), meta: d.meta || {} }));
+    },
+    async countEvents() {
+      return await db.collection('events').countDocuments({});
+    },
+    async firstEventAt() {
+      const d = await db.collection('events').find({}, { projection: { at: 1 } }).sort({ at: 1 }).limit(1).next();
+      return d && d.at ? new Date(d.at) : null;
     }
   };
 }

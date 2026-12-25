@@ -6,6 +6,8 @@ import { Button, Field, Input, Select, Textarea } from './index.jsx';
 import HtmlSaver from './HtmlSaver.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
+import { logEvent } from '../lib/api.js';
+import { useSession } from '../state/session.jsx';
 import { toAr } from '../lib/constants.js';
 import { prepareFile } from '../lib/plan.js';
 import { readBookPages, pagesTooBig } from '../lib/book-text.js';
@@ -27,6 +29,7 @@ const STEP_NO = '٧';
 
 export default function ExplainerPanel({ open, onClose, files, lessonText, toast, form, account, phases }) {
   useLang();
+  const { session } = useSession();
   const [sel, setSel] = useState(() => explainerSeed(form, account));
   const promptRef = useRef(null);
   const copyRef = useRef(null);
@@ -73,6 +76,7 @@ export default function ExplainerPanel({ open, onClose, files, lessonText, toast
   const copyPrompt = async () => {
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ البرومبت' : 'تعذر النسخ'), !ok);
+    if (ok) logEvent(session?.token, 'explainer', { lesson: sel?.lesson, subject: sel?.subject });
   };
   const copyBookText = async () => {
     const ok = await writeClipboard(bookText);

@@ -5,6 +5,8 @@ import FullscreenButton from './FullscreenButton.jsx';
 import { Button } from './index.jsx';
 import { tr, useLang } from '../lib/i18n.jsx';
 import { writeClipboard } from '../lib/clipboard.js';
+import { logEvent } from '../lib/api.js';
+import { useSession } from '../state/session.jsx';
 import { toAr } from '../lib/constants.js';
 import { lessonSourceLine } from '../lib/hook-step.js';
 import { DECK_PATHS, DECK_LINKS, deckPath } from '../lib/deck-step.js';
@@ -19,6 +21,7 @@ const NUM = ['١', '٢', '٣', '٤'];
 
 export default function DeckPanel({ open, onClose, plan, files, lessonText, toast, form, phases }) {
   useLang();
+  const { session } = useSession();
   const promptRef = useRef(null);
   const [pathId, setPathId] = useState(DECK_PATHS[0].id);
   const path = deckPath(pathId);
@@ -41,6 +44,7 @@ export default function DeckPanel({ open, onClose, plan, files, lessonText, toas
   const copyPrompt = async () => {
     const ok = await writeClipboard(prompt);
     toast(tr(ok ? 'تم نسخ البرومبت' : 'تعذر النسخ'), !ok);
+    if (ok) logEvent(session?.token, 'deck', { lesson: form?.lesson, subject: form?.subject });
   };
   const steps = [
     tr('جهّز ملف الدرس الأصلي، وخُذ ملف الخطة من شاشة الخطة.'),

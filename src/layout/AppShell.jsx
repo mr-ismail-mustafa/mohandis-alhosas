@@ -17,6 +17,7 @@ export const NAV = [
   { id: 'explain', icon: 'book', label: 'الشرح' },
   { id: 'history', icon: 'history', label: 'المحفوظات' },
   { id: 'users', icon: 'users', label: 'المعلمون', admin: true },
+  { id: 'reports', icon: 'chart', label: 'التقارير', admin: true },
   { id: 'settings', icon: 'settings', label: 'الإعدادات' },
 ];
 

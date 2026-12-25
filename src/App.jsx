@@ -6,6 +6,7 @@ import PlannerScreen from './screens/PlannerScreen.jsx';
 import HistoryScreen from './screens/HistoryScreen.jsx';
 import { loadHistoryEntry } from './lib/history-store.js';
 import TeachersScreen from './screens/TeachersScreen.jsx';
+import ReportsScreen from './screens/ReportsScreen.jsx';
 import ExplainScreen from './screens/ExplainScreen.jsx';
 import SaverScreen from './screens/SaverScreen.jsx';
 import SettingsScreen from './screens/SettingsScreen.jsx';
@@ -19,6 +20,7 @@ const TITLES = {
   explain: ['الشرح', 'شرائح المحفزات وشرح الدورة، للعرض داخل البرنامج فقط'],
   history: ['المحفوظات', 'آخر ١٠ خطط حفظتها على هذا الجهاز'],
   users: ['المعلمون', 'الطلبات والحسابات وسجل النشاط'],
+  reports: ['التقارير', 'كل المعلمين ونشاطهم في فترة، بالأرقام والرسومات'],
   settings: ['الإعدادات', 'الحساب والخيارات المتقدمة'],
 };
 
@@ -29,7 +31,7 @@ function Inner() {
   const [loaded, setLoaded] = useState(null);
   if (checking) return <div className="auth-page"><Glows /><Spinner /></div>;
   if (!session) return <AuthScreen />;
-  const r = route === 'users' && !isAdmin ? 'create' : route;
+  const r = (route === 'users' || route === 'reports') && !isAdmin ? 'create' : route;
   const [title, subtitle] = TITLES[r].map((x) => tr(x));
   return (
     <AppShell route={r} onNavigate={setRoute} title={title} subtitle={subtitle}>
@@ -38,6 +40,7 @@ function Inner() {
       {r === 'explain' && <ExplainScreen />}
       {r === 'history' && <HistoryScreen onPick={async (entry) => { const full = await loadHistoryEntry(entry.id); setLoaded({ ...(full || entry), editing: true, n: Date.now() }); setRoute('create'); }} />}
       {r === 'users' && <TeachersScreen />}
+      {r === 'reports' && <ReportsScreen />}
       {r === 'settings' && <SettingsScreen />}
     </AppShell>
   );
