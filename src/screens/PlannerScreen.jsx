@@ -3,7 +3,7 @@ import { SUBJECTS, TRIGGERS, PLAN_STAGES, stageOfGrade, toAr, fromAr } from '../
 import { renderMarkdown } from '../lib/markdown.js';
 import { buildParts, buildTemplate, generate, friendlyError, prepareFile, renderPdfPages, remoteError, stripEmoji, stripLeak } from '../lib/plan.js';
 import { DEFAULT_MODE, ONLINE_EXTRA, triggersFor, allTriggers } from '../lib/modes.js';
-import { getModels, generateRemote } from '../lib/api.js';
+import { getModels, generateRemote, logEvent } from '../lib/api.js';
 import { optionLabel, optionDisabled, firstAvailable, quotaCompact, shortLabel } from '../lib/model-quota.js';
 import TriggerPicker from '../ui/TriggerPicker.jsx';
 import { Card, SectionTitle, Field, Input, Textarea, Select, Button, Chip, Empty } from '../ui/index.jsx';
@@ -228,7 +228,7 @@ export default function PlannerScreen({ loadedPlan, onView }) {
             const again = await generateWithRetry(() => generateRemote({ token: session.token, model, parts }), { onRetry: () => {} });
             txt = again.result && again.result.ok ? again.result.text : '';
           }
-          if (looksComplete(txt)) show(txt);
+          if (looksComplete(txt)) { show(txt); logEvent(session.token, 'plan', { lesson: f.lesson, subject: f.subject, grade: f.grade }); }
           else { toast(tr('جاء الرد ناقصاً من الذكاء الاصطناعي، عدّل الملاحظات وأعد المحاولة أو استخدم البرومبت الجاهز'), true); setPromptText(readyPrompt()); }
         }
       }
