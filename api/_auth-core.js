@@ -6,6 +6,7 @@
  */
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const events = require('./_events-core');
 
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const sha = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
@@ -22,8 +23,7 @@ function validSection(v) { return SECTIONS.includes(v); }
 function canDl(u) { return !!u && (u.role === 'admin' || u.canDownload === true); }
 function pubInfo(u) { return { school: u.school || '', stage: u.stage || '', section: u.section || '' }; }
 
-function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest('hex'); }
-function normEmail(e) { return String(e || '').toLowerCase().trim(); }
+function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest('hex'); }function normEmail(e) { return String(e || '').toLowerCase().trim(); }
 function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 /* كلمة المرور: أي كلمة غير فارغة تُقبل — لا شروط طول ولا قوة (طلب مولاي، ١٩ ديسمبر ٢٠٢٦).
    تُحفظ بعد قصّ المسافات من الطرفين، والدخول يقبل المكتوبة كما هي أو مقصوصة،
@@ -38,6 +38,15 @@ function checkPw(pw, h) {
     const t = raw.trim();
     return t !== raw && bcrypt.compareSync(t, String(h));
   } catch (e) { return false; }
+}
+
+/* تسجيل حدث في سجل التقارير: لا يجوز أن يُفشل الدخول أو الخروج أو أي فعل، فأي خطأ هنا يُبتلع */
+async function logEvent(store, ev) {
+  try {
+    if (!store || typeof store.addEvent !== 'function') return;
+    const at = new Date();
+    await store.addEvent(Object.assign({ at, day: events.dayKey(at) }, ev));
+  } catch (e) { /* السجل لا يوقف العمل */ }
 }
 
 /* حدود المحاولات: ذاكرة محلية لكل نسخة (تُعاد عند cold start، تحد الإساءة ولا تدّعي الدقة) */
@@ -179,11 +188,28 @@ async function handle(store, d, ctx) {
     limiter.reset('login:' + email);
     const s = await makeSession(store, u);
     await store.addLog(u.name, '', 'دخول');
+    await logEvent(store, { email: u.email, name: u.name, role: u.role, type: 'login' });
     return { ok: true, token: s.token, role: u.role, name: u.name, canDownload: canDl(u), expiresAt: s.expiresAt, ...pubInfo(u) };
   }
 
   if (a === 'logout') {
-    if (d.token) await store.deleteSession(hashToken(d.token));
+    if (d.token) {
+      const u = await userByToken(store, d.token);
+      await store.deleteSession(hashToken(d.token));
+      if (u) await logEvent(store, { email: u.email, name: u.name, role: u.role, type: 'logout' });
+    }
+    return { ok: true };
+  }
+
+  /* تسجيل فعل مهم من الواجهة (توليد خطة، فيديو، نشاط، عرض، برنامج شرح، ألعاب، تنزيل) */
+  if (a === 'event') {
+    const u = await userByToken(store, d.token);
+    if (!u) return { ok: false, error: 'unauthorized' };
+    const type = String(d.type || '');
+    if (!events.validActionType(type)) return { ok: false, error: 'bad_type' };
+    /* سقف بسيط لكل حساب في الساعة: السجل لا يصبح قناة إغراق */
+    if (!limiter.hit('ev:' + u.email, 300, 3600000)) return { ok: true, skipped: true };
+    await logEvent(store, { email: u.email, name: u.name, role: u.role, type, meta: events.normMeta(d.meta) });
     return { ok: true };
   }
 
